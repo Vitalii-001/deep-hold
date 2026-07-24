@@ -239,8 +239,8 @@ export const useGame = create<GameStore>()((set, get) => ({
   // Early Mine button: manual click-mining that bridges the opening. Self-gated
   // to before the first Mine Shaft, keeping the "dwarves mine themselves" pillar
   // for the main game. Rolls a random [stoneMin..stoneMax] straight into hand
-  // (resources), not the cart buffer. Returns the amount granted (0 if gated)
-  // so the button can float the real number.
+  // (resources). Returns the amount granted (0 if gated) so the button can
+  // float the real number.
   manualMine: (rng = Math.random) => {
     if (get().buildings.mineShaft >= 1) return 0;
     const { stoneMin, stoneMax } = BALANCE.manualMine;

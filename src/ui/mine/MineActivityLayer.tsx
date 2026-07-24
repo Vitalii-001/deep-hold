@@ -2,15 +2,16 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useGame } from '../../game/store';
 import { useUiSettings } from '../uiSettings';
 import { getBottlenecks, getMiningForecast } from '../../game/forecast';
-import { layerFeatureConfig } from '../../game/layerFeatures';
 import { formatNumber } from '../../game/format';
-import { DwarfFigure } from '../DwarfFigure';
+import { MinerSprite } from './MinerSprite';
+import { RubblePile } from './RubblePile';
 import { PX_PER_M } from './mineScale';
+import { BALANCE } from '../../config/balance';
 import type { ResourceId } from '../../game/types';
 import { sfx } from '../sfx';
 
 // Mine Activity Layer (MINE_SCREEN.md Pass 1): purely visual life at the dig
-// face — dwarf tokens, cart, floating resource deltas and bottleneck hints.
+// face — dwarf tokens, floating resource deltas and bottleneck hints.
 // (Clickable wall deposits live in mine/MineChunks.tsx.) Anchored inside
 // .mine-world at the face depth; NO economy math here — everything comes from
 // forecast selectors.
@@ -18,16 +19,15 @@ import { sfx } from '../sfx';
 const FLOAT_AGGREGATE_MS = 900;
 const FLOAT_CAP = 6;
 const FLOAT_RESOURCES: ResourceId[] = ['stone', 'ore', 'gold', 'gem']; // mining output only (owner decision §6.3)
+// Per-dwarf swing phase (fraction of one cycle) so a crew doesn't hammer in
+// unison — offset is applied against each dwarf's OWN period, so it holds when
+// morale changes the speed. Spread but stable (no re-randomizing on render).
+const SWING_PHASES = [0, 0.41, 0.73, 0.22, 0.58];
 const RESOURCE_ICON: Record<string, string> = { stone: '🪨', ore: '🟤', gold: '🪙', gem: '💎' };
 
-// Visual grouping: never render every worker (spec buckets).
-function visualMinerCount(miners: number): number {
-  if (miners <= 0) return 0;
-  if (miners <= 2) return 1;
-  if (miners <= 5) return 2;
-  if (miners <= 10) return 3;
-  return 4;
-}
+// At the face we show the real count, capped at 3 — the rest of the crew works
+// on the shaft-floors above (see mine/ShaftWorkers.tsx).
+const FACE_MINER_CAP = 3;
 
 // Presentation mapping only (not economy): morale/method → swing cycle length.
 // A full raise-and-strike takes ~1.4 s when merry — lively but not frantic.
@@ -45,7 +45,7 @@ interface FloatText {
 
 let uid = 0;
 
-export function MineActivityLayer() {
+export function MineActivityLayer({ workerFloorPx }: { workerFloorPx?: number }) {
   // Coarse subscriptions only: strings/numbers that change rarely, so the
   // layer does not re-render on every 100 ms tick.
   const depthQ = useGame((s) => Math.floor(s.depth * 2) / 2);
@@ -56,6 +56,8 @@ export function MineActivityLayer() {
   const mineShaft = useGame((s) => s.buildings.mineShaft);
   const playedSecQ = useGame((s) => Math.floor(s.playedSec)); // 1s granularity for rally cooldown
   const rallyReadyAtSec = useGame((s) => s.rallyReadyAtSec);
+  // Rubble gate: 0.5s granularity so the pile visibly thins as it's cleared.
+  const rubbleQ = useGame((s) => Math.floor(s.rubbleProgress * 2) / 2);
   const particlesEnabled = useUiSettings((u) => u.particlesEnabled);
 
   const [floats, setFloats] = useState<FloatText[]>([]);
@@ -97,24 +99,20 @@ export function MineActivityLayer() {
     sfx.pick();
   };
 
-  const forecast = getMiningForecast(useGame.getState()); // labels only; deps covered by depthQ/methodId
-  const layerFeature = layerFeatureConfig(forecast.layer.id);
-  const dwarfs = visualMinerCount(miners);
+  const dwarfs = Math.min(miners, FACE_MINER_CAP);
+  const clearSec = BALANCE.dig.rubbleClearSec;
+  const rubbleBlocked = rubbleQ < clearSec;
+  const rubbleStage = Math.min(2, Math.floor((rubbleQ / clearSec) * 3)); // 0 → 1 → 2 as it clears
   const rallyCooling = playedSecQ < rallyReadyAtSec;
   const showRally = mineShaft < 1 && miners >= 1;
-  const methodLabel = methodId === 'bulk' ? 'Bulk Rush' : forecast.method.name;
-  const nextLayerProgress = forecast.nextLayer
-    ? Math.min(
-        100,
-        ((depthQ - forecast.layer.depth) / (forecast.nextLayer.depth - forecast.layer.depth)) * 100,
-      )
-    : 100;
 
   const facePx = depthQ * PX_PER_M;
+  const workerFloorOffsetPx =
+    !rubbleBlocked && workerFloorPx !== undefined ? workerFloorPx - facePx + 2 : 0;
 
   return (
     <div
-      className={`mine-activity-layer mine-method--${methodId} mine-morale--${morale} ${rallying ? 'rallying' : ''}`}
+      className={`mine-activity-layer mine-method--${methodId} mine-morale--${morale} ${rallying ? 'rallying' : ''} ${rubbleBlocked ? 'mine-abandoned' : ''}`}
       style={
         {
           top: facePx,
@@ -124,41 +122,36 @@ export function MineActivityLayer() {
         } as CSSProperties
       }
     >
-      {/* Active work face plate */}
-      <div className="mine-work-face">
-        <span className="face-title">Active Face · {forecast.layer.name}</span>
-        <span className="face-meta">
-          {methodLabel} · Hardness: {forecast.hardnessLabel}
-        </span>
-        {/* Layer signature tag (§2) — this layer's twist, e.g. Rich Seams */}
-        {layerFeature && (
-          <span className="face-feature" title={layerFeature.tagLabel}>
-            {layerFeature.tagIcon} {layerFeature.tagLabel}
-          </span>
-        )}
-        <div className="face-progress">
-          <div className="face-progress-fill" style={{ width: `${nextLayerProgress}%` }} />
-        </div>
-      </div>
 
       {/* Bottleneck hint tag (visual only, from getBottlenecks) */}
       {bottleneckId === 'aleSupport' && <span className="mine-bottleneck-hint hint-ale">🍺 Ale low</span>}
-      {bottleneckId === 'haulage' && <span className="mine-bottleneck-hint hint-haulage">🛒 Cart queue</span>}
+      {bottleneckId === 'haulage' && <span className="mine-bottleneck-hint hint-haulage">⛏ Crew capped</span>}
       {bottleneckId === 'processing' && <span className="mine-bottleneck-hint hint-processing">🟤 Ore backlog</span>}
       {bottleneckId === 'miningPower' && miners > 0 && (
         <span className="mine-bottleneck-hint hint-power">🧱 Hard wall</span>
       )}
 
+      {/* Abandoned-shaft rubble blocking the face until the first miner breaks it */}
+      {rubbleBlocked && (
+        <div className={`mine-rubble stage-${rubbleStage}`} aria-hidden="true">
+          <RubblePile stage={rubbleStage} sparking={miners > 0 && particlesEnabled} />
+        </div>
+      )}
+
       {/* Dwarf tokens at the face */}
-      <div className="mine-dwarfs" aria-hidden="true">
+      <div
+        className="mine-dwarfs"
+        style={{ '--worker-floor-offset': `${workerFloorOffsetPx}px` } as CSSProperties}
+        aria-hidden="true"
+      >
         {Array.from({ length: dwarfs }, (_, i) => (
           <div
             key={i}
             className={`mine-dwarf mine-dwarf--${morale}`}
-            style={{ '--i': i } as CSSProperties}
+            style={{ '--i': i, '--swing-phase': SWING_PHASES[i % SWING_PHASES.length] } as CSSProperties}
           >
             {morale === 'thirsty' && i === 0 && <span className="dwarf-mug">🍺</span>}
-            <DwarfFigure type="miner" pose="mining" />
+            <MinerSprite />
             {/* impact debris: rock chips + one spark, kicked out on the strike */}
             <span className="dwarf-debris" aria-hidden="true">
               <i style={{ '--dx': '12px', '--dy': '-14px', '--rot': '140deg' } as CSSProperties} />
@@ -167,11 +160,6 @@ export function MineActivityLayer() {
             </span>
           </div>
         ))}
-        {morale === 'dry' && dwarfs > 0 && (
-          <div className="mine-dwarf mine-dwarf--slump" aria-hidden="true">
-            <DwarfFigure type="miner" />
-          </div>
-        )}
       </div>
 
       {/* Dust for bulk (particles setting respected) */}

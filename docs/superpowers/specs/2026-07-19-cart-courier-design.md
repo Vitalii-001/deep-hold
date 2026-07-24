@@ -1,6 +1,9 @@
 # Cart courier (haul cycle) — design
 
-Date: 2026-07-19. Status: approved by owner (chat, 2026-07-19).
+Date: 2026-07-19. Status: SUPERSEDED by
+`docs/superpowers/specs/2026-07-24-remove-haul-cart-design.md` (2026-07-24) —
+the cart was removed and mining now credits resources directly. Kept for the
+record; do not implement.
 Replaces the decorative looping cart from MINE_SCREEN.md Pass 1 §4 with a real
 delivery mechanic: mining income is credited only when the cart hauls it up to
 the Mine Shaft.

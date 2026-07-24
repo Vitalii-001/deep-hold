@@ -213,7 +213,7 @@ test('brewers are immune to bad morale and keep the thin-mode rate', () => {
 });
 
 test('glowbrew can trigger a strange discovery', () => {
-  // depth 0 so no depth-discovery (e.g. buriedCart) pre-empts the strange roll
+  // depth 0 so no depth-triggered discovery pre-empts the strange roll
   const s = state({ depth: 0, brewMode: 'glowbrew', workers: { miner: 1, smith: 0, brewer: 1, scout: 0 } });
   const next = simulateTick(s, 1, NOW, () => 0); // rng 0 -> strange roll hits
   expect(next.pendingDiscoveryId).toBe('singingMold');
