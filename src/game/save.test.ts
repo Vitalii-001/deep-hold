@@ -111,15 +111,15 @@ test('clearSave removes the entry', () => {
 test('charter and discovery fields roundtrip and default safely for old saves', () => {
   const s = initialState();
   s.charterGoalsDone = ['c1-gatherStone'];
-  s.discoveriesSeen = ['buriedCart'];
-  s.discoveryChoices = { buriedCart: 'salvage' };
-  s.pendingDiscoveryId = 'coldSpring';
+  s.discoveriesSeen = ['coldSpring'];
+  s.discoveryChoices = { coldSpring: 'pipe' };
+  s.pendingDiscoveryId = 'mushroomNook';
   saveGame(s, 1);
   const loaded = loadGame()!.state;
   expect(loaded.charterGoalsDone).toEqual(['c1-gatherStone']);
-  expect(loaded.discoveriesSeen).toEqual(['buriedCart']);
-  expect(loaded.discoveryChoices).toEqual({ buriedCart: 'salvage' });
-  expect(loaded.pendingDiscoveryId).toBe('coldSpring');
+  expect(loaded.discoveriesSeen).toEqual(['coldSpring']);
+  expect(loaded.discoveryChoices).toEqual({ coldSpring: 'pipe' });
+  expect(loaded.pendingDiscoveryId).toBe('mushroomNook');
 
   mem.clear();
   mem.set(SAVE_KEY, JSON.stringify({ version: 1, savedAt: 1, state: { depth: 300 } }));
@@ -133,7 +133,7 @@ test('charter and discovery fields roundtrip and default safely for old saves', 
 test('hasMeaningfulProgress: fresh state is false, any progress axis is true', () => {
   expect(hasMeaningfulProgress(initialState())).toBe(false);
   const dug = initialState();
-  dug.depth = 1;
+  dug.depth += 1; // deeper than the fresh starting shaft
   expect(hasMeaningfulProgress(dug)).toBe(true);
   const hired = initialState();
   hired.workers.brewer = 1;
@@ -162,6 +162,33 @@ test('onboarding roundtrips; old saves with progress skip the intro', () => {
   mem.clear();
   mem.set(SAVE_KEY, JSON.stringify({ version: 1, savedAt: 1, state: { muted: true } }));
   expect(loadGame()!.state.onboarding.introSeen).toBe(false);
+});
+
+test('v8 migration credits the in-flight haul and drops the cart fields', () => {
+  const v7 = {
+    version: 7,
+    savedAt: 3,
+    state: {
+      resources: { stone: 100, ore: 5, ingot: 0, gold: 0, gem: 0, ale: 20 },
+      cartBuffer: { stone: 12, ore: 3 },
+      cart: { phase: 'up', phaseLeftSec: 2, tripDepth: 80, load: { stone: 30, gold: 1 }, lastDelivery: null },
+    },
+  };
+  mem.set(SAVE_KEY, JSON.stringify(v7));
+  const loaded = loadGame()!.state as unknown as Record<string, unknown>;
+  const res = loaded.resources as Record<string, number>;
+  expect(res.stone).toBeCloseTo(142); // 100 + 12 at the face + 30 on the cart
+  expect(res.ore).toBeCloseTo(8);
+  expect(res.gold).toBeCloseTo(1);
+  expect('cart' in loaded).toBe(false);
+  expect('cartBuffer' in loaded).toBe(false);
+});
+
+test('v8 migration tolerates a save with no cart fields at all', () => {
+  mem.set(SAVE_KEY, JSON.stringify({ version: 7, savedAt: 3, state: { depth: 55 } }));
+  const loaded = loadGame()!.state;
+  expect(loaded.depth).toBe(55);
+  expect(loaded.resources.stone).toBe(15); // filled from initialState
 });
 
 test('tutorialDone roundtrips and defaults to [] for old saves', () => {

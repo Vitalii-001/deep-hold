@@ -1,11 +1,13 @@
 import type { GameState } from './types';
 import { initialState } from './store';
 import { mergeRecords } from './records';
+import { clearInvalidPendingDiscovery } from './discoveries';
+import { BALANCE } from '../config/balance';
 
 export const SAVE_KEY = 'deep-hold-save';
 // When bumping, add a MIGRATIONS entry for the new version — old saves are
 // upgraded step-by-step in loadGame instead of being dropped.
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 // Each migration lifts a raw persisted state from (version - 1) to `version`.
 // They run on the raw saved object BEFORE the initialState merge, so they only
@@ -48,6 +50,20 @@ const MIGRATIONS: Record<number, (s: RawState) => RawState> = {
     newAwards: [],
     records: mergeRecords(undefined),
   }),
+  // v8 (cart removal): mining credits resources directly. Pay out whatever was
+  // still at the dig face or riding the cart, then drop the fields.
+  8: (s) => {
+    const { cart, cartBuffer, ...rest } = s;
+    const resources: Record<string, number> = { ...(rest.resources as Record<string, number> | undefined) };
+    const load = (cart as { load?: Record<string, number> | null } | undefined)?.load;
+    for (const batch of [cartBuffer as Record<string, number> | undefined, load]) {
+      if (!batch) continue;
+      for (const [rid, v] of Object.entries(batch)) {
+        if (typeof v === 'number') resources[rid] = (resources[rid] ?? 0) + v;
+      }
+    }
+    return { ...rest, resources };
+  },
 };
 
 const STATE_KEYS = Object.keys(initialState()) as (keyof GameState)[];
@@ -60,9 +76,10 @@ function pickPersisted(s: GameState): GameState {
 
 // A save that has clearly been played: the intro would only annoy this player.
 export function hasMeaningfulProgress(s: GameState): boolean {
-  // Note: stone is not a signal — fresh games now start with a little stone.
+  // Note: stone is not a signal (fresh games start with a little), and fresh
+  // games now open at startDepthM — only deeper counts as real progress.
   return (
-    s.depth > 0 ||
+    s.depth > BALANCE.dig.startDepthM ||
     s.upgrades.length > 0 ||
     Object.values(s.workers).some((n) => n > 0) ||
     Object.values(s.buildings).some((n) => n > 0)
@@ -108,7 +125,14 @@ export function loadGame(): { state: GameState; savedAt: number } | null {
       // Save predates the intro: players with real progress skip it silently.
       state.onboarding = { introSeen: hasMeaningfulProgress(state) };
     }
-    return { state, savedAt: data.savedAt };
+    if (saved.rubbleProgress === undefined && state.depth > BALANCE.dig.startDepthM) {
+      // Save predates the rubble gate but is already past the starting shaft —
+      // treat it as cleared so we never re-block an established mine.
+      state.rubbleProgress = BALANCE.dig.rubbleClearSec;
+    }
+    // A pendingDiscoveryId pointing at removed content would otherwise wedge
+    // every modal below it (Settings, King's Hall, ...) shut on load.
+    return { state: clearInvalidPendingDiscovery(state), savedAt: data.savedAt };
   } catch {
     return null;
   }
