@@ -34,11 +34,6 @@ export const BALANCE = {
     cooldownSec: 600,
     productionMult: 1.25, // all production while the feast lasts
   },
-  rally: {
-    cooldownSec: 5,
-    baseStone: 2, // floor so the very first rallies always feel like something
-    secondsOfMining: 5, // grants this many seconds of current mining output
-  },
   // Daily Decree (NEW_FEATURES.md §4): a wall-clock retention reward paid in
   // Crowns, growing with the claim streak.
   daily: {
@@ -89,7 +84,7 @@ export const BALANCE = {
   reveal: { stone: 0, ale: 0, ore: 75, ingot: 75, gold: 200, gem: 450 },
   // chunkSec 5: fine-grained enough that ale/morale drain smoothly instead of
   // "did one whole minute of thirst fit" (Phase 0 offline fairness fix)
-  offline: { capHours: 12, rate: 0.5, chunkSec: 5, minModalSec: 60 },
+  offline: { capHours: 12, baseRate: 0.5, maxRate: 1, chunkSec: 5, minModalSec: 60 },
   blessing: { mult: 2, durationHours: 4 },
   autosaveSec: 10,
 } as const;

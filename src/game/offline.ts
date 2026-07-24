@@ -1,10 +1,11 @@
-import type { GameState, ResourceId } from './types';
+import type { GameState, NewAward, ResourceId } from './types';
 import { BALANCE } from '../config/balance';
 import { simulateTick } from './tick';
-import { statMult } from './economy';
+import { OFFLINE_BONUSES } from '../config/offlineBonuses';
 import { tickExpeditions } from './expeditions';
 import { EXPEDITION_MAP } from '../config/expeditions';
 import { recordOfflineBest } from './awards';
+import { awardKey } from './awardLabels';
 
 export interface OfflineSummary {
   elapsedSec: number;
@@ -13,6 +14,18 @@ export interface OfflineSummary {
   events: string[];
   ordersPaused: number;
   expeditionsReady: string[];
+  awards: NewAward[];
+}
+
+// Offline pace as a fraction of the live rate. Bonuses from upgrades and market
+// perks are ADDITIVE points on the base, hard-capped so time away can never beat
+// time played (spec 2026-07-24-offline-rate-clamp-design.md).
+// Market perk ids are also written into permanentBonuses, so only these two
+// arrays are summed — adding s.marketPerks would double-count every perk.
+export function offlineRate(s: GameState): number {
+  let rate = BALANCE.offline.baseRate;
+  for (const id of [...s.upgrades, ...s.permanentBonuses]) rate += OFFLINE_BONUSES[id] ?? 0;
+  return Math.min(BALANCE.offline.maxRate, rate);
 }
 
 export function simulateOffline(
@@ -21,8 +34,9 @@ export function simulateOffline(
   now: number,
 ): { state: GameState; summary: OfflineSummary } {
   const capped = Math.min(elapsedSec, BALANCE.offline.capHours * 3600);
-  const rate = BALANCE.offline.rate * statMult(s, 'offline', now);
+  const rate = offlineRate(s);
   const noCaveIn = () => 1;
+  const awardsBefore = new Set((s.newAwards ?? []).map(awardKey));
 
   const startMs = now - capped * 1000;
   let cur: GameState = s;
@@ -46,6 +60,7 @@ export function simulateOffline(
     gained[k] = cur.resources[k] - s.resources[k];
   }
   cur = recordOfflineBest(cur, gained);
+  const awards = (cur.newAwards ?? []).filter((award) => !awardsBefore.has(awardKey(award)));
   const expeditionsReady = cur.expeditions
     .filter((e) => e.remainingSec <= 0 && (s.expeditions.find((start) => start.templateId === e.templateId)?.remainingSec ?? 0) > 0)
     .map((e) => e.templateId);
@@ -67,6 +82,7 @@ export function simulateOffline(
       events,
       ordersPaused: s.activeOrders.length,
       expeditionsReady,
+      awards,
     },
   };
 }

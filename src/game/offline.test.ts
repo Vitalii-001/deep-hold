@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
-import { simulateOffline } from './offline';
+import { offlineRate, simulateOffline } from './offline';
 import { initialState } from './store';
+import { BALANCE } from '../config/balance';
 import { MILESTONES } from '../config/milestones';
 import type { GameState } from './types';
 
@@ -85,4 +86,50 @@ test('offline summary reports awards earned while away', () => {
   const { state, summary } = simulateOffline(miners(2), 3600, NOW);
   expect(state.newAwards).toContainEqual({ type: 'record', id: 'bestOfflineYield' });
   expect(summary.awards).toContainEqual({ type: 'record', id: 'bestOfflineYield' });
+});
+
+test('offlineRate: base alone, additive per bonus, exactly at the ceiling when full', () => {
+  const bare = initialState();
+  expect(offlineRate(bare)).toBe(BALANCE.offline.baseRate);
+
+  expect(offlineRate({ ...bare, upgrades: ['nightShift'] })).toBeCloseTo(0.65);
+  expect(
+    offlineRate({ ...bare, upgrades: ['nightShift'], permanentBonuses: ['nightShiftPact'] }),
+  ).toBeCloseTo(0.7);
+
+  const full = {
+    ...bare,
+    upgrades: ['nightShift', 'ancestralOverseers'],
+    permanentBonuses: ['nightShiftPact', 'mastersLedger'],
+  };
+  expect(offlineRate(full)).toBeCloseTo(BALANCE.offline.maxRate);
+});
+
+test('offlineRate ignores ids that carry no offline bonus', () => {
+  const s = { ...initialState(), upgrades: ['sharpPicks'], permanentBonuses: ['royalFavor'] };
+  expect(offlineRate(s)).toBe(BALANCE.offline.baseRate);
+});
+
+test('a full set of offline bonuses at most doubles the bare yield', () => {
+  // Same fixture shape as the 50%-rate test: past every milestone and deep in
+  // the last layer, so the faster run cannot cross a new milestone or a layer
+  // boundary and skew the comparison.
+  const fixture = () => {
+    const s = miners(2);
+    s.depth = 2000;
+    s.milestonesReached = MILESTONES.map((m) => m.id);
+    return s;
+  };
+  const bare = simulateOffline(fixture(), 3600, NOW).summary.gained.stone;
+  const full = simulateOffline(
+    {
+      ...fixture(),
+      upgrades: ['nightShift', 'ancestralOverseers'],
+      permanentBonuses: ['nightShiftPact', 'mastersLedger'],
+    },
+    3600,
+    NOW,
+  ).summary.gained.stone;
+  expect(full).toBeGreaterThan(bare);
+  expect(full).toBeLessThanOrEqual(bare * 2 + 1e-6);
 });

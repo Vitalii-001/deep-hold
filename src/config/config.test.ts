@@ -6,8 +6,10 @@ import { WORKERS } from './workers';
 import { BUILDINGS } from './buildings';
 import { CHARTER, CHARTER_GOAL_COUNT, findCharterGoal } from './charter';
 import { MINING_METHODS } from './miningMethods';
-import { ROYAL_STEWARD_GREETING } from './intro';
+import { INTRO_BEATS, INTRO_CTA, INTRO_SPEAKER } from './intro';
 import { DISCOVERIES, DISCOVERY_MAP } from './discoveries';
+import { OFFLINE_BONUSES } from './offlineBonuses';
+import { BALANCE } from './balance';
 import { initialState } from '../game/store';
 
 const RESOURCE_IDS = ['stone', 'ore', 'ingot', 'gold', 'gem', 'ale'];
@@ -61,10 +63,25 @@ test('spec requires 20-25 upgrades with unique ids and valid costs', () => {
   }
 });
 
-test('royal steward greeting is present and addresses the King', () => {
-  expect(ROYAL_STEWARD_GREETING.speaker).toBe('Royal Steward');
-  expect(ROYAL_STEWARD_GREETING.body.length).toBeGreaterThan(0);
-  expect(ROYAL_STEWARD_GREETING.body).toContain('My King');
+test('offline bonuses are additive points that land exactly on the ceiling', () => {
+  const sum = Object.values(OFFLINE_BONUSES).reduce((a, b) => a + b, 0);
+  // Equality is the strong form of the "never above the live rate" invariant:
+  // it also pins "a full set wastes nothing", which the balance split relies on.
+  expect(BALANCE.offline.baseRate + sum).toBeCloseTo(BALANCE.offline.maxRate);
+  for (const v of Object.values(OFFLINE_BONUSES)) expect(v).toBeGreaterThan(0);
+});
+
+test('intro is three well-formed beats spoken by the Royal Steward', () => {
+  expect(INTRO_SPEAKER).toBe('Royal Steward');
+  expect(INTRO_BEATS.length).toBe(3);
+  const ids = INTRO_BEATS.map((b) => b.id);
+  expect(new Set(ids).size).toBe(ids.length);
+  for (const b of INTRO_BEATS) {
+    expect(b.icon.length).toBeGreaterThan(0);
+    expect(b.title.length).toBeGreaterThan(0);
+    expect(b.body.length).toBeGreaterThan(0);
+  }
+  expect(INTRO_CTA.length).toBeGreaterThan(0);
 });
 
 test('charter has unique goal ids, positive targets and valid rewards', () => {
