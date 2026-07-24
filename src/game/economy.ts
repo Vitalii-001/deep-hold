@@ -87,7 +87,7 @@ export function getStatBreakdown(s: GameState, stat: StatId, now: number): StatM
   const out: StatModifier[] = [];
   for (const id of s.upgrades) {
     const u = UPGRADES[id];
-    if (u && u.stat === stat) out.push({ source: `upgrade:${id}`, mult: u.mult });
+    if (u && u.stat === stat && u.mult !== undefined) out.push({ source: `upgrade:${id}`, mult: u.mult });
   }
   if (PRODUCTION_STATS.includes(stat)) {
     if (s.buildings.greatHall > 0) {

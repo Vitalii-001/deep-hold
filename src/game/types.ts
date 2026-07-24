@@ -5,7 +5,7 @@ import type { SurveyBonusId } from '../config/survey';
 export type ResourceId = 'stone' | 'ore' | 'ingot' | 'gold' | 'gem' | 'ale';
 export type WorkerId = 'miner' | 'smith' | 'brewer' | 'scout';
 export type BuildingId = 'mineShaft' | 'smelter' | 'forge' | 'brewery' | 'greatHall' | 'temple' | 'tradingPost';
-export type StatId = 'mining' | 'smelt' | 'brew' | 'aleThrift' | 'dig' | 'offline';
+export type StatId = 'mining' | 'smelt' | 'brew' | 'aleThrift' | 'dig';
 
 export type Cost = Partial<Record<ResourceId, number>>;
 
@@ -63,7 +63,6 @@ export interface GameState {
   brewMode: BrewModeId; // active ale recipe (Phase 1)
   feastUntilSec: number; // playedSec until which the feast bonus lasts
   feastCooldownUntilSec: number; // playedSec when the next feast becomes available
-  rallyReadyAtSec: number; // playedSec when Rally Miners is off cooldown
   tutorialDone: string[]; // completed tutorial step ids
   onboarding: { introSeen: boolean }; // first-run intro state
   charterGoalsDone: string[]; // completed Royal Charter goal ids (rewards already granted)

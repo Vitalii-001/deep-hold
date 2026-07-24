@@ -27,8 +27,8 @@ export const SELLABLES: SellableConfig[] = [
 
 export const MARKET_PERKS: MarketPerkConfig[] = [
   { id: 'deepCellar', name: 'Deep Cellar', costCrowns: 40, description: '+200 ale storage.', modifier: 'deepCellar' },
-  { id: 'nightShiftPact', name: 'Night Shift Pact', costCrowns: 80, description: '+25% offline yield.', modifier: 'nightShiftPact' },
-  { id: 'mastersLedger', name: "Master's Ledger", costCrowns: 220, description: '+40% offline yield.', modifier: 'mastersLedger' },
+  { id: 'nightShiftPact', name: 'Night Shift Pact', costCrowns: 80, description: '+5% offline yield.', modifier: 'nightShiftPact' },
+  { id: 'mastersLedger', name: "Master's Ledger", costCrowns: 220, description: '+10% offline yield.', modifier: 'mastersLedger' },
 ];
 
 export const SELLABLE_MAP: Partial<Record<ResourceId, SellableConfig>> = Object.fromEntries(

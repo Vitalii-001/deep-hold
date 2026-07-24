@@ -26,7 +26,7 @@ export const MODIFIERS: Record<string, ModifierConfig> = {
   ancientKnowledge: { id: 'ancientKnowledge', name: 'Ancient Knowledge', description: 'Smelting x1.15.', stat: 'smelt', statMult: 1.15 },
   // Market perks (§3): quality-of-life only — offline yield & storage, never
   // active production. Purchased with Crowns; the id doubles as the perk id.
-  nightShiftPact: { id: 'nightShiftPact', name: 'Night Shift Pact', description: '+25% offline yield.', stat: 'offline', statMult: 1.25 },
-  mastersLedger: { id: 'mastersLedger', name: "Master's Ledger", description: '+40% offline yield.', stat: 'offline', statMult: 1.4 },
+  nightShiftPact: { id: 'nightShiftPact', name: 'Night Shift Pact', description: '+5% offline yield.' },
+  mastersLedger: { id: 'mastersLedger', name: "Master's Ledger", description: '+10% offline yield.' },
   deepCellar: { id: 'deepCellar', name: 'Deep Cellar', description: '+200 ale storage.', aleStorageBonus: 200 },
 };

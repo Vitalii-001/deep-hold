@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { buyMarketPerk, sellPrice, sellResource } from './market';
 import { MARKET_PERKS, SELLABLES } from '../config/market';
 import { MODIFIERS } from '../config/modifiers';
-import { statMult } from './economy';
+import { offlineRate } from './offline';
 import { initialState } from './store';
 import type { GameState } from './types';
 
@@ -47,12 +47,12 @@ test('selling banks crowns and clamps to what is on hand', () => {
 test('buying a perk pays crowns, records it, and activates its modifier effect', () => {
   const s = state({ crowns: 500 });
   const perk = MARKET_PERKS.find((p) => p.modifier === 'nightShiftPact')!;
-  const before = statMult(s, 'offline', 0);
+  const before = offlineRate(s);
   const after = buyMarketPerk(s, perk.id);
   expect(after.crowns).toBe(500 - perk.costCrowns);
   expect(after.marketPerks).toContain(perk.id);
   expect(after.permanentBonuses).toContain(perk.modifier);
-  expect(statMult(after, 'offline', 0)).toBeGreaterThan(before);
+  expect(offlineRate(after)).toBeCloseTo(before + 0.05);
 });
 
 test('perks cannot be bought twice or without enough crowns', () => {

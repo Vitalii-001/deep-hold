@@ -57,7 +57,14 @@ test('spec requires 20-25 upgrades with unique ids and valid costs', () => {
   const ids = UPGRADE_LIST.map((u) => u.id);
   expect(new Set(ids).size).toBe(ids.length);
   for (const u of UPGRADE_LIST) {
-    expect(u.mult).toBeGreaterThan(1);
+    // Every upgrade must actually do something: a stat multiplier, or an
+    // additive offline bonus. Neither means a purchase that changes nothing.
+    if (u.stat === undefined) {
+      expect(u.mult).toBeUndefined();
+      expect(OFFLINE_BONUSES[u.id]).toBeGreaterThan(0);
+    } else {
+      expect(u.mult).toBeGreaterThan(1);
+    }
     for (const key of Object.keys(u.cost)) expect(RESOURCE_IDS).toContain(key);
     expect(UPGRADES[u.id]).toBe(u);
   }

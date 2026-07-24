@@ -5,8 +5,10 @@ export interface UpgradeConfig {
   name: string;
   description: string;
   cost: Cost;
-  stat: StatId;
-  mult: number; // for 'aleThrift': divides ale consumption
+  // Stat-multiplier upgrades carry both fields. Offline upgrades carry neither:
+  // their effect is an additive point value in config/offlineBonuses.ts.
+  stat?: StatId;
+  mult?: number; // for 'aleThrift': divides ale consumption
   unlockDepth: number;
   requiresBuilding?: BuildingId;
 }
@@ -39,8 +41,8 @@ export const UPGRADE_LIST: UpgradeConfig[] = [
   { id: 'blastingPowder', name: 'Blasting Powder', description: 'What could go wrong? Digging x1.2.', cost: { ingot: 30 }, stat: 'dig', mult: 1.2, unlockDepth: 300 },
   { id: 'earthwardCharms', name: 'Earthward Charms', description: 'The stone parts willingly. Digging x1.15.', cost: { gem: 20 }, stat: 'dig', mult: 1.15, unlockDepth: 450, requiresBuilding: 'temple' },
   // offline (2)
-  { id: 'nightShift', name: 'Night Shift', description: 'The hold never sleeps. Offline progress x1.5.', cost: { ingot: 15 }, stat: 'offline', mult: 1.5, unlockDepth: 120, requiresBuilding: 'greatHall' },
-  { id: 'ancestralOverseers', name: 'Ancestral Overseers', description: 'The dead keep excellent books. Offline x2.', cost: { gem: 25 }, stat: 'offline', mult: 2, unlockDepth: 450, requiresBuilding: 'temple' },
+  { id: 'nightShift', name: 'Night Shift', description: 'The hold never sleeps. +15% offline yield.', cost: { ingot: 15 }, unlockDepth: 120, requiresBuilding: 'greatHall' },
+  { id: 'ancestralOverseers', name: 'Ancestral Overseers', description: 'The dead keep excellent books. +20% offline yield.', cost: { gem: 25 }, unlockDepth: 450, requiresBuilding: 'temple' },
 ];
 
 export const UPGRADES: Record<string, UpgradeConfig> = Object.fromEntries(
