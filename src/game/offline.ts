@@ -9,6 +9,7 @@ import { awardKey } from './awardLabels';
 
 export interface OfflineSummary {
   elapsedSec: number;
+  rate: number; // fraction of the live rate this run used (offlineRate at start)
   gained: Record<ResourceId, number>;
   metersDug: number;
   events: string[];
@@ -77,6 +78,7 @@ export function simulateOffline(
     state: cur,
     summary: {
       elapsedSec: capped,
+      rate,
       gained,
       metersDug: cur.depth - s.depth,
       events,

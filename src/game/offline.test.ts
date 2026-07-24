@@ -133,3 +133,15 @@ test('a full set of offline bonuses at most doubles the bare yield', () => {
   expect(full).toBeGreaterThan(bare);
   expect(full).toBeLessThanOrEqual(bare * 2 + 1e-6);
 });
+
+test('the summary reports the rate the run actually used', () => {
+  const bare = simulateOffline(miners(2), 3600, NOW).summary;
+  expect(bare.rate).toBe(BALANCE.offline.baseRate);
+
+  const kitted = simulateOffline(
+    { ...miners(2), upgrades: ['nightShift'], permanentBonuses: ['mastersLedger'] },
+    3600,
+    NOW,
+  ).summary;
+  expect(kitted.rate).toBeCloseTo(0.75);
+});

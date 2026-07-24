@@ -37,14 +37,31 @@ test('confirmation can be opened and closed', () => {
   expect(useUi.getState().confirmation).toBeNull();
 });
 
+test('pushProclamation enqueues and caps at 3, dismiss removes by id', () => {
+  const s = useUi.getState();
+  useUi.setState({ proclamations: [] });
+  s.pushProclamation({ title: 'A', emblem: 'decree', mood: 'royal' });
+  s.pushProclamation({ title: 'B', emblem: 'decree', mood: 'royal' });
+  s.pushProclamation({ title: 'C', emblem: 'decree', mood: 'gold' });
+  s.pushProclamation({ title: 'D', emblem: 'decree', mood: 'gold' });
+  const q = useUi.getState().proclamations;
+  expect(q.length).toBe(3); // capped
+  expect(q.map((p) => p.title)).toEqual(['B', 'C', 'D']); // oldest dropped
+  const midId = q[1].id;
+  useUi.getState().dismissProclamation(midId);
+  expect(useUi.getState().proclamations.map((p) => p.title)).toEqual(['B', 'D']);
+});
+
 test('setOfflineSummary keeps the latest report after the modal is dismissed', () => {
   const summary: OfflineSummary = {
     elapsedSec: 120,
+    rate: 0.5,
     gained: { stone: 10, ore: 0, ingot: 0, gold: 0, gem: 0, ale: 5 },
     metersDug: 2,
     events: [],
     ordersPaused: 0,
     expeditionsReady: [],
+    awards: [],
   };
   useUi.getState().setOfflineSummary(summary);
   expect(useUi.getState().offlineSummary).toBe(summary);
