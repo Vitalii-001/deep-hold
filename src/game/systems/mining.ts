@@ -10,21 +10,21 @@ import type { TickContext } from './context';
 // Bulk the other way) and the layer's Rich Vein survey bonus if rolled.
 export function applyMiningSystem(ctx: TickContext): TickContext {
   const s = ctx.prev;
-  // Mined output accrues at the dig face and is only credited to resources
-  // when the cart hauls it up (systems/cart.ts).
-  const buf = ctx.cartBuffer;
+  // Mined output is credited straight away — mining runs in parallel with
+  // everything else, there is no transport step between the face and the ledger.
+  const res = ctx.resources;
 
   const layer = layerAtDepth(s.depth);
   const method = currentMethod(s);
   const baseMined = s.workers.miner * WORKERS.miner.baseRate * statMult(s, 'mining', ctx.now) * ctx.workMult * ctx.dt;
   const stone = baseMined * method.stoneMult;
-  buf.stone = (buf.stone ?? 0) + stone;
+  res.stone += stone;
   ctx.stoneMined = stone;
 
   const richVein = s.surveyBonuses[layer.id] === 'richVein' ? SURVEY.richVeinYieldMult : 1;
   for (const [rid, ratio] of Object.entries(layer.baseYield)) {
     const gained = baseMined * (ratio as number) * method.secondaryMult * richVein;
-    buf[rid as ResourceId] = (buf[rid as ResourceId] ?? 0) + gained;
+    res[rid as ResourceId] += gained;
     if (rid === 'ore') ctx.oreMined += gained;
     if (rid === 'gold') ctx.goldMined += gained;
   }

@@ -8,15 +8,11 @@ const NOW = 1_000_000_000;
 const never = () => 1;
 
 function state(over: Partial<GameState> = {}): GameState {
-  const s = { ...initialState(), ...over };
+  // Default to a cleared face so descent/production tests aren't blocked by the
+  // starting rubble; the rubble gate has its own dedicated tests.
+  const s = { ...initialState(), rubbleProgress: BALANCE.dig.rubbleClearSec, ...over };
   s.resources = { ...s.resources, stone: 0 }; // production tests measure output from zero
   return s;
-}
-
-// Mined output regardless of where the haul cycle put it: still at the face,
-// on the cart, or already delivered.
-function minedTotal(s: GameState, rid: 'stone' | 'ore' | 'gold' | 'gem'): number {
-  return (s.cartBuffer[rid] ?? 0) + (s.cart.load?.[rid] ?? 0) + s.resources[rid];
 }
 
 test('miners produce stone (merry: x1.5 with ale)', () => {
@@ -60,7 +56,7 @@ test('brewers fill ale up to storage cap', () => {
 test('layer yields: at iron depth miners also produce ore', () => {
   const s = state({ depth: 100, workers: { miner: 2, smith: 0, brewer: 0, scout: 0 } });
   const next = simulateTick(s, 10, NOW, never);
-  expect(minedTotal(next, 'ore')).toBeCloseTo(15 * 0.3); // 30% of base mined (balanced)
+  expect(next.resources.ore).toBeCloseTo(15 * 0.3); // 30% of base mined (balanced)
 });
 
 test('selective trades stone for richer veins; bulk the reverse', () => {
@@ -68,22 +64,20 @@ test('selective trades stone for richer veins; bulk the reverse', () => {
   const balanced = simulateTick(base(), 10, NOW, never);
   const sel = simulateTick({ ...base(), miningMethod: 'selective' }, 10, NOW, never);
   const bulk = simulateTick({ ...base(), miningMethod: 'bulk' }, 10, NOW, never);
-  expect(minedTotal(sel, 'ore')).toBeGreaterThan(minedTotal(balanced, 'ore'));
-  expect(minedTotal(sel, 'stone')).toBeLessThan(minedTotal(balanced, 'stone'));
-  expect(minedTotal(bulk, 'stone')).toBeGreaterThan(minedTotal(balanced, 'stone'));
-  expect(minedTotal(bulk, 'ore')).toBeLessThan(minedTotal(balanced, 'ore'));
+  expect(sel.resources.ore).toBeGreaterThan(balanced.resources.ore);
+  expect(sel.resources.stone).toBeLessThan(balanced.resources.stone);
+  expect(bulk.resources.stone).toBeGreaterThan(balanced.resources.stone);
+  expect(bulk.resources.ore).toBeLessThan(balanced.resources.ore);
   expect(bulk.depth).toBeGreaterThan(balanced.depth);
 });
 
-test('cart credits mined stone only after the haul completes', () => {
+test('mined output is credited in the same tick — no haul delay', () => {
   const s = state({ depth: 100, workers: { miner: 2, smith: 0, brewer: 0, scout: 0 } });
-  // one short tick: everything mined is still at the face or on the cart
-  const early = simulateTick(s, 5, NOW, never);
-  expect(early.resources.stone).toBe(0);
-  expect(minedTotal(early, 'stone')).toBeGreaterThan(0);
-  // load + up (100 m / 12 mps) + unload < 15 s -> first haul has been delivered
-  const later = simulateTick(early, 10, NOW, never);
-  expect(later.resources.stone).toBeGreaterThan(0);
+  const next = simulateTick(s, 5, NOW, never);
+  // 2 miners * 0.5/s * 1.5 morale * 5s = 7.5 base mined. Balanced keeps all of
+  // it as stone and adds 30% of it as the iron layer's ore — both land now.
+  expect(next.resources.stone).toBeCloseTo(7.5);
+  expect(next.resources.ore).toBeCloseTo(2.25);
 });
 
 test('smelter capacity caps conversions (processing bottleneck)', () => {
@@ -113,13 +107,34 @@ test('scouts survey the next layer and roll a bonus at 100%', () => {
 });
 
 test('digging advances depth and reaches milestones', () => {
-  const s = state({ workers: { miner: 5, smith: 0, brewer: 0, scout: 0 } });
+  const s = state({ depth: 0, workers: { miner: 5, smith: 0, brewer: 0, scout: 0 } });
   // careful mode, no upgrades: descent = (baseSpeed + 5*perMiner), merry x1.5
   const speed = BALANCE.dig.baseSpeed + 5 * BALANCE.dig.perMiner;
   const expected = speed * BALANCE.ale.happyMult * 100; // over 100s
   const next = simulateTick(s, 100, NOW, never);
   expect(next.depth).toBeCloseTo(expected);
   expect(next.milestonesReached).toContain('m10');
+});
+
+test('rubble blocks descent until a miner clears it', () => {
+  const clearSec = BALANCE.dig.rubbleClearSec;
+  const s = state({ depth: 20, rubbleProgress: 0, workers: { miner: 1, smith: 0, brewer: 0, scout: 0 } });
+  // half-cleared: still blocked, depth unchanged
+  const mid = simulateTick(s, clearSec / BALANCE.ale.happyMult / 2, NOW, never);
+  expect(mid.rubbleProgress).toBeGreaterThan(0);
+  expect(mid.rubbleProgress).toBeLessThan(clearSec);
+  expect(mid.depth).toBe(20);
+  // plenty of time: cleared and now descending past the start
+  const done = simulateTick(s, 100, NOW, never);
+  expect(done.rubbleProgress).toBe(clearSec);
+  expect(done.depth).toBeGreaterThan(20);
+});
+
+test('rubble is not cleared without a miner', () => {
+  const s = state({ depth: 20, rubbleProgress: 0, workers: { miner: 0, smith: 0, brewer: 0, scout: 0 } });
+  const next = simulateTick(s, 100, NOW, never);
+  expect(next.rubbleProgress).toBe(0);
+  expect(next.depth).toBe(20);
 });
 
 test('bulk mining can trigger a cave-in: stun + stone loss', () => {
@@ -151,22 +166,31 @@ test('tick accumulates the playedSec game-time clock', () => {
 
 test('tick completes satisfied charter goals', () => {
   const s = state({ workers: { miner: 1, smith: 0, brewer: 0, scout: 0 } });
-  s.resources.stone = 40; // first charter goal is now "Gather 40 Stone"
+  s.resources.stone = 40; // both of chapter I's first goals now satisfied
   const next = simulateTick(s, 0.1, NOW, never);
-  expect(next.charterGoalsDone).toEqual(['c1-gatherStone', 'c1-hireMiner']);
+  expect(next.charterGoalsDone).toEqual(['c1-hireMiner', 'c1-gatherStone']);
 });
 
 test('tick queues a discovery once its depth is reached', () => {
-  const shallow = simulateTick(state({ depth: 5 }), 0.1, NOW, never);
+  const shallow = simulateTick(state({ depth: 20 }), 0.1, NOW, never);
   expect(shallow.pendingDiscoveryId).toBeNull();
-  const deep = simulateTick(state({ depth: 15 }), 0.1, NOW, never);
-  expect(deep.pendingDiscoveryId).toBe('buriedCart');
+  const deep = simulateTick(state({ depth: 26 }), 0.1, NOW, never);
+  expect(deep.pendingDiscoveryId).toBe('coldSpring');
 });
 
 test('tick does not queue a second discovery while one is pending', () => {
-  const s = state({ depth: 60, pendingDiscoveryId: 'buriedCart' });
+  const s = state({ depth: 60, pendingDiscoveryId: 'coldSpring' });
   const next = simulateTick(s, 0.1, NOW, never);
-  expect(next.pendingDiscoveryId).toBe('buriedCart');
+  expect(next.pendingDiscoveryId).toBe('coldSpring');
+});
+
+test('a dangling pendingDiscoveryId (removed content) self-heals instead of wedging the modal chain', () => {
+  // regression: ModalLayer treats any truthy pendingDiscoveryId as "Discovery
+  // modal owns the slot", pre-empting Settings/King's Hall forever if it never
+  // resolves. The tick must replace/clear it, not leave it dangling.
+  const s = state({ depth: 60, pendingDiscoveryId: 'someRemovedDiscovery' });
+  const next = simulateTick(s, 0.1, NOW, never);
+  expect(next.pendingDiscoveryId).not.toBe('someRemovedDiscovery');
 });
 
 test('thirsty band: morale slides between dry and merry', () => {
@@ -189,10 +213,11 @@ test('brewers are immune to bad morale and keep the thin-mode rate', () => {
 });
 
 test('glowbrew can trigger a strange discovery', () => {
-  const s = state({ brewMode: 'glowbrew', workers: { miner: 1, smith: 0, brewer: 1, scout: 0 } });
+  // depth 0 so no depth-discovery (e.g. buriedCart) pre-empts the strange roll
+  const s = state({ depth: 0, brewMode: 'glowbrew', workers: { miner: 1, smith: 0, brewer: 1, scout: 0 } });
   const next = simulateTick(s, 1, NOW, () => 0); // rng 0 -> strange roll hits
   expect(next.pendingDiscoveryId).toBe('singingMold');
   // thin mode never rolls strange events
-  const thin = simulateTick(state(), 1, NOW, () => 0);
+  const thin = simulateTick(state({ depth: 0 }), 1, NOW, () => 0);
   expect(thin.pendingDiscoveryId).toBeNull();
 });
