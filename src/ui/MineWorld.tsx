@@ -5,7 +5,7 @@ import { useMineCamera } from './mineCamera';
 import { PX_PER_M } from './mine/mineScale';
 import { MineActivityLayer } from './mine/MineActivityLayer';
 import { MineChunks } from './mine/MineChunks';
-import { MineCartLayer } from './mine/MineCartLayer';
+import { ShaftWorkers } from './mine/ShaftWorkers';
 
 // DOM-based mine cross-section (replaces the old canvas MineView). Fixed scale:
 // 1 meter = PX_PER_M pixels (см. mine/mineScale.ts); the world block simply
@@ -14,12 +14,11 @@ import { MineCartLayer } from './mine/MineCartLayer';
 const UNDUG_M = 30; // raw rock shown below the dig face
 const MIN_WORLD_M = 110; // world never shorter than the frame — no bare void below
 
-// mine_bg.webp (914×941, tiled at 100% width / auto height) draws four wooden
-// cross-beams per tile. DOM floors are invisible anchors laid exactly on those
-// painted beams (so future workers can stand "on" them); these fractions are
-// the beam centers measured in the texture.
-const BG_TILE_RATIO = 941 / 914; // tile height = shaft width × this
-const BEAM_FRACTIONS = [0.218, 0.479, 0.74, 0.997];
+// mine_bg_v2.png (1024x1536, tiled at 100% width / auto height) draws six wooden
+// cross-beams per tile. DOM floors are invisible anchors on the top surface of
+// those beams; shaft workers use that y value as their foot line.
+const BG_TILE_RATIO = 1536 / 1024; // tile height = shaft width x this
+const BEAM_FRACTIONS = [175 / 1536, 412 / 1536, 634 / 1536, 861 / 1536, 1093 / 1536, 1322 / 1536];
 
 function followTop(el: HTMLElement, depth: number): number {
   return Math.max(0, depth * PX_PER_M - el.clientHeight * 0.72);
@@ -31,6 +30,7 @@ export function MineWorld() {
   // 0.5 m granularity: ~3 px steps — visually smooth at this scale without
   // re-rendering the world on every 100 ms tick.
   const depth = useGame((s) => Math.floor(s.depth * 2) / 2);
+  const miners = useGame((s) => s.workers.miner);
   const followReq = useMineCamera((c) => c.followReq);
   const surfaceReq = useMineCamera((c) => c.surfaceReq);
 
@@ -63,6 +63,8 @@ export function MineWorld() {
       }
     }
   }, [shaftW, depth]);
+  const faceWorkerFloorPx = floorsPx.length > 0 ? floorsPx[floorsPx.length - 1] : undefined;
+  const shaftWorkerFloorsPx = faceWorkerFloorPx === undefined ? floorsPx : floorsPx.slice(0, -1);
 
   const cancelAnim = useCallback(() => {
     if (animRef.current !== null) {
@@ -163,16 +165,15 @@ export function MineWorld() {
           {floorsPx.map((y) => (
             <div key={y} className="shaft-floor" style={{ top: y }} />
           ))}
+          {/* miners past the 3 at the face work on the beams above the face crew */}
+          <ShaftWorkers floorsPx={shaftWorkerFloorsPx} overflow={Math.max(0, miners - 3)} />
         </div>
 
         {/* active dig face */}
-        <MineActivityLayer />
+        <MineActivityLayer workerFloorPx={faceWorkerFloorPx} />
 
         {/* clickable wall deposits (world-anchored, not face-anchored) */}
         <MineChunks />
-
-        {/* haul-cycle cart riding the painted pipe */}
-        <MineCartLayer />
 
         <div className="dig-face" style={{ top: depth * PX_PER_M }}>
           <span className="dig-face-label">{Math.floor(depth)} m</span>

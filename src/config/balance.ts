@@ -3,7 +3,8 @@
 export const BALANCE = {
   dig: {
     baseSpeed: 0, // descent is fully worker-driven — no free progress without dwarves
-    firstMinerShaftM: 7, // hiring the first miner breaks ground instantly — the shaft is visible right away
+    startDepthM: 20, // fresh games open on an abandoned shaft already dug this deep
+    rubbleClearSec: 6, // seconds of one miner's work to break the rubble blocking the face
     perMiner: 0.02, // m/s each (before layer hardness) — miners are the primary early driver
     perScout: 0.05, // m/s each (before layer hardness) — scouts are dedicated diggers
     caveIn: {
@@ -16,7 +17,7 @@ export const BALANCE = {
   },
   smelt: { orePerIngot: 2, capacityPerSmelterLevel: 0.5 }, // conversions/s ceiling per smelter level
   ale: {
-    consumptionPerWorker: 0.02, // ale/s per worker
+    consumptionPerWorker: 0.06, // ale/s per worker — one brewer sustains ~9 dwarves, keeping ale a live pressure
     happyMult: 1.5, // work speed while ale is comfortable
     strikeMult: 0.6, // work speed when dry (0.6/1.5 = 40% of the merry pace)
     // Below this ale/storage ratio morale slides linearly from happy to strike
@@ -38,18 +39,20 @@ export const BALANCE = {
     baseStone: 2, // floor so the very first rallies always feel like something
     secondsOfMining: 5, // grants this many seconds of current mining output
   },
-  // Loose Chunk hotspot (MINE_SCREEN.md Pass 1): a tiny periodic click reward
-  // inside the mine. Deliberately capped so it can never rival idle production.
-  // Haul-cycle cart: mining income is credited only when the cart delivers it
-  // to the Mine Shaft at the surface (spec 2026-07-19-cart-courier-design.md).
-  cart: {
-    loadSec: 2, // loading pause at the dig face before departure
-    unloadSec: 1.5, // dumping pause at the shaft mouth (delivery happens at its end)
-    speedMps: 12, // base ascent speed, meters per second
-    downMult: 0.6, // descent duration = ascent duration × this
-    minTripSec: 4,
-    maxTripSec: 40, // late game never waits minutes for a haul
-    shaftSpeedPerLevel: 0.15, // each Mine Shaft building level speeds the cart up
+  // Daily Decree (NEW_FEATURES.md §4): a wall-clock retention reward paid in
+  // Crowns, growing with the claim streak.
+  daily: {
+    cooldownHours: 20, // claimable this long after the last claim
+    streakGraceHours: 48, // claim within this window to keep the streak; miss it and it resets
+    baseCrowns: 15,
+    perStreakCrowns: 5, // extra Crowns per streak day
+    streakCap: 7, // streak stops boosting the reward beyond this
+  },
+  // Early Mine button (spec 2026-07-20-early-mine-button-design.md): manual
+  // click-mining, available only until the first Mine Shaft is built.
+  manualMine: {
+    stoneMin: 2, // each click grants a random [stoneMin..stoneMax] stone
+    stoneMax: 3,
   },
   // Collectible finds (NEW_FEATURES.md §1): keepsakes that drop from a mined-out
   // rock chunk and fill the King's Hall Collection.
@@ -78,7 +81,7 @@ export const BALANCE = {
     templeMultPerLevel: 1.05, // all production
   },
   caps: {
-    miner: { base: 5, perLevel: 3, building: 'mineShaft' },
+    miner: { base: 2, perLevel: 3, building: 'mineShaft' }, // small base so the crew truly needs Mine Shafts to grow
     smith: { base: 0, perLevel: 2, building: 'smelter' },
     brewer: { base: 0, perLevel: 2, building: 'brewery' },
     scout: { base: 0, perLevel: 1, building: 'greatHall' },

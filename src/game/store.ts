@@ -24,24 +24,24 @@ import {
 } from './awards';
 import { initialRecords } from './records';
 import { rollChunkClickReward } from './mineInteractions';
-import { idleCart } from './cart';
 import { rollFind } from './finds';
 import { appendNewAwards } from './awards';
 import { buyMarketPerk as applyBuyMarketPerk, sellResource as applySellResource } from './market';
+import { claimDaily as applyClaimDaily, dailyStatus } from './daily';
 import type { FindConfig } from '../config/finds';
 import { LAYERS, layerAtDepth } from '../config/layers';
 
 export function initialState(): GameState {
   return {
-    // Fresh games start with just enough stone to hire the first miner — there is
-    // no manual mining, so the dwarves drive everything from that first hire.
+    // Fresh games start with just enough stone to hire the first miner. Manual
+    // mining exists only as an early bridge (the Mine button, gated to before
+    // the first Mine Shaft); after that the dwarves drive everything.
     resources: { stone: 15, ore: 0, ingot: 0, gold: 0, gem: 0, ale: BALANCE.ale.initialAle },
-    cartBuffer: {},
-    cart: idleCart(),
     workers: { miner: 0, smith: 0, brewer: 0, scout: 0 },
     buildings: { mineShaft: 0, smelter: 0, forge: 0, brewery: 0, greatHall: 0, temple: 0, tradingPost: 0 },
     upgrades: [],
-    depth: 0,
+    depth: BALANCE.dig.startDepthM, // opens on an abandoned shaft, blocked by rubble
+    rubbleProgress: 0,
     milestonesReached: [],
     miningMethod: 'balanced',
     surveyProgress: {},
@@ -70,6 +70,8 @@ export function initialState(): GameState {
     findsCollected: [],
     crowns: 0,
     marketPerks: [],
+    lastDailyClaimMs: 0,
+    dailyStreak: 0,
     newAwards: [],
     records: initialRecords(),
   };
@@ -104,6 +106,8 @@ export interface GameStore extends GameState {
   claimChunkFind: (layerId: string, rng?: () => number) => FindConfig | null;
   sellResource: (resource: ResourceId, qty: number) => void;
   buyMarketPerk: (perkId: string) => void;
+  manualMine: (rng?: () => number) => number;
+  claimDaily: (now?: number) => number;
 }
 
 export const useGame = create<GameStore>()((set, get) => ({
@@ -113,15 +117,8 @@ export const useGame = create<GameStore>()((set, get) => ({
     set((s) => {
       const cost = workerCost(s, id);
       if (s.workers[id] >= workerCap(s, id) || !canAfford(s.resources, cost)) return s;
-      // The very first miner breaks ground on the spot — the shaft becomes
-      // visible immediately instead of crawling out of 0 m.
-      const depth =
-        id === 'miner' && s.workers.miner === 0
-          ? Math.max(s.depth, BALANCE.dig.firstMinerShaftM)
-          : s.depth;
       return applyAwards({
         ...s,
-        depth,
         resources: payCost(s.resources, cost),
         workers: { ...s.workers, [id]: s.workers[id] + 1 },
       });
@@ -238,6 +235,28 @@ export const useGame = create<GameStore>()((set, get) => ({
   // in game/market.ts so the UI never touches crowns/resources directly.
   sellResource: (resource, qty) => set((s) => applySellResource(s, resource, qty)),
   buyMarketPerk: (perkId) => set((s) => applyBuyMarketPerk(s, perkId)),
+
+  // Early Mine button: manual click-mining that bridges the opening. Self-gated
+  // to before the first Mine Shaft, keeping the "dwarves mine themselves" pillar
+  // for the main game. Rolls a random [stoneMin..stoneMax] straight into hand
+  // (resources), not the cart buffer. Returns the amount granted (0 if gated)
+  // so the button can float the real number.
+  manualMine: (rng = Math.random) => {
+    if (get().buildings.mineShaft >= 1) return 0;
+    const { stoneMin, stoneMax } = BALANCE.manualMine;
+    const amount = stoneMin + Math.floor(rng() * (stoneMax - stoneMin + 1));
+    set((s) => ({ resources: { ...s.resources, stone: s.resources.stone + amount } }));
+    return amount;
+  },
+
+  // Daily Decree (§4): claim the wall-clock Crowns reward. Rolled in game/daily.ts;
+  // returns the Crowns granted (0 if not yet claimable) so the UI can toast it.
+  claimDaily: (now = Date.now()) => {
+    const status = dailyStatus(get(), now);
+    if (!status.claimable) return 0;
+    set((s) => applyClaimDaily(s, now));
+    return status.reward;
+  },
 
   // Overseer Command (Phase 1.6, risk R1): early-game agency button. Grants a
   // few seconds of current mining output (with a floor) on a short cooldown.

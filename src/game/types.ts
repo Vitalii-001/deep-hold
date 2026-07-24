@@ -45,27 +45,13 @@ export interface Expedition {
   targetLayerId?: string; // scout reports lock onto the layer that was selected at start
 }
 
-export type CartPhase = 'loading' | 'up' | 'unloading' | 'down';
-
-// Haul-cycle cart (spec 2026-07-19-cart-courier-design.md). Timers are stored
-// as REMAINING seconds, not deadlines — playedSec is restored after offline
-// simulation, so absolute game-time deadlines would drift into the future.
-export interface CartState {
-  phase: CartPhase;
-  phaseLeftSec: number; // time left in the phase; `loading` with 0 = idle, waiting for ore
-  tripDepth: number; // depth (m) frozen at departure — travel distance for up/down
-  load: Cost | null; // on-board resources while up/unloading
-  lastDelivery: Cost | null; // most recent delivered batch (fresh object per delivery; UI feedback)
-}
-
 export interface GameState {
   resources: Record<ResourceId, number>;
-  cartBuffer: Cost; // mined-but-undelivered output waiting at the dig face
-  cart: CartState;
   workers: Record<WorkerId, number>;
   buildings: Record<BuildingId, number>; // levels
   upgrades: string[]; // purchased upgrade ids
   depth: number; // meters
+  rubbleProgress: number; // seconds of clearing done on the starting rubble (0..BALANCE.dig.rubbleClearSec); descent is blocked until full
   milestonesReached: string[];
   miningMethod: MiningMethodId; // balanced/selective/bulk (Phase 2 — absorbed the old digMode)
   surveyProgress: Record<string, number>; // layerId -> 0..100 scout survey progress
@@ -94,6 +80,8 @@ export interface GameState {
   findsCollected: string[]; // collectible finds dug up (Collection tab; full layer set = bonus)
   crowns: number; // Trading Post currency (§3) — earned by selling surplus, never a ResourceId
   marketPerks: string[]; // purchased Market perk ids (§3); their modifier effect also lands in permanentBonuses
+  lastDailyClaimMs: number; // wall-clock ms of the last Daily Decree claim (§4); 0 = never
+  dailyStreak: number; // consecutive Daily Decree claims (§4)
   newAwards: NewAward[]; // capped unread award badges for King's Hall
   records: GameRecords; // accumulated counters for Hall records and award conditions
 }

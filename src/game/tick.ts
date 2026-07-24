@@ -4,7 +4,6 @@ import { applyAleSystem } from './systems/ale';
 import { applyMiningSystem } from './systems/mining';
 import { applyProcessingSystem } from './systems/processing';
 import { applyDigSystem } from './systems/dig';
-import { applyCartSystem } from './systems/cart';
 import { applyProgressionSystem } from './systems/progression';
 import { applyAwardSystem } from './awards';
 
@@ -22,7 +21,6 @@ export function simulateTick(
   ctx = applyMiningSystem(ctx);
   ctx = applyProcessingSystem(ctx);
   ctx = applyDigSystem(ctx);
-  ctx = applyCartSystem(ctx);
   const out = applyProgressionSystem(ctx); // finalizes into the next GameState
   return applyAwardSystem(ctx, out);
 }

@@ -1,4 +1,4 @@
-import type { CartState, Cost, GameState, ResourceId } from '../types';
+import type { GameState, ResourceId } from '../types';
 
 // Shared mutable context threaded through the tick pipeline (see tick.ts).
 // Each system reads the results of the previous ones (ale sets workMult,
@@ -11,9 +11,8 @@ export interface TickContext {
 
   // mutable working copies
   resources: Record<ResourceId, number>;
-  cartBuffer: Cost; // mining output lands here; the cart system delivers it
-  cart: CartState;
   depth: number;
+  rubbleProgress: number;
   caveInUntil: number;
   milestonesReached: string[];
 
@@ -43,9 +42,8 @@ export function createTickContext(
     now,
     rng,
     resources: { ...s.resources },
-    cartBuffer: { ...s.cartBuffer },
-    cart: s.cart,
     depth: s.depth,
+    rubbleProgress: s.rubbleProgress,
     caveInUntil: s.caveInUntil,
     milestonesReached: s.milestonesReached,
     merry: true,
@@ -66,9 +64,8 @@ export function finalize(ctx: TickContext): GameState {
   return {
     ...ctx.prev,
     resources: ctx.resources,
-    cartBuffer: ctx.cartBuffer,
-    cart: ctx.cart,
     depth: ctx.depth,
+    rubbleProgress: ctx.rubbleProgress,
     caveInUntil: ctx.caveInUntil,
     milestonesReached: ctx.milestonesReached,
     playedSec: ctx.prev.playedSec + ctx.dt,

@@ -23,13 +23,11 @@ test('offline gains at 50% of live rate', () => {
   s.milestonesReached = MILESTONES.map((m) => m.id);
   const bonus = MILESTONES.reduce((acc, m) => acc * m.mult, 1);
   const { state, summary } = simulateOffline(s, 3600, NOW);
-  // live: 2 * 0.5 * 1.5 * bonus /s; offline x0.5 over 3600s. `gained` counts
-  // only delivered hauls — the last batch may still sit at the face / on the
-  // cart, so account for it explicitly (conservation must be exact).
+  // live: 2 * 0.5 * 1.5 * bonus /s; offline x0.5 over 3600s. Mining credits
+  // resources directly now, so `gained` is the whole yield — conservation is exact.
   const expected = 2 * 0.5 * 1.5 * bonus * 0.5 * 3600;
-  const inFlight = (state.cartBuffer.stone ?? 0) + (state.cart.load?.stone ?? 0);
-  expect(summary.gained.stone + inFlight).toBeCloseTo(expected, 0);
-  expect(state.resources.stone + inFlight).toBeCloseTo(expected, 0);
+  expect(summary.gained.stone).toBeCloseTo(expected, 0);
+  expect(state.resources.stone).toBeCloseTo(expected, 0);
   expect(summary.elapsedSec).toBe(3600);
   expect(summary.metersDug).toBeGreaterThan(0);
   expect(state.records.bestOfflineYield.stone).toBe(summary.gained.stone);
@@ -81,4 +79,10 @@ test('return timers mature by wall-clock while offline', () => {
   expect(state.expeditions[0].remainingSec).toBe(0);
   expect(summary.expeditionsReady).toEqual(['stoutBatch']);
   expect(summary.events.some((e) => e.includes('Stout Maturation'))).toBe(true);
+});
+
+test('offline summary reports awards earned while away', () => {
+  const { state, summary } = simulateOffline(miners(2), 3600, NOW);
+  expect(state.newAwards).toContainEqual({ type: 'record', id: 'bestOfflineYield' });
+  expect(summary.awards).toContainEqual({ type: 'record', id: 'bestOfflineYield' });
 });

@@ -13,12 +13,11 @@ import { initialRecords } from './records';
 function baseState(over: Partial<GameState> = {}): GameState {
   return {
     resources: { stone: 0, ore: 0, ingot: 0, gold: 0, gem: 0, ale: 20 },
-    cartBuffer: {},
-    cart: { phase: 'loading', phaseLeftSec: 0, tripDepth: 0, load: null, lastDelivery: null },
     workers: { miner: 0, smith: 0, brewer: 0, scout: 0 },
     buildings: { mineShaft: 0, smelter: 0, forge: 0, brewery: 0, greatHall: 0, temple: 0, tradingPost: 0 },
     upgrades: [],
     depth: 0,
+    rubbleProgress: 0,
     milestonesReached: [],
     miningMethod: 'balanced',
     surveyProgress: {},
@@ -47,6 +46,8 @@ function baseState(over: Partial<GameState> = {}): GameState {
     findsCollected: [],
     crowns: 0,
     marketPerks: [],
+    lastDailyClaimMs: 0,
+    dailyStreak: 0,
     newAwards: [],
     records: initialRecords(),
     ...over,
@@ -82,10 +83,10 @@ test('building cost scales with level', () => {
 
 test('worker caps come from buildings', () => {
   const s = baseState();
-  expect(workerCap(s, 'miner')).toBe(5);
+  expect(workerCap(s, 'miner')).toBe(2); // base 2 with no Mine Shaft
   expect(workerCap(s, 'smith')).toBe(0);
   const s2 = baseState({ buildings: { ...s.buildings, mineShaft: 2, smelter: 1 } });
-  expect(workerCap(s2, 'miner')).toBe(11);
+  expect(workerCap(s2, 'miner')).toBe(8); // 2 base + 3 × 2 shafts
   expect(workerCap(s2, 'smith')).toBe(2);
 });
 
