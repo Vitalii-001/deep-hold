@@ -3,6 +3,7 @@ import { initialState } from './store';
 import {
   applyOrderClaim,
   applyOrderReroll,
+  drawable,
   orderStatus,
   refillOrders,
   tickOrders,
@@ -143,4 +144,14 @@ test('modifier orders never scale and never record a tier', () => {
 
   const next = applyOrderClaim(s, 'smithsOre');
   expect(next.orderTiers.smithsOre).toBe(5); // untouched, not incremented
+});
+
+test('drawable keeps delivery sinks and drops satisfied non-delivery goals', () => {
+  // 10 000 of everything: every delivery target is already met, and at 900 m the
+  // "reach 300 m" goal is long past.
+  const s = richState({ depth: 900 });
+  const ids = drawable(s, []).map((o) => o.id);
+  expect(ids).toContain('wallStone'); // a sink you can pay right now is the point
+  expect(ids).toContain('ingotQuota');
+  expect(ids).not.toContain('pushDeep'); // would spawn pre-completed
 });

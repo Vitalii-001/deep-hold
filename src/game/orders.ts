@@ -45,19 +45,24 @@ export function orderStatus(s: GameState, order: ActiveOrder): OrderStatus | nul
   return { order, config, current: base.current, target, deliver, reward, complete, claimable };
 }
 
-// A template is drawable if it's unlocked by depth, not already active, its
-// modifier reward (if any) is not already owned, and it isn't already satisfied
-// (so "reach 300 m" never spawns already-complete once you're deeper).
+// A template is drawable if it's unlocked by depth, not already active, and its
+// modifier reward (if any) is not already owned. A goal that is ALREADY met is
+// withheld only for non-delivery orders, so "reach 300 m" never spawns
+// already-complete once you're deeper.
 // Resource-reward orders are repeatable (the "one more contract" retention
 // hook must never run dry); modifier orders are one-time via permanentBonuses.
 // ordersCompleted is history for UI/records, NOT an offering filter — with a
 // small template pool it would permanently empty the board.
-function drawable(s: GameState, active: ActiveOrder[]): OrderConfig[] {
+export function drawable(s: GameState, active: ActiveOrder[]): OrderConfig[] {
   const activeIds = new Set(active.map((o) => o.templateId));
   return ORDERS.filter((o) => {
     if (o.minDepth > s.depth) return false;
     if (activeIds.has(o.id)) return false;
     if (o.reward.modifier && s.permanentBonuses.includes(o.reward.modifier)) return false;
+    // "Reach 300 m" must never spawn pre-completed. A delivery order is the
+    // opposite: being able to pay right now is the whole point of a sink, and
+    // withholding it is what empties the board as stockpiles grow.
+    if (o.deliver) return true;
     const { current, target } = o.progress(s);
     return current < target;
   });
