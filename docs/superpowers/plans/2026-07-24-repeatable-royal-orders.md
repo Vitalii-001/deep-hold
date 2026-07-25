@@ -53,7 +53,7 @@ The core. State, maths, claim, refill and the save migration land together: the 
   - `isScaling(config: OrderConfig): boolean` exported from `game/orders.ts`
   - `OrderStatus` gains `deliver?: Cost` and `reward: OrderConfig['reward']`, both already scaled. Tasks 3 and 4 read these instead of `config.deliver` / `config.reward`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 In `src/game/orders.test.ts`, first add `tier: 0` to every existing `ActiveOrder` literal — lines 28, 36, 49, 56, 59, 64 each contain `{ templateId: '…', remainingSec: N }`. Then append:
 
@@ -129,13 +129,13 @@ test('v9 migration stamps tier onto the board and defaults orderTiers', () => {
 });
 ```
 
-- [ ] **Step 2: Run both files and watch them fail**
+- [x] **Step 2: Run both files and watch them fail**
 
 Run: `npx vitest run src/game/orders.test.ts src/game/save.test.ts`
 
 Expected: FAIL — `status.target` is 500 rather than 912, `next.orderTiers` is `undefined`, and the migrated save's order has no `tier`.
 
-- [ ] **Step 3: Widen the types**
+- [x] **Step 3: Widen the types**
 
 In `src/game/types.ts`, `ActiveOrder` (lines 37-40):
 
@@ -163,7 +163,7 @@ In `src/game/economy.test.ts`, add `orderTiers: {},` to the `baseState` fixture 
 
 In `src/game/offline.test.ts`, lines 69 and 71 both hold `{ templateId: 'wallStone', remainingSec: 120 }` — add `, tier: 0` to each.
 
-- [ ] **Step 4: Add the growth constant**
+- [x] **Step 4: Add the growth constant**
 
 In `src/config/orders.ts`, next to `MAX_ACTIVE_ORDERS` at the bottom:
 
@@ -175,7 +175,7 @@ In `src/config/orders.ts`, next to `MAX_ACTIVE_ORDERS` at the bottom:
 export const ORDER_TIER_GROWTH = 1.35;
 ```
 
-- [ ] **Step 5: Add the scaling maths and rewrite `orderStatus`**
+- [x] **Step 5: Add the scaling maths and rewrite `orderStatus`**
 
 In `src/game/orders.ts`, add `ORDER_TIER_GROWTH` to the config import on line 2 (the type import on line 1 already brings in `Cost` and `ResourceId`, leave it alone):
 
@@ -227,7 +227,7 @@ export function orderStatus(s: GameState, order: ActiveOrder): OrderStatus | nul
 }
 ```
 
-- [ ] **Step 6: Claim the scaled amounts and bump the tier**
+- [x] **Step 6: Claim the scaled amounts and bump the tier**
 
 In `src/game/orders.ts`, replace the body of `applyOrderClaim` (lines 87-116) — the ale-storage rule is preserved verbatim, it just operates on the scaled reward now:
 
@@ -269,7 +269,7 @@ export function applyOrderClaim(s: GameState, templateId: string): GameState {
 }
 ```
 
-- [ ] **Step 7: Stamp the tier when drawing**
+- [x] **Step 7: Stamp the tier when drawing**
 
 In `src/game/orders.ts`, inside `refillOrders`, replace the push (line 54):
 
@@ -277,7 +277,7 @@ In `src/game/orders.ts`, inside `refillOrders`, replace the push (line 54):
     active.push({ templateId: pick.id, remainingSec: pick.durationSec, tier: s.orderTiers[pick.id] ?? 0 });
 ```
 
-- [ ] **Step 8: Add the save migration**
+- [x] **Step 8: Add the save migration**
 
 In `src/game/save.ts`, line 10:
 
@@ -302,7 +302,7 @@ Append to the `MIGRATIONS` table after the `8:` entry:
   }),
 ```
 
-- [ ] **Step 9: Run the two files, then the suite and typecheck**
+- [x] **Step 9: Run the two files, then the suite and typecheck**
 
 Run: `npx vitest run src/game/orders.test.ts src/game/save.test.ts`
 
@@ -312,7 +312,7 @@ Run: `npx vitest run` then `npx tsc --noEmit`
 
 Expected: suite PASS; typecheck clean. A "Property 'tier' is missing" error points at an `ActiveOrder` literal that still needs `tier: 0`.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git commit -m "feat: Royal Orders scale with a per-template tier" -- \
@@ -335,7 +335,7 @@ The bug that empties the board exactly when sinks are needed most.
 - Consumes: `isScaling` is *not* used here — the distinction is `o.deliver`, because the filter is about pre-completed goals, not about scaling.
 - Produces: `drawable(s: GameState, active: ActiveOrder[]): OrderConfig[]` becomes exported. It is a pure function, and testing it directly is the only way to assert what is *excluded*: going through `refillOrders` only shows three drawn ids, so "pushDeep is absent" would pass even if the filter were deleted and pushDeep merely lost the draw.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Append to `src/game/orders.test.ts`, and add `drawable` to the import block at the top of the file:
 
@@ -351,13 +351,13 @@ test('drawable keeps delivery sinks and drops satisfied non-delivery goals', () 
 });
 ```
 
-- [ ] **Step 2: Run and watch it fail**
+- [x] **Step 2: Run and watch it fail**
 
 Run: `npx vitest run src/game/orders.test.ts`
 
 Expected: FAIL — `drawable` is not exported (collection error). After exporting it in the next step but before changing the filter, it would fail on `toContain('wallStone')`, because 10 000 ≥ 500 withholds it.
 
-- [ ] **Step 3: Export `drawable` and narrow the satisfied-filter to non-delivery orders**
+- [x] **Step 3: Export `drawable` and narrow the satisfied-filter to non-delivery orders**
 
 In `src/game/orders.ts`, add `export` to the `drawable` declaration (line 33), then replace the tail of its filter body (the last two lines):
 
@@ -372,19 +372,19 @@ In `src/game/orders.ts`, add `export` to the `drawable` declaration (line 33), t
 
 While here, update the block comment above `drawable` (lines 26-32): the sentence "isn't already satisfied (so 'reach 300 m' never spawns already-complete once you're deeper)" now applies only to non-delivery orders.
 
-- [ ] **Step 4: Run the file**
+- [x] **Step 4: Run the file**
 
 Run: `npx vitest run src/game/orders.test.ts`
 
 Expected: PASS, all tests.
 
-- [ ] **Step 5: Run the suite and typecheck**
+- [x] **Step 5: Run the suite and typecheck**
 
 Run: `npx vitest run` then `npx tsc --noEmit`
 
 Expected: PASS and clean. Watch `refillOrders draws up to the active order cap…` (line 18): it asserts `active[0].templateId === 'wallStone'` with `rng = () => 0`, which still holds — `wallStone` is the first entry of `ORDERS` and the only one unlocked at the starting depth.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git commit -m "fix: delivery orders stay on the board once stockpiles grow" -- \
@@ -405,7 +405,7 @@ Without these the repeatable pool is two while the board holds three — permane
 - Consumes: `isScaling` from `src/game/orders.ts` (Task 1) for the config invariants.
 - Produces: template ids `oreTithe`, `cellarTithe`, `goldTribute`, `gemTribute`. No new types.
 
-- [ ] **Step 1: Write the failing config invariants**
+- [x] **Step 1: Write the failing config invariants**
 
 In `src/config/config.test.ts`, add to the imports:
 
@@ -448,13 +448,13 @@ test('scaling and modifier rewards are disjoint, one sink per resource', () => {
 });
 ```
 
-- [ ] **Step 2: Run and watch it fail**
+- [x] **Step 2: Run and watch it fail**
 
 Run: `npx vitest run src/config/config.test.ts`
 
 Expected: FAIL on the last test — only `stone` and `ingot` have repeatable sinks today.
 
-- [ ] **Step 3: Add the four templates**
+- [x] **Step 3: Add the four templates**
 
 In `src/config/orders.ts`, append these to the `ORDERS` array (order within the array only affects `rng = () => 0` draws in tests, so put them at the end):
 
@@ -497,7 +497,7 @@ In `src/config/orders.ts`, append these to the `ORDERS` array (order within the 
   },
 ```
 
-- [ ] **Step 4: Drop the base numbers from the two scaling titles**
+- [x] **Step 4: Drop the base numbers from the two scaling titles**
 
 A scaling order's title must not name an amount — at tier 3 `'Deliver 500 Stone for the walls'` would print 500 while the card demands 912. Replace the titles at lines 20 and 56:
 
@@ -511,7 +511,7 @@ A scaling order's title must not name an amount — at tier 3 `'Deliver 500 Ston
 
 Leave every other title alone: the six modifier orders and `pushDeep` never scale, so their numbers stay true.
 
-- [ ] **Step 5: Run the config tests, the suite and typecheck**
+- [x] **Step 5: Run the config tests, the suite and typecheck**
 
 Run: `npx vitest run src/config/config.test.ts`
 
@@ -521,7 +521,7 @@ Run: `npx vitest run` then `npx tsc --noEmit`
 
 Expected: PASS and clean.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git commit -m "feat: a repeatable delivery order for every resource" -- \
@@ -541,7 +541,7 @@ The card currently reads its reward straight from the template, so it would adve
 - Consumes: `OrderStatus.deliver`, `OrderStatus.reward`, `ActiveOrder.tier` and `isScaling` — all from Task 1.
 - Produces: no exports. `RewardLabel` changes signature from `{ orderId: string }` to `{ reward: OrderStatus['reward'] }`.
 
-- [ ] **Step 1: Take the reward from the status object**
+- [x] **Step 1: Take the reward from the status object**
 
 In `src/ui/OrdersPanel.tsx`, replace `RewardLabel` (lines 17-28):
 
@@ -565,7 +565,7 @@ Update the imports: `ORDER_MAP` is no longer used in this file — remove it fro
 import { isScaling, orderStatus, type OrderStatus } from '../game/orders';
 ```
 
-- [ ] **Step 2: Render the tier and the scaled deliver cost**
+- [x] **Step 2: Render the tier and the scaled deliver cost**
 
 Still in `src/ui/OrdersPanel.tsx`, inside the `s.activeOrders.map` body, replace the eyebrow (line 65), the deliver chip (lines 69-73) and the `RewardLabel` call (line 75):
 
@@ -590,13 +590,13 @@ Still in `src/ui/OrdersPanel.tsx`, inside the `s.activeOrders.map` body, replace
             <RewardLabel reward={status.reward} />
 ```
 
-- [ ] **Step 3: Typecheck and run the suite**
+- [x] **Step 3: Typecheck and run the suite**
 
 Run: `npx tsc --noEmit` then `npx vitest run`
 
 Expected: clean and PASS. `vitest` does not cover this component, so the typecheck is the real gate here — run it first.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git commit -m "feat: order cards show their tier and scaled reward" -- \
