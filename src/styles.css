@@ -1010,13 +1010,13 @@ button.active {
 
 /* Royal Proclamation banner (spec 2026-07-21) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â non-blocking honor-tier
    moment. Dark cave base + gold/royal border + mood-glow keyed to --mood. */
-/* Anchored inside .surface-strip (position: relative), top-left, so news lands
-   in the sky over the hold instead of floating across the whole viewport.
-   The strip clips its overflow, so the card is kept narrow enough to sit in
-   the left half without covering the entrance and shaft sprites. */
+/* Anchored inside .surface-strip (position: relative), centred near the top, so
+   news lands in the sky over the hold instead of floating across the whole
+   viewport. The strip clips its overflow, so the card stays bounded rather than
+   growing into the mountains at either edge. */
 .proclamation-layer {
-  position: absolute; top: 10px; left: 10px;
-  z-index: 40; pointer-events: none; max-width: min(52%, 380px);
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  z-index: 40; pointer-events: none; max-width: min(80%, 420px);
 }
 .proclamation {
   position: relative; pointer-events: auto;
