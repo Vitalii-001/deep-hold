@@ -97,3 +97,9 @@ export const ORDERS: OrderConfig[] = [
 
 export const ORDER_MAP: Record<string, OrderConfig> = Object.fromEntries(ORDERS.map((o) => [o.id, o]));
 export const MAX_ACTIVE_ORDERS = 3;
+
+// Per completion, applied identically to the target/deliver amount and to the
+// reward. Equal growth on both sides is deliberate: the player hands over one
+// resource and is paid in another, so a constant ratio keeps the deal fair
+// while the numbers track the hold's income.
+export const ORDER_TIER_GROWTH = 1.35;

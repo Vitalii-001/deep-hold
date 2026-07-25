@@ -58,7 +58,6 @@ test('v1 save migrates through the whole chain to the current version', () => {
   expect(loaded!.state.playedSec).toBe(0); // v2
   expect(loaded!.state.brewMode).toBe('thin'); // v3
   expect(loaded!.state.feastUntilSec).toBe(0);
-  expect(loaded!.state.rallyReadyAtSec).toBe(0);
   expect(loaded!.state.miningMethod).toBe('balanced'); // v4
   expect(loaded!.state.surveyProgress).toEqual({});
   expect(loaded!.state.permanentBonuses).toEqual([]); // v5
@@ -200,4 +199,17 @@ test('tutorialDone roundtrips and defaults to [] for old saves', () => {
   mem.clear();
   mem.set(SAVE_KEY, JSON.stringify({ version: 1, savedAt: 1, state: { depth: 300 } }));
   expect(loadGame()!.state.tutorialDone).toEqual([]);
+});
+
+
+test('v9 migration stamps tier onto the board and defaults orderTiers', () => {
+  const v8 = {
+    version: 8,
+    savedAt: 3,
+    state: { depth: 150, activeOrders: [{ templateId: 'wallStone', remainingSec: 42 }] },
+  };
+  mem.set(SAVE_KEY, JSON.stringify(v8));
+  const loaded = loadGame()!.state;
+  expect(loaded.activeOrders).toEqual([{ templateId: 'wallStone', remainingSec: 42, tier: 0 }]);
+  expect(loaded.orderTiers).toEqual({});
 });

@@ -7,7 +7,7 @@ import { BALANCE } from '../config/balance';
 export const SAVE_KEY = 'deep-hold-save';
 // When bumping, add a MIGRATIONS entry for the new version — old saves are
 // upgraded step-by-step in loadGame instead of being dropped.
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 // Each migration lifts a raw persisted state from (version - 1) to `version`.
 // They run on the raw saved object BEFORE the initialState merge, so they only
@@ -19,13 +19,12 @@ const MIGRATIONS: Record<number, (s: RawState) => RawState> = {
   // v2 (Phase 0): playedSec game-time clock — plain default is fine, entry
   // exists to exercise the migration path end-to-end.
   2: (s) => ({ ...s, playedSec: s.playedSec ?? 0 }),
-  // v3 (Phase 1, Ale v2): brew mode + feast/rally game-time timers.
+  // v3 (Phase 1, Ale v2): brew mode + feast game-time timers.
   3: (s) => ({
     ...s,
     brewMode: s.brewMode ?? 'thin',
     feastUntilSec: 0,
     feastCooldownUntilSec: 0,
-    rallyReadyAtSec: 0,
   }),
   // v4 (Phase 2, Mining v2): digMode folds into miningMethod (§6.1).
   4: (s) => {
@@ -64,6 +63,18 @@ const MIGRATIONS: Record<number, (s: RawState) => RawState> = {
     }
     return { ...rest, resources };
   },
+  // v9 (repeatable orders): per-template completion counters, and every order
+  // already on the board starts at tier 0. The stamping is the reason this
+  // migration exists at all — loadGame's merge is flat, so it never reaches
+  // inside the array, and an unstamped order would carry tier: undefined into
+  // the scaling maths and produce NaN targets.
+  9: (s) => ({
+    ...s,
+    orderTiers: {},
+    activeOrders: Array.isArray(s.activeOrders)
+      ? (s.activeOrders as Record<string, unknown>[]).map((o) => ({ ...o, tier: 0 }))
+      : [],
+  }),
 };
 
 const STATE_KEYS = Object.keys(initialState()) as (keyof GameState)[];

@@ -4,7 +4,7 @@ import type { MiningMethodId } from '../config/miningMethods';
 import { BALANCE } from '../config/balance';
 import { BUILDINGS } from '../config/buildings';
 import { UPGRADES } from '../config/upgrades';
-import { aleStorage, buildingCost, canAfford, payCost, productionRates, workerCap, workerCost } from './economy';
+import { aleStorage, buildingCost, canAfford, payCost, workerCap, workerCost } from './economy';
 import type { BrewModeId } from '../config/brewModes';
 import { simulateTick } from './tick';
 import { DISCOVERY_MAP } from '../config/discoveries';
@@ -53,7 +53,6 @@ export function initialState(): GameState {
     brewMode: 'thin',
     feastUntilSec: 0,
     feastCooldownUntilSec: 0,
-    rallyReadyAtSec: 0,
     tutorialDone: [],
     onboarding: { introSeen: false },
     charterGoalsDone: [],
@@ -63,6 +62,7 @@ export function initialState(): GameState {
     permanentBonuses: [],
     activeOrders: [],
     ordersCompleted: [],
+    orderTiers: {},
     expeditions: [],
     trophiesEarned: [],
     artifactsFound: [],
@@ -93,7 +93,6 @@ export interface GameStore extends GameState {
   replayIntro: () => void;
   setBrewMode: (m: BrewModeId) => void;
   holdFeast: () => void;
-  rallyMiners: (now?: number) => void;
   claimOrder: (templateId: string) => void;
   rerollOrder: (templateId: string, rng?: () => number) => void;
   startExpedition: (templateId: string) => void;
@@ -257,21 +256,6 @@ export const useGame = create<GameStore>()((set, get) => ({
     set((s) => applyClaimDaily(s, now));
     return status.reward;
   },
-
-  // Overseer Command (Phase 1.6, risk R1): early-game agency button. Grants a
-  // few seconds of current mining output (with a floor) on a short cooldown.
-  rallyMiners: (now = Date.now()) =>
-    set((s) => {
-      if (s.playedSec < s.rallyReadyAtSec) return s;
-      const grant = Math.max(
-        BALANCE.rally.baseStone,
-        productionRates(s, now).mining * BALANCE.rally.secondsOfMining,
-      );
-      return {
-        resources: { ...s.resources, stone: s.resources.stone + grant },
-        rallyReadyAtSec: s.playedSec + BALANCE.rally.cooldownSec,
-      };
-    }),
 
   chooseDiscovery: (optionId, now = Date.now(), rng = Math.random) =>
     set((s) => {

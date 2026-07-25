@@ -1,5 +1,5 @@
 import type { ActiveOrder, Cost, GameState, ResourceId } from './types';
-import { MAX_ACTIVE_ORDERS, ORDER_MAP, ORDERS, type OrderConfig } from '../config/orders';
+import { MAX_ACTIVE_ORDERS, ORDER_MAP, ORDERS, ORDER_TIER_GROWTH, type OrderConfig } from '../config/orders';
 import { MODIFIERS } from '../config/modifiers';
 import { aleStorage, canAfford, payCost } from './economy';
 
@@ -9,18 +9,40 @@ export interface OrderStatus {
   order: ActiveOrder;
   config: OrderConfig;
   current: number;
-  target: number;
+  target: number; // scaled for this instance's tier
+  deliver?: Cost; // scaled
+  reward: OrderConfig['reward']; // resources scaled; modifier passed through
   complete: boolean;
   claimable: boolean; // complete AND (for deliver orders) affordable to hand over
+}
+
+// A template scales when it is a delivery sink paid in resources. A permanent
+// modifier granted repeatedly is not a tier, it is a bug — so those never scale.
+// Named once here so a new template cannot forget to opt in.
+export function isScaling(config: OrderConfig): boolean {
+  return !!config.deliver && !config.reward.modifier;
+}
+
+function scaleCost(cost: Cost, factor: number, round: (n: number) => number): Cost {
+  const out: Cost = {};
+  for (const [rid, v] of Object.entries(cost)) out[rid as ResourceId] = round((v as number) * factor);
+  return out;
 }
 
 export function orderStatus(s: GameState, order: ActiveOrder): OrderStatus | null {
   const config = ORDER_MAP[order.templateId];
   if (!config) return null;
-  const { current, target } = config.progress(s);
-  const complete = current >= target;
-  const claimable = complete && (!config.deliver || canAfford(s.resources, config.deliver));
-  return { order, config, current, target, complete, claimable };
+  const base = config.progress(s);
+  const factor = isScaling(config) ? ORDER_TIER_GROWTH ** order.tier : 1;
+  const target = Math.ceil(base.target * factor);
+  const deliver = config.deliver ? scaleCost(config.deliver, factor, Math.ceil) : undefined;
+  const reward = {
+    resources: config.reward.resources ? scaleCost(config.reward.resources, factor, Math.round) : undefined,
+    modifier: config.reward.modifier,
+  };
+  const complete = base.current >= target;
+  const claimable = complete && (!deliver || canAfford(s.resources, deliver));
+  return { order, config, current: base.current, target, deliver, reward, complete, claimable };
 }
 
 // A template is drawable if it's unlocked by depth, not already active, its
@@ -51,7 +73,7 @@ export function refillOrders(s: GameState, rng: () => number): ActiveOrder[] {
     const pool = drawable(s, active);
     if (pool.length === 0) break;
     const pick = pool[Math.floor(rng() * pool.length) % pool.length];
-    active.push({ templateId: pick.id, remainingSec: pick.durationSec });
+    active.push({ templateId: pick.id, remainingSec: pick.durationSec, tier: s.orderTiers[pick.id] ?? 0 });
     added = true;
   }
   return added ? active : s.activeOrders;
@@ -90,26 +112,31 @@ export function applyOrderClaim(s: GameState, templateId: string): GameState {
   const status = orderStatus(s, active);
   if (!status || !status.claimable) return s;
 
-  let resources = status.config.deliver ? payCost(s.resources, status.config.deliver) : { ...s.resources };
-  if (status.config.reward.resources) {
+  let resources = status.deliver ? payCost(s.resources, status.deliver) : { ...s.resources };
+  if (status.reward.resources) {
     const before = resources.ale;
-    resources = grant(resources, status.config.reward.resources);
-    if (status.config.reward.resources.ale) {
+    resources = grant(resources, status.reward.resources);
+    if (status.reward.resources.ale) {
       // ale rewards respect storage (same rule as charter/discoveries) but never take ale away
       resources.ale = Math.max(before, Math.min(aleStorage(s), resources.ale));
     }
   }
 
   let permanentBonuses = s.permanentBonuses;
-  const mod = status.config.reward.modifier;
+  const mod = status.reward.modifier;
   if (mod && MODIFIERS[mod] && !permanentBonuses.includes(mod)) {
     permanentBonuses = [...permanentBonuses, mod];
   }
+
+  const orderTiers = isScaling(status.config)
+    ? { ...s.orderTiers, [templateId]: (s.orderTiers[templateId] ?? 0) + 1 }
+    : s.orderTiers;
 
   return {
     ...s,
     resources,
     permanentBonuses,
+    orderTiers,
     activeOrders: s.activeOrders.filter((o) => o.templateId !== templateId),
     ordersCompleted: [...(s.ordersCompleted ?? []), templateId].slice(-ORDER_HISTORY_CAP),
   };

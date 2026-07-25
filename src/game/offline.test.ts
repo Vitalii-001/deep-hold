@@ -66,9 +66,9 @@ test('mining method keeps working offline but cave-ins never fire', () => {
 
 test('royal order timers pause offline', () => {
   const s = miners(2);
-  s.activeOrders = [{ templateId: 'wallStone', remainingSec: 120 }];
+  s.activeOrders = [{ templateId: 'wallStone', remainingSec: 120, tier: 0 }];
   const { state, summary } = simulateOffline(s, 3600, NOW);
-  expect(state.activeOrders).toEqual([{ templateId: 'wallStone', remainingSec: 120 }]);
+  expect(state.activeOrders).toEqual([{ templateId: 'wallStone', remainingSec: 120, tier: 0 }]);
   expect(summary.ordersPaused).toBe(1);
   expect(summary.events.some((e) => e.includes('Royal Orders'))).toBe(true);
 });

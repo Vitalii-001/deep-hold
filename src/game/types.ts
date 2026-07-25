@@ -37,6 +37,7 @@ export interface GameRecords {
 export interface ActiveOrder {
   templateId: string;
   remainingSec: number; // game-time
+  tier: number; // completions of this template when drawn; frozen for this instance
 }
 
 export interface Expedition {
@@ -72,6 +73,7 @@ export interface GameState {
   permanentBonuses: string[]; // owned modifier ids (orders/discoveries/artifacts)
   activeOrders: ActiveOrder[]; // Royal Orders currently on the board (Phase 3)
   ordersCompleted: string[]; // capped history of completed Royal Orders
+  orderTiers: Record<string, number>; // completions per order template id — drives target/reward scaling
   expeditions: Expedition[]; // scout expeditions / fermenting batches (Phase 3 return timers)
   trophiesEarned: string[]; // King's Hall trophies earned after Phase 4 migration
   artifactsFound: string[]; // discovered artifacts available for display
