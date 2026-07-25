@@ -2,21 +2,19 @@ import { useState } from 'react';
 import { EXPEDITIONS } from '../config/expeditions';
 import { MINING_METHOD_LIST } from '../config/miningMethods';
 import { MODIFIERS } from '../config/modifiers';
-import { ORDER_MAP } from '../config/orders';
 import { nextLayer } from '../config/layers';
 import { canAfford } from '../game/economy';
 import { expeditionStatuses } from '../game/expeditions';
 import { formatDuration, formatNumber } from '../game/format';
-import { orderStatus } from '../game/orders';
+import { isScaling, orderStatus, type OrderStatus } from '../game/orders';
 import { useGame } from '../game/store';
 import { runRewardedAd } from './adGate';
 import { CostLabel } from './CostLabel';
 import { useUi } from './uiStore';
 import { sfx } from './sfx';
 
-function RewardLabel({ orderId }: { orderId: string }) {
-  const reward = ORDER_MAP[orderId]?.reward;
-  if (!reward) return <span className="desc">Unknown reward</span>;
+function RewardLabel({ reward }: { reward: OrderStatus['reward'] }) {
+  if (!reward.resources && !reward.modifier) return <span className="desc">Unknown reward</span>;
   return (
     <span className="desc">
       Reward:{' '}
@@ -62,17 +60,22 @@ function RoyalOrdersSection() {
         const pct = Math.max(0, Math.min(100, (status.current / status.target) * 100));
         return (
           <div key={order.templateId} className={`goal-card order-card ${status.claimable ? 'ready' : ''}`}>
-            <p className="eyebrow">Royal Order · {formatDuration(order.remainingSec)} left</p>
+            <p className="eyebrow">
+              Royal Order
+              {isScaling(status.config) && ` · Tier ${order.tier + 1}`}
+              {' · '}
+              {formatDuration(order.remainingSec)} left
+            </p>
             <h3>{status.config.title}</h3>
             <p className="desc">
               {formatNumber(Math.min(status.current, status.target))} / {formatNumber(status.target)}
-              {status.config.deliver && (
+              {status.deliver && (
                 <>
-                  {' '}· Deliver <CostLabel cost={status.config.deliver} />
+                  {' '}· Deliver <CostLabel cost={status.deliver} />
                 </>
               )}
             </p>
-            <RewardLabel orderId={order.templateId} />
+            <RewardLabel reward={status.reward} />
             <div className="goal-progress">
               <div className="goal-progress-fill" style={{ width: `${pct}%` }} />
             </div>
