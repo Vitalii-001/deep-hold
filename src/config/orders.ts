@@ -17,7 +17,7 @@ export interface OrderConfig {
 export const ORDERS: OrderConfig[] = [
   {
     id: 'wallStone',
-    title: 'Deliver 500 Stone for the walls',
+    title: 'Stone for the walls',
     minDepth: 0,
     durationSec: 300,
     progress: (s) => ({ current: s.resources.stone, target: 500 }),
@@ -53,7 +53,7 @@ export const ORDERS: OrderConfig[] = [
   },
   {
     id: 'ingotQuota',
-    title: 'Deliver 40 Ingots for the quota',
+    title: 'Ingots for the quota',
     minDepth: 120,
     durationSec: 480,
     progress: (s) => ({ current: s.resources.ingot, target: 40 }),
@@ -92,6 +92,42 @@ export const ORDERS: OrderConfig[] = [
     progress: (s) => ({ current: s.resources.gem, target: 15 }),
     deliver: { gem: 15 },
     reward: { modifier: 'ancestralWard' },
+  },
+  {
+    id: 'oreTithe',
+    title: 'Ore for the foundry',
+    minDepth: 100,
+    durationSec: 360,
+    progress: (s) => ({ current: s.resources.ore, target: 150 }),
+    deliver: { ore: 150 },
+    reward: { resources: { gold: 50 } },
+  },
+  {
+    id: 'cellarTithe',
+    title: 'Ale for the garrison',
+    minDepth: 60,
+    durationSec: 420,
+    progress: (s) => ({ current: s.resources.ale, target: 200 }),
+    deliver: { ale: 200 },
+    reward: { resources: { gold: 40 } },
+  },
+  {
+    id: 'goldTribute',
+    title: 'Gold for the treasury',
+    minDepth: 300,
+    durationSec: 540,
+    progress: (s) => ({ current: s.resources.gold, target: 150 }),
+    deliver: { gold: 150 },
+    reward: { resources: { gem: 8 } },
+  },
+  {
+    id: 'gemTribute',
+    title: 'Gems for the crown jewels',
+    minDepth: 500,
+    durationSec: 600,
+    progress: (s) => ({ current: s.resources.gem, target: 20 }),
+    deliver: { gem: 20 },
+    reward: { resources: { gold: 400 } },
   },
 ];
 

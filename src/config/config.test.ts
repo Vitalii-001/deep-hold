@@ -9,6 +9,8 @@ import { MINING_METHODS } from './miningMethods';
 import { INTRO_BEATS, INTRO_CTA, INTRO_SPEAKER } from './intro';
 import { DISCOVERIES, DISCOVERY_MAP } from './discoveries';
 import { OFFLINE_BONUSES } from './offlineBonuses';
+import { ORDERS, ORDER_MAP } from './orders';
+import { isScaling } from '../game/orders';
 import { BALANCE } from './balance';
 import { initialState } from '../game/store';
 
@@ -145,4 +147,34 @@ test('workers and buildings have valid costs and growth', () => {
     expect(b.maxLevel).toBeGreaterThan(0);
     for (const key of Object.keys(b.baseCost)) expect(RESOURCE_IDS).toContain(key);
   }
+});
+
+test('order ids are unique and ORDER_MAP round-trips', () => {
+  const ids = ORDERS.map((o) => o.id);
+  expect(new Set(ids).size).toBe(ids.length);
+  for (const o of ORDERS) expect(ORDER_MAP[o.id]).toBe(o);
+});
+
+test('a delivery order asks for exactly what its progress goal measures', () => {
+  const s = initialState();
+  for (const o of ORDERS) {
+    if (!o.deliver) continue;
+    const entries = Object.entries(o.deliver);
+    // One resource only: target and deliver are the same number expressed twice,
+    // and they scale together — a second resource would have no target to track.
+    expect(entries).toHaveLength(1);
+    const [rid, amount] = entries[0];
+    expect(RESOURCE_IDS).toContain(rid);
+    expect(o.progress(s).target).toBe(amount);
+  }
+});
+
+test('scaling and modifier rewards are disjoint, one sink per resource', () => {
+  const scaling = ORDERS.filter(isScaling);
+  for (const o of scaling) {
+    expect(o.reward.modifier).toBeUndefined();
+    expect(o.reward.resources).toBeDefined();
+  }
+  const sunk = scaling.map((o) => Object.keys(o.deliver!)[0]).sort();
+  expect(sunk).toEqual(['ale', 'gem', 'gold', 'ingot', 'ore', 'stone']);
 });
