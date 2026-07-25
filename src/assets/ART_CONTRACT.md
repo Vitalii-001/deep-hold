@@ -19,20 +19,24 @@ Idle pose, crop-safe, about 128 x 128 display pixels.
 
 ## Surface world (delivered)
 
-- `src/assets/world/surface/surface_bg_day.webp` — full surface scene, non-clickable background of the surface strip.
-- `src/assets/buildings/kings-hall.webp` — clickable surface sprite (transparent bg).
-- `src/assets/buildings/mine-entrance.webp` — clickable surface sprite, aligned with the shaft (transparent bg).
 - `src/assets/buildings/king_hall_bg.webp` — King's Hall modal interior.
 
-Future surface sprites use the same pattern (transparent WebP, placed absolutely
-inside `.surface-strip`; reserved `.surface-slot` markers show where).
+The surface itself ships as SVG, not WebP: `surface-background_v1.svg` is the
+scene, and the clickable sprites are `kings-hall_v1.svg`,
+`main-entrance_v1.svg`, `brewery-animated_v1.svg` and
+`deep-hold-mine-shaft-animated.svg` (the last two animate, which is why they
+stayed vector). The earlier WebP versions of these were never wired up and were
+removed on 2026-07-25.
+
+Future surface sprites are placed absolutely inside `.surface-strip`; reserved
+`.surface-slot` markers show where.
 
 ## Buildings
 
-About 160 x 120 display pixels.
+About 160 x 120 display pixels. Mine Shaft and Brewery are already covered by
+the animated SVG sprites listed above — these entries are for the buildings that
+still have no art at all.
 
-- `src/assets/buildings/mine-shaft.webp`
-- `src/assets/buildings/brewery.webp`
 - `src/assets/buildings/smelter.webp`
 - `src/assets/buildings/forge.webp`
 - `src/assets/buildings/great-hall.webp`
@@ -65,8 +69,9 @@ Currently drawn as placeholders by `src/ui/mine/FindIcon.tsx`: four shapes
 (`fossil` / `crystal` / `tool` / `relic`) tinted by rarity (common grey / rare
 blue / legendary gold). Final art is optional but, if made, deliver per-item
 cells in the icon atlas keyed `find_<id>` (ids in `src/config/finds.ts`), 64×64,
-transparent. Also `seal_gold` (set-complete ribbon) and the tab icon lives at
-`src/assets/icons/collection.svg` (already present).
+transparent. Also `seal_gold` (set-complete ribbon). The Collection tab icon is
+not a standalone SVG — King's Hall rooms render from the
+`src/assets/icons/king-hall/hall_icons_sprite.png` sheet.
 
 Finds appear at ~30 px in the shaft (drop pop) and ~40 px in the Collection
 tab. Until atlas cells exist, `FindIcon.tsx` covers every item.
