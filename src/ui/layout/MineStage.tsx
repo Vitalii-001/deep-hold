@@ -1,22 +1,26 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MineWorld } from '../MineWorld';
 import { MineControls } from '../MineControls';
-import { DwarfFigure } from '../DwarfFigure';
+import { MineButton } from '../MineButton';
+import { MineFaceHud } from '../mine/MineFaceHud';
 import { useGame } from '../../game/store';
 import { isStriking } from '../../game/economy';
+import { isGoalComplete } from '../../game/charter';
+import { CHARTER } from '../../config/charter';
 import { useUi } from '../uiStore';
 import { useMineCamera } from '../mineCamera';
-import kingsHallSprite from '../../assets/buildings/kings-hall.webp';
-import mineEntranceSprite from '../../assets/buildings/mine-entrance.webp';
-import mineShaftSprite from '../../assets/buildings/mine-shaft.webp';
+import { ProclamationBanner } from '../events/ProclamationBanner';
+import mineEntranceSprite from '../../assets/buildings/main-entrance_v1.svg';
+import mineShaftSprite from '../../assets/buildings/deep-hold-mine-shaft-animated.svg';
+import brewerySprite from '../../assets/buildings/brewery-animated_v1.svg';
+import noAleSprite from '../../assets/characters/no_ale_sprite.webp';
 
-// Strike picketers — a mixed crowd of miners and brewers. `x` is the picket
-// offset (px) from the mine entrance.
+// Strike picketers: three miners leave the shaft and sit by the entrance.
+// `frame` selects one 256px-wide frame from no_ale_sprite.webp.
 const PICKETERS = [
-  { type: 'miner', x: -78 },
-  { type: 'brewer', x: -37 },
-  { type: 'miner', x: 37 },
-  { type: 'brewer', x: 80 },
+  { x: -62, frame: 0 },
+  { x: 0, frame: 1 },
+  { x: 58, frame: 2 },
 ] as const;
 
 // Flying bricks + wood chips for the mine-shaft construction burst.
@@ -34,41 +38,55 @@ const DEBRIS = [
 ] as const;
 
 export function MineStage() {
-  const introSeen = useGame((s) => s.onboarding.introSeen);
-  const newAwardsCount = useGame((s) => s.newAwards.length);
   const striking = useGame(isStriking); // re-renders only when the strike state flips
   const mineShaft = useGame((s) => s.buildings.mineShaft);
-  const openKingsHall = useUi((u) => u.openKingsHall);
+  const brewery = useGame((s) => s.buildings.brewery);
+  const pushToast = useUi((u) => u.pushToast);
   const followDepth = useMineCamera((c) => c.followDepth);
   const follow = useMineCamera((c) => c.follow);
   const jumpToSurface = useMineCamera((c) => c.jumpToSurface);
 
   // Fire the construction burst on an in-session build (not on a loaded save).
   const [buildKey, setBuildKey] = useState(0);
+  const [breweryBuildKey, setBreweryBuildKey] = useState(0);
   const prevShaft = useRef<number | null>(null);
+  const prevBrewery = useRef<number | null>(null);
   useEffect(() => {
     if (prevShaft.current === null) {
       prevShaft.current = mineShaft;
       return;
     }
-    if (mineShaft > prevShaft.current) setBuildKey((k) => k + 1);
+    if (mineShaft > prevShaft.current) {
+      setBuildKey((k) => k + 1);
+      // First Shaft: surface the next royal decree so the player knows what's
+      // next. Charter advances on the tick (not on build), so read the next
+      // goal the player hasn't met yet — robust to that timing.
+      if (prevShaft.current === 0) {
+        const s = useGame.getState();
+        const nextGoal = CHARTER.flatMap((c) => c.goals).find((g) => !isGoalComplete(s, g));
+        if (nextGoal) pushToast(`Royal Charter: ${nextGoal.text}`);
+      }
+    }
     prevShaft.current = mineShaft;
-  }, [mineShaft]);
+  }, [mineShaft, pushToast]);
+
+  useEffect(() => {
+    if (prevBrewery.current === null) {
+      prevBrewery.current = brewery;
+      return;
+    }
+    if (brewery > prevBrewery.current) {
+      setBreweryBuildKey((k) => k + 1);
+    }
+    prevBrewery.current = brewery;
+  }, [brewery]);
 
   return (
     <section className="mine-stage">
       <div className="surface-strip">
-        <button
-          type="button"
-          data-hint="king-hall"
-          className={`surface-building kings-hall-building ${introSeen ? '' : 'hall-beckon'}`}
-          onClick={openKingsHall}
-          title="King's Hall"
-        >
-          <img src={kingsHallSprite} alt="King's Hall" draggable={false} />
-          <span className="hall-label">{introSeen ? "King's Hall" : 'Enter the King’s Hall'}</span>
-          {newAwardsCount > 0 && <span className="new-award-badge">New {newAwardsCount}</span>}
-        </button>
+        {/* Proclamations live in the sky above the hold rather than floating
+            over the whole viewport — they read as news arriving at the surface. */}
+        <ProclamationBanner />
 
         {/* Clicking the entrance re-enables Follow Depth — "go see the diggers". */}
         <button
@@ -104,23 +122,55 @@ export function MineStage() {
           </div>
         )}
 
+        {brewery >= 1 && (
+          <div className="surface-building brewery-building" title="Brewery">
+            <img
+              src={brewerySprite}
+              alt="Brewery"
+              draggable={false}
+              className={breweryBuildKey > 0 ? 'built-pop' : ''}
+            />
+            {breweryBuildKey > 0 && (
+              <div className="build-burst" key={breweryBuildKey} aria-hidden="true">
+                {DEBRIS.map((d, i) => (
+                  <span
+                    key={i}
+                    className={`debris ${d.kind}`}
+                    style={{ '--dx': `${d.dx}px`, '--dy': `${d.dy}px`, '--rot': `${d.rot}deg` } as unknown as CSSProperties}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Future surface buildings will occupy these slots (see ART_CONTRACT.md). */}
-        <span className="surface-slot" aria-hidden="true" />
+        {brewery < 1 && <span className="surface-slot" aria-hidden="true" />}
 
         {/* Strike picket: always mounted so CSS transitions animate the crowd
             out of the entrance on strike and back into the shaft when ale returns. */}
         <div className={`picketers ${striking ? 'striking' : ''}`} aria-hidden="true">
           {PICKETERS.map((p, i) => (
-            <div key={i} className="picketer" style={{ '--x': `${p.x}px`, '--i': i } as unknown as CSSProperties}>
-              <span className="picket-sign">No Ale</span>
-              <span className="picket-body"><DwarfFigure type={p.type} /></span>
-            </div>
+            <div
+              key={i}
+              className="picketer"
+              style={
+                {
+                  '--x': `${p.x}px`,
+                  '--i': i,
+                  '--frame-x': `${p.frame * -84}px`,
+                  backgroundImage: `url(${noAleSprite})`,
+                } as unknown as CSSProperties
+              }
+            />
           ))}
         </div>
       </div>
 
       <div className="mine-frame">
         <MineWorld />
+        <MineFaceHud />
+        <MineButton />
         <div className="camera-controls">
           <button className={!followDepth ? '' : 'active'} onClick={follow} title="Follow the dig face">
             ⛏ Follow

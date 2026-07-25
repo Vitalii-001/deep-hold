@@ -5,19 +5,45 @@ import { SettingsModal } from '../SettingsModal';
 import { ConfirmationModal } from '../ConfirmationModal';
 import { DiscoveryModal } from '../modals/DiscoveryModal';
 import { KingsHallModal } from '../modals/KingsHallModal';
+import { IntroOverlay } from '../modals/IntroOverlay';
+import { AwardCelebration } from '../AwardCelebration';
 import { AdOverlay } from '../AdOverlay';
+import { useGame } from '../../game/store';
+import { useUi } from '../uiStore';
 
 export function ModalLayer() {
+  const adPlaying = useUi((u) => u.adPlaying);
+  const confirmation = useUi((u) => u.confirmation);
+  const introSeen = useGame((s) => s.onboarding.introSeen);
+  const offlineSummary = useUi((u) => u.offlineSummary);
+  const pendingDiscoveryId = useGame((s) => s.pendingDiscoveryId);
+  const settingsOpen = useUi((u) => u.settingsOpen);
+  const creditsOpen = useUi((u) => u.creditsOpen);
+  const kingsHallOpen = useUi((u) => u.kingsHallOpen);
+
+  const blockingModal = adPlaying ? (
+    <AdOverlay />
+  ) : confirmation ? (
+    <ConfirmationModal />
+  ) : !introSeen ? (
+    <IntroOverlay />
+  ) : offlineSummary ? (
+    <OfflineModal />
+  ) : pendingDiscoveryId ? (
+    <DiscoveryModal />
+  ) : settingsOpen ? (
+    <SettingsModal />
+  ) : creditsOpen ? (
+    <CreditsModal />
+  ) : kingsHallOpen ? (
+    <KingsHallModal />
+  ) : null;
+
   return (
     <>
       <Toasts />
-      <OfflineModal />
-      <CreditsModal />
-      <SettingsModal />
-      <ConfirmationModal />
-      <DiscoveryModal />
-      <KingsHallModal />
-      <AdOverlay />
+      <AwardCelebration />
+      {blockingModal}
     </>
   );
 }
