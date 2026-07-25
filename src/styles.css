@@ -131,14 +131,30 @@ button.active {
   margin: 0; padding: 0; overflow: visible; cursor: pointer;
   background: transparent; border: 0; border-radius: 0; box-shadow: none;
 }
+.king-portrait::before {
+  content: "";
+  position: absolute; left: 50%; top: 50%; z-index: 0;
+  width: 62px; height: 62px; border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.74);
+  background: radial-gradient(circle, rgba(255, 238, 167, 0.74) 0%, rgba(255, 190, 57, 0.42) 48%, rgba(255, 188, 61, 0) 78%);
+  filter: blur(4px);
+  opacity: 0.48;
+  pointer-events: none;
+  animation: kingPortraitCenterGlow 1.9s ease-in-out infinite;
+}
 .king-portrait:hover:not(:disabled) { filter: brightness(1.08); }
 .king-portrait:active:not(:disabled) {
   transform: none;
   box-shadow: none;
 }
 .king-portrait img {
+  position: relative; z-index: 1;
   display: block; width: 73px; height: 73px; object-fit: contain;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55));
+}
+@keyframes kingPortraitCenterGlow {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.74); opacity: 0.38; }
+  50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.74; }
 }
 .depth-progress { min-width: 0; margin-top: 5px; }
 .depth-progress-label { display: block; font-size: 0.58rem; color: #e6b64f; font-weight: 800; line-height: 1; }
@@ -641,7 +657,8 @@ button.active {
 .shaft-workers { position: absolute; inset: 0; pointer-events: none; }
 .shaft-worker { position: absolute; transform: translate(-50%, calc(-100% + var(--shaft-worker-sit-offset))); }
 .shaft-worker.flip { transform: translate(-50%, calc(-100% + var(--shaft-worker-sit-offset))) scaleX(-1); }
-.shaft-worker .miner-sprite { --fw: 40px; } /* smaller than the face crew */
+/* Same --fw as the face crew: one dwarf scale everywhere in the shaft, so the
+   two groups read as one workforce rather than near/far figures. */
 
 .mine-dwarfs {
   position: absolute; left: 50%; top: -40px; width: 0; height: 0;
@@ -721,7 +738,6 @@ button.active {
 }
 .mine-method--selective .dwarf-debris i:nth-child(3) { background: var(--crystal); box-shadow: 0 0 5px 1px rgba(138, 85, 199, 0.8); }
 .mine-morale--dry .dwarf-debris i { animation-play-state: paused; opacity: 0; }
-/* rally speed-up is applied through --dig-speed in the component */
 
 .mine-dust span {
   position: absolute; top: -30px; width: 5px; height: 5px; border-radius: 50%;
@@ -808,15 +824,6 @@ button.active {
 }
 @keyframes findFade { 0% { opacity: 1; } 100% { opacity: 0; } }
 
-.mine-rally {
-  position: absolute; left: 50%; top: -150px; transform: translateX(-50%);
-  margin: 0; padding: 7px 16px; font-size: 0.82rem; font-weight: 800; white-space: nowrap;
-  background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold) 55%, var(--gold-dark) 100%);
-  border-color: var(--gold-dark); color: var(--text);
-}
-.mine-rally:active:not(:disabled) { transform: translateX(-50%) translateY(1px); }
-.mine-rally:disabled { background: var(--panel-strong); color: var(--text-muted); }
-
 .mine-floating-text {
   position: absolute; top: -40px; transform: translateX(-50%);
   font-size: 0.72rem; font-weight: 800; color: var(--gold-light);
@@ -899,7 +906,6 @@ button.active {
 /* narrow + wrappable so three modes never force a horizontal scroll in the panel */
 .brew-modes button { flex: 0 1 auto; min-width: 0; padding: 3px 7px; font-size: 0.66rem; box-shadow: none; white-space: nowrap; }
 .feast-btn { white-space: nowrap; }
-.rally-btn { width: 100%; padding: 12px; font-size: 1.05rem; font-weight: 800; }
 
 @keyframes aleLowPulse {
   0%, 100% {
@@ -1219,12 +1225,33 @@ button.active {
   background: url('./assets/buildings/king_hall_bg.webp') center center / cover no-repeat, var(--wood-dark);
   border: 3px solid var(--royal-dark);
 }
-.hall-title-plate {
+.kings-hall-modal .hall-title-plate {
   position: absolute; top: 12px; left: 14px; z-index: 2;
+  width: auto; min-width: 92px; height: auto; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   font-weight: 800; color: var(--text-on-dark); font-size: 1rem; letter-spacing: 0.03em;
-  background: linear-gradient(180deg, var(--royal) 0%, var(--royal-dark) 100%);
+  background: linear-gradient(120deg, var(--royal-dark) 0%, var(--royal) 44%, #7c4fc0 62%, var(--royal-dark) 100%);
+  background-size: 190% 190%;
   border: 2px solid var(--gold-dark); border-radius: 10px; padding: 5px 12px;
   box-shadow: 0 2px 6px var(--shadow);
+  cursor: pointer;
+  animation: hallRecordsPlateShift 2.8s ease-in-out infinite;
+}
+.kings-hall-modal .hall-title-plate:active:not(:disabled) {
+  transform: none;
+  box-shadow: 0 2px 6px var(--shadow);
+}
+.hall-title-plate-count {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  display: grid; place-items: center;
+  color: var(--text-on-dark); background: linear-gradient(180deg, var(--danger), var(--danger-dark));
+  border: 1px solid var(--gold-light); font-size: 0.62rem; font-weight: 900;
+  box-shadow: 0 0 8px rgba(255, 214, 107, 0.65);
+  animation: hallRoomCountPulse 1.15s ease-in-out infinite;
+}
+@keyframes hallRecordsPlateShift {
+  0%, 100% { background-position: 0% 50%; filter: brightness(1); }
+  50% { background-position: 100% 50%; filter: brightness(1.08); }
 }
 .hall-title-badge {
   position: absolute; top: 16px; left: 140px; z-index: 2;
@@ -1238,7 +1265,205 @@ button.active {
   width: 40px; height: 40px; margin: 0; padding: 0;
   display: grid; place-items: center; font-size: 1rem; line-height: 1;
 }
-.hall-scene { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.hall-scene { position: static; flex: 1 1 auto; min-height: 0; padding: 16px; }
+.hall-room-icon {
+  position: absolute; width: 128px; margin: 0; padding: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  background: transparent; border: 0; box-shadow: none; color: var(--text-on-dark);
+  transform: translate(-50%, -50%); cursor: pointer;
+}
+.kings-hall-modal .hall-room-icon { width: 128px; margin: 0; padding: 0; }
+.hall-room-icon:hover:not(:disabled) { filter: brightness(1.08); }
+.hall-room-icon:active:not(:disabled) { transform: translate(-50%, -50%); box-shadow: none; }
+/* Room icons are pinned to the hall artwork itself, not to `.hall-scene`.
+   The lower tabs panel can change height while these coordinates stay stable. */
+.hall-room-icon--office { left: 90%; top: 70%; }
+.hall-room-icon--cellar { left: 13%; top: 73%; }
+.hall-room-icon--ledger { left: 25%; top: 17%; }
+.hall-room-icon--discoveries { left: 57%; top: 15%; }
+.hall-room-icon--collection { left: 87.5%; top: 31.5%; }
+.hall-room-icon--artifacts { left: 30.5%; top: 59.5%; }
+.hall-room-icon--trophies { left: 81%; top: 29.1%; }
+.hall-room-icon-frame {
+  position: relative; width: 112px; height: 78px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.hall-room-icon-frame::before {
+  content: "";
+  position: absolute; left: 50%; top: 50%; z-index: 0;
+  width: 44px; height: 44px; border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.78);
+  background: radial-gradient(circle, rgba(255, 229, 142, 0.58) 0%, rgba(255, 188, 61, 0.28) 46%, rgba(255, 188, 61, 0) 74%);
+  filter: blur(3px);
+  opacity: 0.42;
+  pointer-events: none;
+  animation: hallRoomCenterGlow 1.7s ease-in-out infinite;
+}
+.hall-room-icon-art {
+  position: relative; z-index: 1;
+  display: block; width: 112px; height: 56px;
+  background-repeat: no-repeat;
+  background-size: 300% auto;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.58));
+}
+.hall-room-icon-art--office {
+  background-image: url('./assets/icons/king-hall/hall_icons_sprite.png');
+  background-position: 10% 100%;
+  width: 140px;
+  height: 64px;
+}
+.hall-room-icon-art--cellar {
+  background-image: url('./assets/icons/king-hall/hall_icons_sprite.png');
+  background-position: 93% 100%;
+  width: 140px;
+  height: 67px;
+}
+.hall-room-icon--cellar .hall-room-icon-frame::before {
+  width: 50px; height: 50px;
+  background: radial-gradient(circle, rgba(255, 229, 142, 0.68) 0%, rgba(255, 188, 61, 0.34) 46%, rgba(255, 188, 61, 0) 74%);
+  filter: blur(4px);
+  animation-name: hallRoomCellarGlow;
+}
+.hall-room-icon-art--ledger {
+  background-image: url('./assets/icons/king-hall/hall_icons_sprite.png');
+  background-position: 91% 0%;
+  width: 134px;
+  height: 61px;
+}
+.hall-room-icon-art--discoveries {
+  background-image: url('./assets/icons/king-hall/hall_icons_sprite.png');
+  background-position: 12% 38.333%;
+  width: 124px;
+  height: 65px;
+}
+.hall-room-icon-art--collection {
+  background-image: url('./assets/icons/king-hall/hall_icons_sprite.png');
+  background-position: 46% 41.333%;
+  width: 166px;
+  height: 60px;
+}
+.hall-room-icon-art--artifacts {
+  background-image: url('./assets/icons/king-hall/hall_icons_sprite.png');
+  background-position: 50% 100%;
+  width: 122px;
+  height: 78px;
+  background-size: 411% auto;
+}
+.hall-room-icon-art--trophies {
+  background-image: url('./assets/icons/king-hall/hall_icons_sprite.png');
+  background-position: 90% 33.333%;
+  width: 149px;
+  height: 75px;
+}
+.hall-room-icon-label {
+  order: -1;
+  transform: translate(-5px, 5px);
+  min-width: 72px; padding: 4px 8px; border-radius: 7px;
+  font-size: 0.72rem; font-weight: 900; line-height: 1; text-align: center;
+  color: #fff2c7; background: linear-gradient(180deg, rgba(82, 45, 17, 0.94), rgba(31, 17, 7, 0.94));
+  border: 1px solid rgba(243, 183, 43, 0.85);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 0 #000;
+}
+.hall-room-icon--discoveries .hall-room-icon-label {
+  transform: translate(2px, 8px);
+}
+.hall-room-icon--office .hall-room-icon-label {
+  transform: translate(24px, 1px);
+}
+.hall-room-icon--cellar .hall-room-icon-label {
+  transform: translate(-16px, 6px);
+}
+.hall-room-icon--ledger .hall-room-icon-label {
+  transform: translate(-8px, 18px);
+}
+.hall-room-icon--collection .hall-room-icon-label {
+  transform: translate(34px, 3px);
+}
+.hall-room-icon--artifacts .hall-room-icon-label {
+  transform: translate(6px, -2px);
+}
+.hall-room-icon--trophies .hall-room-icon-label {
+  transform: translate(-4px, 16px);
+}
+.hall-room-icon-count {
+  position: absolute;
+  top: var(--hall-count-top, -12px);
+  right: var(--hall-count-right, 2px);
+  z-index: 2; min-width: 22px; height: 22px;
+  display: grid; place-items: center; padding: 0 6px; border-radius: 999px;
+  color: var(--text-on-dark); background: linear-gradient(180deg, var(--danger), var(--danger-dark));
+  border: 2px solid var(--gold-light); font-size: 0.68rem; font-weight: 900;
+  box-shadow: 0 0 10px rgba(255, 214, 107, 0.75);
+  animation: hallRoomCountPulse 1.15s ease-in-out infinite;
+}
+.hall-room-icon--office .hall-room-icon-count {
+  --hall-count-top: -12px;
+  --hall-count-right: -1px;
+}
+.hall-room-icon--collection .hall-room-icon-count {
+  --hall-count-top: -13px;
+  --hall-count-right: -7px;
+}
+.hall-room-icon--artifacts .hall-room-icon-count {
+  --hall-count-top: -15px;
+  --hall-count-right: 2px;
+}
+.hall-room-icon--trophies .hall-room-icon-count {
+  --hall-count-top: -18px;
+  --hall-count-right: 12px;
+}
+.hall-room-icon-daily {
+  position: absolute; top: 20px; right: -11px; z-index: 2; width: 24px; height: 24px;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--panel); border: 2px solid var(--gold-dark);
+  font-size: 0.82rem; line-height: 1;
+  box-shadow: 0 0 10px rgba(243, 183, 43, 0.8);
+  animation: hallRoomCountPulse 1.35s ease-in-out infinite;
+}
+@keyframes hallRoomCenterGlow {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.78); opacity: 0.36; }
+  50% { transform: translate(-50%, -50%) scale(1.16); opacity: 0.68; }
+}
+@keyframes hallRoomCellarGlow {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.78); opacity: 0.46; }
+  50% { transform: translate(-50%, -50%) scale(1.24); opacity: 0.82; }
+}
+@keyframes hallRoomCountPulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.12); filter: brightness(1.15); }
+}
+.hall-room-popup-backdrop {
+  position: absolute; inset: 0; z-index: 5; padding: 68px 28px 24px;
+  display: grid; place-items: center;
+  background: rgba(8, 5, 2, 0.28);
+}
+.hall-room-popup {
+  width: min(920px, 92vw); max-height: min(760px, 82dvh);
+  display: flex; flex-direction: column; overflow: hidden;
+  background: rgba(26, 14, 6, 0.94);
+  border: 2px solid rgba(243, 183, 43, 0.86); border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.58), 0 0 28px rgba(243, 183, 43, 0.25);
+}
+.hall-room-popup-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px 8px;
+  color: var(--gold-light);
+  background: linear-gradient(180deg, rgba(76, 43, 17, 0.95), rgba(33, 18, 8, 0.95));
+  border-bottom: 1px solid rgba(198, 152, 95, 0.65);
+}
+.hall-room-popup-head strong { font-size: 1rem; letter-spacing: 0.04em; }
+.hall-room-popup-close {
+  width: 34px !important; height: 34px; min-width: 34px; margin: 0; padding: 0;
+  display: grid; place-items: center;
+}
+.hall-room-popup-content.kings-hall-content {
+  height: auto; max-height: calc(min(760px, 82dvh) - 56px);
+  border: 0; border-radius: 0; box-shadow: none;
+}
 
 .royal-steward-card {
   display: flex; gap: 12px; padding: 16px; max-width: 540px;
@@ -1584,7 +1809,6 @@ button.active {
   .mine-face-hud { padding: 3px 8px; max-width: 60%; }
   .mine-face-hud .face-title { font-size: 0.62rem; }
   .mine-face-hud .face-progress { min-width: 90px; }
-  .mine-rally { top: -128px; padding: 8px 14px; }
   .surface-slot { display: none; }
   .camera-controls { right: 40px; }
   .camera-controls button { padding: 6px 10px; }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '../game/store';
 import { LAYERS } from '../config/layers';
 import { useMineCamera } from './mineCamera';
-import { PX_PER_M } from './mine/mineScale';
+import { BEAM_FRACTIONS, BG_TILE_RATIO, PX_PER_M } from './mine/mineScale';
 import { MineActivityLayer } from './mine/MineActivityLayer';
 import { MineChunks } from './mine/MineChunks';
 import { ShaftWorkers } from './mine/ShaftWorkers';
@@ -14,11 +14,10 @@ import { ShaftWorkers } from './mine/ShaftWorkers';
 const UNDUG_M = 30; // raw rock shown below the dig face
 const MIN_WORLD_M = 110; // world never shorter than the frame — no bare void below
 
-// mine_bg_v2.png (1024x1536, tiled at 100% width / auto height) draws six wooden
-// cross-beams per tile. DOM floors are invisible anchors on the top surface of
-// those beams; shaft workers use that y value as their foot line.
-const BG_TILE_RATIO = 1536 / 1024; // tile height = shaft width x this
-const BEAM_FRACTIONS = [175 / 1536, 412 / 1536, 634 / 1536, 861 / 1536, 1093 / 1536, 1322 / 1536];
+// The tiled shaft background draws six wooden cross-beams per tile. DOM floors
+// are invisible anchors on the top surface of those beams; shaft workers use
+// that y value as their foot line. Tile geometry lives in mine/mineScale.ts,
+// where a test pins it to the actual image.
 
 function followTop(el: HTMLElement, depth: number): number {
   return Math.max(0, depth * PX_PER_M - el.clientHeight * 0.72);
