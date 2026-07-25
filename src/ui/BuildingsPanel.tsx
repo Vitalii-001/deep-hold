@@ -11,26 +11,22 @@ export function BuildingsPanel() {
   return (
     <div className="panel">
       {Object.values(BUILDINGS).map((b) => {
-        if (s.depth < b.unlockDepth) {
-          return (
-            <div key={b.id} className="row locked">
-              <span>❓</span>
-              <div className="row-main">
-                <strong>???</strong>
-                <p className="desc">Unlocks at {b.unlockDepth} m</p>
-              </div>
-            </div>
-          );
-        }
+        // Depth-locked buildings still show their name, art and effect: the
+        // tutorial points the player at a building well before it is reachable
+        // ("gather stone for the first Brewery"), and a "???" row makes that
+        // advice unreadable. The button carries the depth requirement instead.
+        const locked = s.depth < b.unlockDepth;
         const level = s.buildings[b.id];
         const cost = buildingCost(s, b.id);
         const maxed = level >= b.maxLevel;
         return (
-          <div key={b.id} data-hint={`building-${b.id}`} className="row">
+          <div key={b.id} data-hint={`building-${b.id}`} className={`row${locked ? ' locked' : ''}`}>
             <Icon id={b.id} />
             <div className="row-main">
               <strong>{b.name}</strong> <span className="desc">Lv {level}/{b.maxLevel}</span>
-              {maxed ? (
+              {locked ? (
+                <p className="desc">Unlocks at {b.unlockDepth} m — {b.description}</p>
+              ) : maxed ? (
                 <p className="desc">Max level — {b.description}</p>
               ) : (
                 <p className="build-delta">
@@ -52,8 +48,11 @@ export function BuildingsPanel() {
                 </div>
               )}
             </div>
-            <button disabled={maxed || !canAfford(s.resources, cost)} onClick={() => { s.buildBuilding(b.id); sfx.coin(); }}>
-              {maxed ? 'MAX' : <CostLabel cost={cost} />}
+            <button
+              disabled={locked || maxed || !canAfford(s.resources, cost)}
+              onClick={() => { s.buildBuilding(b.id); sfx.coin(); }}
+            >
+              {locked ? `🔒 ${b.unlockDepth} m` : maxed ? 'MAX' : <CostLabel cost={cost} />}
             </button>
           </div>
         );
