@@ -53,7 +53,7 @@ derives from it, on the boulder element:
 .rubble-rock-svg.v-0      { --rock-base:  color-mix(in srgb, var(--rock-tint, #9c968c) 94%, #000); }
 .rubble-rock-svg.v-2      { --rock-base:  color-mix(in srgb, var(--rock-tint, #9c968c) 92%, #fff); }
 .rubble-rock-svg          { --rock-light: color-mix(in srgb, var(--rock-base) 74%, #fff);
-                            --rock-dark:  color-mix(in srgb, var(--rock-base) 76%, #000); }
+                            --rock-dark:  color-mix(in srgb, var(--rock-base) 84%, #000); }
 ```
 
 `--rock-tint` is deliberately a **different name** from `--rock-base`: a custom
@@ -71,6 +71,10 @@ above, so a heap still reads as many stones rather than one repeated stamp.
 Jitter is applied to the fills only, never with `filter: brightness()` on the
 `<svg>` — that would drag the shared outline off `#3a342c` and break the drawn
 family look.
+
+The 74% / 84% mix ratios are not arbitrary: fed the current base grey `#9c968c`
+they reproduce today's facet greys almost exactly (`#b6b1aa` vs the authored
+`#b5afa4`; `#837e76` vs `#837d74`). The extraction is meant to be invisible.
 
 Scatter parameters:
 
