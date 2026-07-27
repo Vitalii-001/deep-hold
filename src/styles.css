@@ -700,7 +700,7 @@ button.active {
      shaft background meets the flat layer band — that ruled horizontal edge is
      what this stratum exists to break up. The crew's feet land ~10px below the
      line, so front-band pieces bury their boots. */
-  bottom: -14px; height: 34px;
+  bottom: -14px; height: 56px;
   pointer-events: none;
 }
 /* The bank of fines the stones sit in. Scattered rock alone cannot hide the
@@ -722,6 +722,13 @@ button.active {
   );
 }
 /* The crew sits between the two bands — see the .mine-dwarfs z-index below. */
+/* Crest of the bank, above the dig-face line. Same z-index as the back band —
+   DOM order (top rendered first) is what tucks it behind. A lighter shadow than
+   the back band so it reads as further away. */
+.face-rubble-top {
+  position: absolute; inset: 0; z-index: 2;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+}
 .face-rubble-back {
   position: absolute; inset: 0; z-index: 2;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
@@ -1230,6 +1237,26 @@ button.active {
 }
 .offline-honors strong { color: var(--wood-dark); }
 .offline-honors span { color: var(--text-muted); font-size: 0.85rem; }
+.modal .offline-skip-btn {
+  margin-top: 10px;
+  padding: 5px 8px;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px dashed rgba(122, 75, 42, 0.45);
+  border-radius: 8px;
+  box-shadow: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.modal .offline-skip-btn:hover:not(:disabled) {
+  color: var(--wood-dark);
+  background: rgba(232, 207, 162, 0.28);
+  filter: none;
+}
+.modal .offline-skip-btn:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
 /* Atmospheric discovery modal (spec 2026-07-21): dark cave frame, mood glow
    keyed to --mood, drawn emblem + Royal Steward voice, risk-marked options. */
 .discovery-modal {
@@ -1430,11 +1457,46 @@ button.active {
   color: var(--text-on-dark); background: linear-gradient(180deg, var(--danger), var(--danger-dark));
   border: 1px solid var(--gold-light); box-shadow: 0 2px 6px var(--shadow);
 }
-/* stronger than the base `.modal button { width: 100% }` so the X stays compact */
+/* Stronger than the base `.modal button { width: 100% }` so the exit stays compact. */
 .kings-hall-modal .hall-close {
   position: absolute; top: 12px; right: 12px; z-index: 2;
-  width: 40px; height: 40px; margin: 0; padding: 0;
-  display: grid; place-items: center; font-size: 1rem; line-height: 1;
+  width: auto; min-width: 132px; height: 38px; margin: 0; padding: 0 14px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 0.82rem; line-height: 1; font-weight: 900;
+}
+.kings-hall-modal .hall-surface-exit {
+  color: var(--text-on-dark);
+  background:
+    linear-gradient(110deg, transparent 0 34%, rgba(255, 255, 255, 0.32) 44%, transparent 54%),
+    linear-gradient(180deg, #79b84d 0%, var(--success) 58%, var(--success-dark) 100%);
+  background-size: 230% 100%, 100% 100%;
+  border: 2px solid rgba(214, 244, 184, 0.78);
+  border-radius: 10px;
+  text-shadow: 0 1px 0 rgba(23, 48, 12, 0.76);
+  box-shadow: 0 2px 0 #213b12, 0 0 0 2px rgba(255, 248, 232, 0.08);
+  animation: hallSurfaceExitPulse 1.8s ease-in-out infinite;
+}
+.kings-hall-modal .hall-surface-exit::before {
+  content: "↑";
+  font-size: 1rem;
+  line-height: 1;
+}
+.kings-hall-modal .hall-surface-exit:hover:not(:disabled) {
+  filter: brightness(1.09);
+}
+.kings-hall-modal .hall-surface-exit:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #213b12, 0 0 0 2px rgba(255, 248, 232, 0.08);
+}
+@keyframes hallSurfaceExitPulse {
+  0%, 100% {
+    background-position: -90% 0, 0 0;
+    box-shadow: 0 2px 0 #213b12, 0 0 0 2px rgba(255, 248, 232, 0.08);
+  }
+  50% {
+    background-position: 140% 0, 0 0;
+    box-shadow: 0 2px 0 #213b12, 0 0 14px rgba(127, 179, 85, 0.72), 0 0 0 2px rgba(255, 248, 232, 0.13);
+  }
 }
 .hall-scene { position: static; flex: 1 1 auto; min-height: 0; padding: 16px; }
 .hall-room-icon {
