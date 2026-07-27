@@ -48,7 +48,15 @@
 
 html, body, #root { height: 100%; }
 body {
-  background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 45%, var(--panel-strong) 100%);
+  background:
+    radial-gradient(ellipse at 18% 16%, rgba(255, 246, 202, 0.42) 0 2px, transparent 3.4px),
+    radial-gradient(ellipse at 74% 28%, rgba(127, 91, 48, 0.24) 0 2.6px, transparent 4.4px),
+    radial-gradient(circle at 36% 72%, rgba(86, 60, 34, 0.2) 0 1.8px, transparent 3.4px),
+    radial-gradient(ellipse at 82% 76%, rgba(95, 67, 39, 0.16) 0 5px, transparent 7px),
+    radial-gradient(ellipse at 24% 84%, rgba(245, 216, 154, 0.22) 0 4px, transparent 6.5px),
+    linear-gradient(135deg, rgba(122, 75, 42, 0.08) 0 10px, transparent 10px 28px),
+    linear-gradient(180deg, #ead7ae 0%, #d8bd88 52%, #c6a66d 100%);
+  background-size: 46px 42px, 68px 58px, 38px 44px, 124px 108px, 156px 132px, 92px 86px, auto;
   color: var(--text);
   font-family: system-ui, 'Segoe UI', sans-serif;
   -webkit-tap-highlight-color: transparent;
@@ -650,7 +658,7 @@ button.active {
 .rubble-rock-svg.v-1 { --rock-base: color-mix(in srgb, var(--rock-tint, #9c968c) 94%, #000); }
 .rubble-rock-svg.v-2 { --rock-base: color-mix(in srgb, var(--rock-tint, #9c968c) 92%, #fff); }
 /* Pick-strike sparks bursting off the top of the heap; synced to --dig-speed. */
-.rubble-spark {
+.rubble-spark, .face-spark {
   position: absolute; top: 2px; width: 3px; height: 3px; border-radius: 50%;
   background: #ffe6a0; box-shadow: 0 0 5px 1px rgba(255, 210, 120, 0.9);
   opacity: 0; pointer-events: none;
@@ -664,8 +672,37 @@ button.active {
   100% { opacity: 0; transform: translate(calc(var(--dx) * 1.3), -8px) scale(0.5); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rubble-spark { animation: none; opacity: 0; }
+  .rubble-spark, .face-spark { animation: none; opacity: 0; }
 }
+/* Debris on the dig-face floor once the starting pile is broken (spec
+   2026-07-27). Bounded band so the fixed-px stones read as a spread and never
+   as a thin row on a wide screen.
+   The 55% / 42% are NOT eyeballed. .mine-activity-layer spans 8%..92% of the
+   world and .shaft-interior spans 33%..75%, so the shaft's centre sits at
+   (0.54 - 0.08) / 0.84 = 54.8% across this layer and its width is
+   0.42 / 0.84 = 50% of it. Those ratios are fixed, so the band tracks the
+   shaft column at every viewport. Measured at 1280px: band 334..634 inside a
+   shaft of 301..665, around a crew of 386..600 — debris a little wider than
+   the dwarves, well clear of the rock walls.
+   (A plain `left: 50%` would centre on 448 and spill 72px past the shaft's
+   left wall onto the layer band. `.mine-rubble` above still does exactly that;
+   out of scope here, noted for a later pass.) */
+.face-rubble {
+  position: absolute; left: 55%; transform: translateX(-50%);
+  width: min(42%, 300px); bottom: -6px; height: 44px;
+  pointer-events: none;
+}
+/* The crew sits between the two bands — see the .mine-dwarfs z-index below. */
+.face-rubble-back {
+  position: absolute; inset: 0; z-index: 2;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+}
+.face-rubble-front {
+  position: absolute; inset: 0; z-index: 5;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+.face-rock { position: absolute; transform: translateX(-50%); }
+.face-rock .rubble-rock-svg { display: block; width: 100%; height: 100%; }
 /* faint darkening while the mine still reads as abandoned */
 .mine-activity-layer.mine-abandoned::before {
   content: ''; position: absolute; left: -6%; right: -6%; bottom: -18px; height: 90px;
@@ -694,6 +731,9 @@ button.active {
 .mine-dwarfs {
   position: absolute; left: 50%; top: -40px; width: 0; height: 0;
   transform: translateY(var(--shaft-face-worker-sit-offset));
+  /* between .face-rubble-back (2) and .face-rubble-front (5): the crew stands
+     on the debris, with a few pebbles in front of their boots */
+  z-index: 3;
 }
 /* No bobbing ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â the dwarf stands planted; all motion is the pick swing. */
 .mine-dwarf { position: absolute; bottom: -40px; }

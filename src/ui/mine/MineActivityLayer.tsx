@@ -5,6 +5,8 @@ import { getBottlenecks, getMiningForecast } from '../../game/forecast';
 import { formatNumber } from '../../game/format';
 import { MinerSprite } from './MinerSprite';
 import { RubblePile } from './RubblePile';
+import { FaceRubble } from './FaceRubble';
+import { faceRockTint } from './faceRockTint';
 import { PX_PER_M } from './mineScale';
 import { BALANCE } from '../../config/balance';
 import type { ResourceId } from '../../game/types';
@@ -120,6 +122,11 @@ export function MineActivityLayer() {
         <div className={`mine-rubble stage-${rubbleStage}`} aria-hidden="true">
           <RubblePile stage={rubbleStage} sparking={miners > 0 && particlesEnabled} />
         </div>
+      )}
+
+      {/* ...and the broken stone it leaves behind, from that moment on */}
+      {!rubbleBlocked && (
+        <FaceRubble tint={faceRockTint(depthQ)} sparking={miners > 0 && particlesEnabled} />
       )}
 
       {/* Dwarf tokens at the face */}
