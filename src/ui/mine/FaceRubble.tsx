@@ -1,48 +1,90 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Boulder, type BoulderVariant } from './Boulder';
+import { BOULDER_ASPECT, Boulder, type BoulderVariant } from './Boulder';
 
 // Broken stone on the dig-face floor (spec 2026-07-27). Mounted inside
 // .mine-activity-layer, which is already anchored at the face depth — so this
 // rides the descent with no positioning logic of its own.
 //
-// Two bands: `back` sits behind the crew (they read as standing ON the debris),
-// `front` is a couple of pebbles over the boots so they are not pasted on top
-// of a flat floor. Positions are authored, never rolled at render time.
+// This is a STRATUM of spoil, not an ornament on a floor. Its job is to eat the
+// hard horizontal seam where the tiled shaft background stops and the flat
+// geological layer band begins: the band straddles that line, so the cut reads
+// as a slope of broken rock instead of a ruled edge. The crew stands ankle-deep
+// in it — front-band pieces deliberately overlap their boots.
+//
+// Two bands: `back` sits behind the crew, `front` in front of their boots.
+// Positions are authored, never rolled at render time.
 
 type Band = 'back' | 'front';
 
 interface Slot {
   x: number; // % across the band
-  b: number; // bottom offset in px (negative = nearer the viewer, in front)
-  s: number; // size in px
+  b: number; // bottom offset in px within the band (lower = deeper in the spoil)
+  s: number; // WIDTH in px — height comes from the shape's own aspect
   v: BoulderVariant;
   band: Band;
 }
 
-// 16 slots, 10 shown at once (8 back + 2 front). The spare 6 are what Task 4's
+// 42 slots, 31 shown at once (18 back + 13 front). The spares are what the
 // shuffle rotates in, so the field changes without ever moving a stone.
+//
+// The two bands carry DIFFERENT shapes, and that split is what makes the seam
+// disappear. The back band gets the tall pieces — cobbles (0-2), upright shards
+// (4), wedges (7), flakes (5) — sized so they rise ABOVE the dig-face line and
+// stand against the dark shaft background, breaking the ruled edge. The front
+// band gets the flat ones — slabs (3), splinters (6) — lying below the line
+// across the boots. Tall behind, flat in front reads as a bank of spoil; one
+// uniform row at one height reads as a border.
 export const SLOTS: Slot[] = [
-  // back band — the debris spread, biggest pieces off-centre
-  { x: 8, b: 2, s: 26, v: 0, band: 'back' },
-  { x: 16, b: 0, s: 20, v: 2, band: 'back' },
-  { x: 24, b: 4, s: 30, v: 1, band: 'back' },
-  { x: 32, b: 0, s: 22, v: 0, band: 'back' },
-  { x: 40, b: 3, s: 34, v: 2, band: 'back' },
-  { x: 48, b: 0, s: 18, v: 1, band: 'back' },
-  { x: 56, b: 5, s: 28, v: 0, band: 'back' },
-  { x: 63, b: 0, s: 24, v: 2, band: 'back' },
-  { x: 71, b: 2, s: 32, v: 1, band: 'back' },
-  { x: 79, b: 0, s: 20, v: 0, band: 'back' },
-  { x: 87, b: 3, s: 26, v: 2, band: 'back' },
-  { x: 94, b: 0, s: 16, v: 1, band: 'back' },
-  // front band — small pebbles only, over the boots
-  { x: 30, b: -4, s: 16, v: 1, band: 'front' },
-  { x: 52, b: -6, s: 14, v: 0, band: 'front' },
-  { x: 68, b: -4, s: 18, v: 2, band: 'front' },
-  { x: 44, b: -5, s: 15, v: 1, band: 'front' },
+  // back band — tall pieces crossing the seam
+  { x: 2, b: 3, s: 14, v: 7, band: 'back' },
+  { x: 6, b: 1, s: 17, v: 0, band: 'back' },
+  { x: 10, b: 6, s: 11, v: 5, band: 'back' },
+  { x: 14, b: 2, s: 13, v: 4, band: 'back' },
+  { x: 18, b: 4, s: 16, v: 1, band: 'back' },
+  { x: 22, b: 0, s: 19, v: 7, band: 'back' },
+  { x: 26, b: 6, s: 12, v: 5, band: 'back' },
+  { x: 30, b: 2, s: 15, v: 4, band: 'back' },
+  { x: 34, b: 4, s: 18, v: 2, band: 'back' },
+  { x: 38, b: 0, s: 14, v: 0, band: 'back' },
+  { x: 42, b: 6, s: 11, v: 5, band: 'back' },
+  { x: 46, b: 2, s: 16, v: 4, band: 'back' },
+  { x: 50, b: 4, s: 19, v: 7, band: 'back' },
+  { x: 54, b: 0, s: 13, v: 1, band: 'back' },
+  { x: 58, b: 6, s: 12, v: 5, band: 'back' },
+  { x: 62, b: 2, s: 17, v: 4, band: 'back' },
+  { x: 66, b: 4, s: 15, v: 2, band: 'back' },
+  { x: 70, b: 0, s: 18, v: 7, band: 'back' },
+  { x: 74, b: 5, s: 11, v: 5, band: 'back' },
+  { x: 78, b: 2, s: 16, v: 0, band: 'back' },
+  { x: 82, b: 4, s: 13, v: 4, band: 'back' },
+  { x: 86, b: 0, s: 17, v: 1, band: 'back' },
+  { x: 91, b: 5, s: 12, v: 5, band: 'back' },
+  { x: 96, b: 2, s: 14, v: 7, band: 'back' },
+  // front band — flat pieces lying across the boots, below the line
+  { x: 4, b: -4, s: 16, v: 3, band: 'front' },
+  { x: 9, b: -2, s: 12, v: 6, band: 'front' },
+  { x: 14, b: -5, s: 18, v: 3, band: 'front' },
+  { x: 19, b: -1, s: 11, v: 5, band: 'front' },
+  { x: 24, b: -4, s: 20, v: 6, band: 'front' },
+  { x: 29, b: -2, s: 14, v: 3, band: 'front' },
+  { x: 34, b: -5, s: 16, v: 6, band: 'front' },
+  { x: 39, b: -1, s: 12, v: 5, band: 'front' },
+  { x: 44, b: -4, s: 19, v: 3, band: 'front' },
+  { x: 49, b: -2, s: 15, v: 6, band: 'front' },
+  { x: 54, b: -5, s: 17, v: 3, band: 'front' },
+  { x: 59, b: -1, s: 11, v: 5, band: 'front' },
+  { x: 64, b: -4, s: 20, v: 6, band: 'front' },
+  { x: 69, b: -2, s: 14, v: 3, band: 'front' },
+  { x: 74, b: -5, s: 16, v: 6, band: 'front' },
+  { x: 79, b: -1, s: 12, v: 5, band: 'front' },
+  { x: 85, b: -4, s: 18, v: 3, band: 'front' },
+  { x: 92, b: -2, s: 13, v: 6, band: 'front' },
 ];
 
-export const INITIAL_VISIBLE = [0, 2, 3, 4, 6, 7, 8, 10, 12, 14];
+export const INITIAL_VISIBLE = [
+  0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18, 20, 21, 23, // back
+  24, 25, 27, 28, 30, 31, 33, 34, 36, 37, 39, 41, // front
+];
 
 // Chips off the stone, on the pick strike. --dx spreads them left / up / right;
 // --sp is the phase so the field never flashes in unison. Both are consumed by
@@ -133,7 +175,14 @@ export function FaceRubble({ tint, sparking }: { tint: string; sparking: boolean
             <span
               key={i}
               className={`face-rock ${leaving === i ? 'leaving' : ''}`}
-              style={{ left: `${slot.x}%`, bottom: slot.b, width: slot.s, height: slot.s }}
+              style={{
+                left: `${slot.x}%`,
+                bottom: slot.b,
+                width: slot.s,
+                // height follows the shape, not the box: a slab sized square
+                // would render as a cobble and defeat the point of the variant
+                height: Math.round(slot.s * BOULDER_ASPECT[slot.v]),
+              }}
             >
               <Boulder v={slot.v} />
             </span>
