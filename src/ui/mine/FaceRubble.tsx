@@ -1,4 +1,4 @@
-import { type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Boulder, type BoulderVariant } from './Boulder';
 
 // Broken stone on the dig-face floor (spec 2026-07-27). Mounted inside
@@ -56,8 +56,72 @@ const SPARKS: { x: number; dx: number; ph: number }[] = [
   { x: 87, dx: 9, ph: 0.9 },
 ];
 
+const SHUFFLE_BASE_MS = 8000;
+const SHUFFLE_JITTER_MS = 2000; // +/- this, so the swaps never land on a beat
+const SWAP_OUT_MS = 500; // must match the faceRockOut animation duration
+
+// Rotating pickers rather than random ones: the field looks equally unplanned,
+// and a deterministic walk cannot pick the same slot twice in a row or starve a
+// corner of the band.
+function pickOutgoing(visible: number[], n: number): number {
+  return visible[n % visible.length];
+}
+
+function pickIncoming(visible: number[], band: Band, n: number): number | null {
+  const hidden = SLOTS.map((_, i) => i).filter((i) => !visible.includes(i) && SLOTS[i].band === band);
+  if (hidden.length === 0) return null;
+  return hidden[n % hidden.length];
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export function FaceRubble({ tint, sparking }: { tint: string; sparking: boolean }) {
-  const visible = INITIAL_VISIBLE;
+  const [visible, setVisible] = useState<number[]>(INITIAL_VISIBLE);
+  const [leaving, setLeaving] = useState<number | null>(null);
+  // The timer reads the current field through refs, never through the state
+  // closure: the effect runs once and must not be torn down on every swap.
+  const visibleRef = useRef(INITIAL_VISIBLE);
+  const rotation = useRef(0);
+
+  useEffect(() => {
+    // CSS can silence the fade but not the swap, and an instant pop is worse
+    // than a still field — so under reduced motion we simply never start.
+    if (prefersReducedMotion()) return;
+    let nextTimer: ReturnType<typeof setTimeout> | undefined;
+    let outTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const schedule = () => {
+      const delay = SHUFFLE_BASE_MS + (Math.random() * 2 - 1) * SHUFFLE_JITTER_MS;
+      nextTimer = setTimeout(run, delay);
+    };
+
+    const run = () => {
+      const cur = visibleRef.current;
+      const out = pickOutgoing(cur, rotation.current);
+      const incoming = pickIncoming(cur, SLOTS[out].band, rotation.current);
+      rotation.current += 1;
+      if (incoming === null) {
+        schedule(); // band is full — nothing to swap in, try again next tick
+        return;
+      }
+      setLeaving(out);
+      outTimer = setTimeout(() => {
+        const next = cur.map((i) => (i === out ? incoming : i));
+        visibleRef.current = next;
+        setVisible(next);
+        setLeaving(null);
+      }, SWAP_OUT_MS);
+      schedule();
+    };
+
+    schedule();
+    return () => {
+      if (nextTimer) clearTimeout(nextTimer);
+      if (outTimer) clearTimeout(outTimer);
+    };
+  }, []);
 
   const band = (which: Band) => (
     <div className={`face-rubble-${which}`}>
@@ -68,7 +132,7 @@ export function FaceRubble({ tint, sparking }: { tint: string; sparking: boolean
           return (
             <span
               key={i}
-              className="face-rock"
+              className={`face-rock ${leaving === i ? 'leaving' : ''}`}
               style={{ left: `${slot.x}%`, bottom: slot.b, width: slot.s, height: slot.s }}
             >
               <Boulder v={slot.v} />
