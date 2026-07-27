@@ -8,18 +8,54 @@ function base(over: Partial<GameState> = {}): GameState {
 }
 const step = (id: string) => TUTORIAL_STEPS.find((s) => s.id === id)!;
 
-test('there are six steps with unique ids in order', () => {
+test('there are eight steps with unique ids in order', () => {
   const ids = TUTORIAL_STEPS.map((s) => s.id);
-  expect(ids).toEqual(['visitKingsHall', 'hireMiner', 'buildShaft', 'buildBrewery', 'hireBrewer', 'strikeExplain']);
+  expect(ids).toEqual([
+    'hireMiner',
+    'mineStone',
+    'buildShaft',
+    'hireMoreMiners',
+    'breweryStoneChunk',
+    'buildBrewery',
+    'hireBrewer',
+    'strikeExplain',
+  ]);
 });
 
-test('visitKingsHall opens the game and completes once the intro is seen', () => {
-  const s = base(); // fresh game: intro not seen yet
-  expect(step('visitKingsHall').showWhen(s)).toBe(true);
-  expect(step('visitKingsHall').doneWhen(s)).toBe(false);
-  s.onboarding = { introSeen: true };
-  expect(step('visitKingsHall').doneWhen(s)).toBe(true);
-  expect(step('visitKingsHall').showWhen(s)).toBe(false);
+test('hireMoreMiners nudges filling the new Shaft bunks, done at 2 miners or 30 m', () => {
+  const s = base({
+    workers: { ...base().workers, miner: 1 },
+    buildings: { ...base().buildings, mineShaft: 1 },
+    depth: 8,
+  });
+  expect(step('hireMoreMiners').showWhen(s)).toBe(true);
+  expect(step('hireMoreMiners').doneWhen(s)).toBe(false);
+  s.workers.miner = 2;
+  expect(step('hireMoreMiners').showWhen(s)).toBe(false);
+  expect(step('hireMoreMiners').doneWhen(s)).toBe(true);
+});
+
+test('breweryStoneChunk points at the special wall chunk after the second miner', () => {
+  const s = base({
+    workers: { ...base().workers, miner: 2 },
+    buildings: { ...base().buildings, mineShaft: 1 },
+    depth: 12,
+  });
+  expect(step('breweryStoneChunk').showWhen(s)).toBe(true);
+  expect(step('breweryStoneChunk').target).toBe('brewery-stone-chunk');
+  expect(step('breweryStoneChunk').doneWhen(s)).toBe(false);
+  s.depth = 25;
+  expect(step('breweryStoneChunk').doneWhen(s)).toBe(true);
+  expect(step('breweryStoneChunk').showWhen(s)).toBe(false);
+});
+
+test('mineStone bridges hire→shaft: shows while short of 50 stone, done at 50', () => {
+  const s = base({ workers: { ...base().workers, miner: 1 }, resources: { ...base().resources, stone: 10 } });
+  expect(step('mineStone').showWhen(s)).toBe(true);
+  expect(step('mineStone').doneWhen(s)).toBe(false);
+  s.resources.stone = 50;
+  expect(step('mineStone').showWhen(s)).toBe(false);
+  expect(step('mineStone').doneWhen(s)).toBe(true);
 });
 
 test('hireMiner shows on a fresh game (starting stone affords the first miner)', () => {

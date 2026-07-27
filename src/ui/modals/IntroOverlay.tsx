@@ -3,6 +3,7 @@ import { useGame } from '../../game/store';
 import { useUi } from '../uiStore';
 import { getCurrentGoal } from '../../game/charter';
 import { INTRO_BEATS, INTRO_CTA, INTRO_SPEAKER } from '../../config/intro';
+import { AssistantPortrait } from '../AssistantPortrait';
 import { sfx } from '../sfx';
 
 // First-run prologue (spec 2026-07-20-intro-overlay-design.md). Auto-shows on
@@ -21,6 +22,17 @@ export function IntroOverlay() {
   useEffect(() => {
     if (!introSeen) setBeat(0);
   }, [introSeen]);
+
+  // On the ale beat, spotlight the real ale meter THROUGH the dim overlay so
+  // the player learns where to watch morale. (Its ancestors create no stacking
+  // context, so a raised z-index lifts it above the backdrop.)
+  useEffect(() => {
+    const el = document.querySelector('[data-hint="ale-status"]');
+    if (!el) return;
+    const on = !introSeen && INTRO_BEATS[beat]?.id === 'ale';
+    el.classList.toggle('intro-highlight', on);
+    return () => el.classList.remove('intro-highlight');
+  }, [beat, introSeen]);
 
   if (introSeen) return null;
 
@@ -45,8 +57,9 @@ export function IntroOverlay() {
           Skip
         </button>
 
-        <span className="intro-beat-icon" aria-hidden="true">
-          {current.icon}
+        <span className="intro-beat-icon">
+          <AssistantPortrait className="intro-portrait" />
+          <span className="intro-topic-badge" aria-hidden="true">{current.icon}</span>
         </span>
         <p className="eyebrow intro-speaker">{INTRO_SPEAKER}</p>
         <h2 className="intro-beat-title">{current.title}</h2>

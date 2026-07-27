@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef } from 'react';
 import { useGame } from '../game/store';
 import { useUi } from './uiStore';
 import { evaluateTutorial } from '../game/tutorial';
+import { AssistantPortrait } from './AssistantPortrait';
 
 export function TutorialHint() {
   const s = useGame();
@@ -30,9 +31,9 @@ export function TutorialHint() {
     shownIdRef.current = active ? active.id : null;
   });
 
-  // The hall modal covers the stage — a hand pointing at covered UI is noise
-  // (the steward card has its own in-modal pointer).
-  if (!active || hallOpen) return null;
+  // No hints until the first-run intro overlay is dismissed (it owns the
+  // screen), and none while the hall modal covers the stage.
+  if (!active || hallOpen || !s.onboarding.introSeen) return null;
   const detail = active.detail?.(s);
 
   // If the target lives in a side-panel tab that isn't open, point at that tab.
@@ -60,7 +61,10 @@ export function TutorialHint() {
         <path d="M23 27 v6 M28 28 v6" fill="none" stroke="#c9bfa8" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
       <div className="tutorial-bubble">
-        <div>{active.text}</div>
+        <div className="tutorial-say">
+          <AssistantPortrait className="tutorial-portrait" />
+          <div>{active.text}</div>
+        </div>
         {detail && <p className="tutorial-detail">{detail}</p>}
         <button className="tutorial-skip" onClick={() => s.completeTutorialStep(active.id)}>
           Skip

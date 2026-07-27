@@ -1,4 +1,5 @@
 import { useUi } from '../uiStore';
+import { Icon } from '../Icon';
 import { NAV_ITEMS } from './navItems';
 
 export function BottomNav() {
@@ -13,7 +14,7 @@ export function BottomNav() {
           className={activePanel === n.id ? 'active' : ''}
           onClick={() => setActivePanel(n.id)}
         >
-          <span className="nav-icon">{n.icon}</span> {n.label}
+          <span className="nav-icon"><Icon id={n.icon} /></span> {n.label}
         </button>
       ))}
     </nav>

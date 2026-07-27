@@ -34,7 +34,7 @@ export const BALANCE = {
     cooldownSec: 600,
     productionMult: 1.25, // all production while the feast lasts
   },
-  // Daily Decree (NEW_FEATURES.md §4): a wall-clock retention reward paid in
+  // Daily Crown Grant (NEW_FEATURES.md §4): a wall-clock retention reward paid in
   // Crowns, growing with the claim streak.
   daily: {
     cooldownHours: 20, // claimable this long after the last claim

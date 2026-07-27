@@ -2,6 +2,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { bootGame, resetGame } from './boot';
 import { loadGame, saveGame } from './save';
 import { initialState, useGame } from './store';
+import { BALANCE } from '../config/balance';
 
 const mem = new Map<string, string>();
 vi.stubGlobal('localStorage', {
@@ -39,7 +40,7 @@ test('resetGame wipes the save and restores a fresh in-memory state', () => {
   resetGame();
   expect(loadGame()).toBeNull();
   expect(useGame.getState().resources.stone).toBe(15); // fresh state, starting stone
-  expect(useGame.getState().depth).toBe(0);
+  expect(useGame.getState().depth).toBe(BALANCE.dig.startDepthM);
   // a fresh run gets the intro again
   expect(useGame.getState().onboarding.introSeen).toBe(false);
 });

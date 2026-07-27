@@ -15,11 +15,13 @@ export function SettingsModal() {
   const compactMode = useUiSettings((s) => s.compactMode);
   const masterVolume = useUiSettings((s) => s.masterVolume);
   const sfxVolume = useUiSettings((s) => s.sfxVolume);
+  const musicVolume = useUiSettings((s) => s.musicVolume);
   const setParticlesEnabled = useUiSettings((s) => s.setParticlesEnabled);
   const setHighContrast = useUiSettings((s) => s.setHighContrast);
   const setCompactMode = useUiSettings((s) => s.setCompactMode);
   const setMasterVolume = useUiSettings((s) => s.setMasterVolume);
   const setSfxVolume = useUiSettings((s) => s.setSfxVolume);
+  const setMusicVolume = useUiSettings((s) => s.setMusicVolume);
 
   if (!open) return null;
 
@@ -71,6 +73,17 @@ export function SettingsModal() {
               onChange={(e) => setSfxVolume(Number(e.currentTarget.value) / 100)}
             />
             <strong>{Math.round(sfxVolume * 100)}%</strong>
+          </label>
+          <label className="slider-row">
+            <span>Music volume</span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={Math.round(musicVolume * 100)}
+              onChange={(e) => setMusicVolume(Number(e.currentTarget.value) / 100)}
+            />
+            <strong>{Math.round(musicVolume * 100)}%</strong>
           </label>
         </section>
 

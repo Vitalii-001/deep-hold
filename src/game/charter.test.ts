@@ -13,25 +13,27 @@ function state(over: Partial<GameState> = {}): GameState {
   return { ...initialState(), ...over };
 }
 
-test('fresh game: first goal is Gather 40 Stone and nothing completes', () => {
+test('fresh game: first goal is Hire 1 Miner and nothing completes', () => {
   const s = state();
   const cur = getCurrentGoal(s);
-  expect(cur!.goal.id).toBe('c1-gatherStone');
+  expect(cur!.goal.id).toBe('c1-hireMiner');
   expect(isGoalComplete(s, cur!.goal)).toBe(false);
   expect(applyCharterCompletions(s)).toBe(s);
   expect(getCompletedGoals(s)).toEqual([]);
 });
 
 test('goals complete strictly in order', () => {
-  // Miner hired but stone spent below 15: the stone goal gates the miner goal.
-  const s = state({ workers: { miner: 1, smith: 0, brewer: 0, scout: 0 } });
-  s.resources.stone = 5;
+  // Plenty of stone but no miner: the hire-miner goal (now first) gates the
+  // stone goal, so nothing completes yet.
+  const s = state({ workers: { miner: 0, smith: 0, brewer: 0, scout: 0 } });
+  s.resources.stone = 40;
   expect(applyCharterCompletions(s)).toBe(s);
 
-  s.resources.stone = 40;
+  // Hire the miner → both complete in one pass: miner goal first, then the
+  // already-satisfied stone goal.
+  s.workers.miner = 1;
   const next = applyCharterCompletions(s);
-  // Both complete in one pass: stone goal first, then the already-satisfied miner goal.
-  expect(next.charterGoalsDone).toEqual(['c1-gatherStone', 'c1-hireMiner']);
+  expect(next.charterGoalsDone).toEqual(['c1-hireMiner', 'c1-gatherStone']);
   expect(getCurrentGoal(next)!.goal.id).toBe('c1-buildMineShaft');
 });
 
@@ -44,8 +46,8 @@ test('chapter I cascade grants goal and chapter rewards', () => {
   s.resources.stone = 40;
   const next = applyCharterCompletions(s);
   expect(next.charterGoalsDone).toEqual([
-    'c1-gatherStone',
     'c1-hireMiner',
+    'c1-gatherStone',
     'c1-buildMineShaft',
     'c1-reach25',
   ]);
@@ -68,7 +70,7 @@ test('Keep Ale above 10 gates later depth goals', () => {
     workers: { miner: 1, smith: 0, brewer: 1, scout: 0 },
     buildings: { ...initialState().buildings, mineShaft: 1, brewery: 1 },
     depth: 80,
-    charterGoalsDone: ['c1-gatherStone', 'c1-hireMiner', 'c1-buildMineShaft', 'c1-reach25'],
+    charterGoalsDone: ['c1-hireMiner', 'c1-gatherStone', 'c1-buildMineShaft', 'c1-reach25'],
   });
   s.resources.ale = 5; // below 10 — chapter II stalls here despite depth 80
   const next = applyCharterCompletions(s);
@@ -94,8 +96,8 @@ test('getCharterProgress reports current, next and counts', () => {
   expect(p.totalCount).toBe(30);
   expect(p.completedCount).toBe(0);
   expect(p.allComplete).toBe(false);
-  expect(p.current!.goal.id).toBe('c1-gatherStone');
-  expect(p.next!.goal.id).toBe('c1-hireMiner');
+  expect(p.current!.goal.id).toBe('c1-hireMiner');
+  expect(p.next!.goal.id).toBe('c1-gatherStone');
   expect(p.chapters).toHaveLength(7);
   expect(p.chapters[0].complete).toBe(false);
 });

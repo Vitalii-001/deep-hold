@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Deep Hold Mine Entrance</title>
+  <desc id="desc">Simplified light-cartoon dwarf mine entrance made of warm timber and pale stone, with a crossed-pickaxe crest and a single animated torch burning inside the dark tunnel.</desc>
+
+  <defs>
+    <style>
+      .torch-glow,
+      .torch-flame-outer,
+      .torch-flame-inner {
+        transform-box: fill-box;
+        transform-origin: center bottom;
+        will-change: transform, opacity;
+      }
+
+      .torch-glow {
+        animation: deep-hold-torch-glow 1.2s ease-in-out infinite alternate;
+      }
+
+      .torch-flame-outer {
+        animation: deep-hold-torch-flicker 0.6s ease-in-out infinite alternate;
+      }
+
+      .torch-flame-inner {
+        animation: deep-hold-torch-flicker-inner 0.4s ease-in-out infinite alternate-reverse;
+      }
+
+      svg.paused .torch-glow,
+      svg.paused .torch-flame-outer,
+      svg.paused .torch-flame-inner {
+        animation-play-state: paused;
+      }
+
+      @keyframes deep-hold-torch-glow {
+        from { transform: scale(0.92); opacity: 0.22; }
+        to { transform: scale(1.08); opacity: 0.42; }
+      }
+
+      @keyframes deep-hold-torch-flicker {
+        0% { transform: rotate(-2deg) scale(0.94, 1.02); }
+        45% { transform: rotate(2deg) scale(1.05, 0.93); }
+        100% { transform: rotate(-1deg) scale(0.98, 1.08); }
+      }
+
+      @keyframes deep-hold-torch-flicker-inner {
+        0% { transform: translateX(-1px) scale(0.92, 1.04); opacity: 0.88; }
+        100% { transform: translateX(1px) scale(1.07, 0.92); opacity: 1; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .torch-glow,
+        .torch-flame-outer,
+        .torch-flame-inner {
+          animation: none;
+        }
+      }
+    </style>
+
+    <linearGradient id="woodPanel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9B6033"/>
+      <stop offset="1" stop-color="#50301D"/>
+    </linearGradient>
+    <linearGradient id="woodBeam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D58C3B"/>
+      <stop offset="0.55" stop-color="#A8642E"/>
+      <stop offset="1" stop-color="#70401F"/>
+    </linearGradient>
+    <linearGradient id="woodLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E3A44A"/>
+      <stop offset="1" stop-color="#9C5427"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE07A"/>
+      <stop offset="0.55" stop-color="#F3B72B"/>
+      <stop offset="1" stop-color="#B86F16"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F1DFC0"/>
+      <stop offset="1" stop-color="#A99473"/>
+    </linearGradient>
+    <linearGradient id="stoneDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B8AA8D"/>
+      <stop offset="1" stop-color="#766A55"/>
+    </linearGradient>
+    <linearGradient id="tunnel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17100C"/>
+      <stop offset="0.62" stop-color="#24160F"/>
+      <stop offset="1" stop-color="#362217"/>
+    </linearGradient>
+    <linearGradient id="flameOuter" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF3A4"/>
+      <stop offset="0.45" stop-color="#FFB52E"/>
+      <stop offset="1" stop-color="#D95B1E"/>
+    </linearGradient>
+    <linearGradient id="flameInner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFDE7"/>
+      <stop offset="1" stop-color="#FFD65A"/>
+    </linearGradient>
+    <radialGradient id="torchGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFD66B" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#F3A52B" stop-opacity="0.52"/>
+      <stop offset="1" stop-color="#D95B1E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- soft ground shadow -->
+  <ellipse cx="256" cy="451" rx="218" ry="25" fill="#3F2818" opacity="0.22"/>
+
+  <!-- dark tunnel mass -->
+  <path d="M105 421V244Q105 168 178 168H334Q407 168 407 244V421Z"
+        fill="url(#tunnel)" stroke="#3F2818" stroke-width="10" stroke-linejoin="round"/>
+
+  <!-- tunnel depth rings -->
+  <g fill="none" stroke="#5B3924" stroke-width="7" opacity="0.48" stroke-linecap="round">
+    <path d="M139 410V257Q139 206 188 206H324Q373 206 373 257V410"/>
+    <path d="M177 406V274Q177 239 211 239H301Q335 239 335 274V406"/>
+  </g>
+
+  <!-- timber-and-stone portal -->
+  <g stroke="#3F2818" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- low roof cap -->
+    <path d="M73 191 106 112 184 87H328L406 112 439 191 409 208 387 166H125L103 208Z"
+          fill="url(#woodPanel)"/>
+    <path d="M89 177 119 125 190 103H322L393 125 423 177"
+          fill="none" stroke="url(#woodLight)" stroke-width="15"/>
+
+    <!-- upper fascia -->
+    <path d="M105 148H407V202H105Z" fill="url(#woodPanel)"/>
+    <path d="M114 151H398" fill="none" stroke="#E4A04A" stroke-width="8"/>
+
+    <!-- main upright posts -->
+    <path d="M86 185H145V426H86Z" fill="url(#woodBeam)"/>
+    <path d="M367 185H426V426H367Z" fill="url(#woodBeam)"/>
+    <path d="M133 194H379V242H133Z" fill="url(#woodBeam)"/>
+
+    <!-- inner timber arch -->
+    <path d="M139 424V268Q139 218 191 218H321Q373 218 373 268V424"
+          fill="none" stroke="#3F2818" stroke-width="34"/>
+    <path d="M139 424V268Q139 218 191 218H321Q373 218 373 268V424"
+          fill="none" stroke="url(#woodBeam)" stroke-width="20"/>
+
+    <!-- brace geometry -->
+    <path d="M100 210 139 249M412 210 373 249M101 354 139 319M411 354 373 319"
+          fill="none" stroke="#3F2818" stroke-width="18"/>
+    <path d="M100 210 139 249M412 210 373 249M101 354 139 319M411 354 373 319"
+          fill="none" stroke="#D28A38" stroke-width="9"/>
+
+    <!-- side stone foundations -->
+    <path d="M55 421 78 371H145L160 449H47Z" fill="url(#stone)"/>
+    <path d="M367 371H434L457 421 465 449H352Z" fill="url(#stone)"/>
+    <path d="M61 407H148M57 430H155M374 407H451M366 430H458"
+          fill="none" stroke="#897A61" stroke-width="5"/>
+
+    <!-- stone blocks under lintel -->
+    <path d="M126 236 158 226 179 245 166 273H126Z" fill="url(#stone)"/>
+    <path d="M346 236 378 226 399 245 386 273H346Z" fill="url(#stone)"/>
+
+    <!-- crest plaque -->
+    <path d="M197 108 221 88H291L315 108V165L291 185H221L197 165Z" fill="url(#gold)"/>
+    <path d="M210 116 229 101H283L302 116V157L283 172H229L210 157Z" fill="#6B3D22"/>
+
+    <!-- crossed pickaxes -->
+    <g fill="none" stroke="#F6C649" stroke-width="9">
+      <path d="M232 151 276 112"/>
+      <path d="M236 113 279 153"/>
+    </g>
+    <g fill="#F1DFC0" stroke="#3F2818" stroke-width="5">
+      <path d="M220 105Q238 91 251 104L241 119Q230 113 220 105Z"/>
+      <path d="M291 105Q273 91 260 104L270 119Q281 113 291 105Z"/>
+    </g>
+
+    <!-- static side lamps -->
+    <g>
+      <path d="M104 263V227H128V263Z" fill="url(#gold)"/>
+      <path d="M384 263V227H408V263Z" fill="url(#gold)"/>
+      <path d="M106 236H126M386 236H406" fill="none" stroke="#FFF0A8" stroke-width="4"/>
+      <path d="M100 224H132M380 224H412" fill="none" stroke="#6A3B1F" stroke-width="6"/>
+    </g>
+
+    <!-- left ore crate -->
+    <path d="M48 389H123L133 449H40Z" fill="url(#woodPanel)"/>
+    <path d="M49 397H123M45 427H129" fill="none" stroke="#D28A38" stroke-width="7"/>
+    <g fill="url(#stoneDark)">
+      <path d="M53 388 68 363 90 366 100 389Z"/>
+      <path d="M82 389 101 354 124 363 129 389Z"/>
+    </g>
+
+    <!-- right barrel -->
+    <path d="M397 368Q428 358 455 371L450 438Q426 450 402 438Z" fill="url(#woodPanel)"/>
+    <path d="M400 385H453M399 423H451" fill="none" stroke="#A9A39A" stroke-width="9"/>
+    <path d="M418 365V442M437 365V442" fill="none" stroke="#6A3B1F" stroke-width="5"/>
+
+    <!-- tunnel floor and distant rails -->
+    <path d="M168 422 215 350H297L344 422Z" fill="#3E281B" stroke="#5B3924" stroke-width="6"/>
+    <path d="M206 421 229 351M306 421 283 351" fill="none" stroke="#9A6A38" stroke-width="6"/>
+    <path d="M215 397H297M222 374H290" fill="none" stroke="#6D4A2E" stroke-width="5"/>
+  </g>
+
+  <!-- gold connector plates -->
+  <g fill="url(#gold)" stroke="#8A531A" stroke-width="4" stroke-linejoin="round">
+    <rect x="91" y="174" width="24" height="24" rx="4"/>
+    <rect x="397" y="174" width="24" height="24" rx="4"/>
+    <rect x="91" y="328" width="24" height="24" rx="4"/>
+    <rect x="397" y="328" width="24" height="24" rx="4"/>
+    <rect x="122" y="229" width="24" height="24" rx="4"/>
+    <rect x="366" y="229" width="24" height="24" rx="4"/>
+    <rect x="123" y="410" width="24" height="24" rx="4"/>
+    <rect x="365" y="410" width="24" height="24" rx="4"/>
+    <rect x="101" y="107" width="21" height="21" rx="4"/>
+    <rect x="390" y="107" width="21" height="21" rx="4"/>
+  </g>
+
+  <!-- the only animated element: torch inside the tunnel -->
+  <g aria-label="Animated torch">
+    <ellipse class="torch-glow" cx="306" cy="292" rx="76" ry="82" fill="url(#torchGlow)"/>
+
+    <!-- static torch handle and bracket -->
+    <g stroke="#3F2818" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M305 333 318 282" fill="none" stroke-width="15"/>
+      <path d="M305 333 318 282" fill="none" stroke="#A8642E" stroke-width="8"/>
+      <path d="M295 318 322 325" fill="none" stroke="#A9A39A" stroke-width="8"/>
+      <path d="M299 277H329L324 293H304Z" fill="url(#gold)" stroke-width="5"/>
+    </g>
+
+    <path class="torch-flame-outer"
+          d="M315 279Q295 263 309 243Q315 234 316 219Q339 239 331 258Q327 271 315 279Z"
+          fill="url(#flameOuter)" stroke="#3F2818" stroke-width="5" stroke-linejoin="round"/>
+    <path class="torch-flame-inner"
+          d="M317 269Q308 260 315 250Q321 242 320 235Q331 248 327 258Q325 265 317 269Z"
+          fill="url(#flameInner)"/>
+  </g>
+
+  <!-- foreground stones -->
+  <g fill="url(#stone)" stroke="#3F2818" stroke-width="6" stroke-linejoin="round">
+    <path d="M135 447 159 420 186 428 198 454H129Z"/>
+    <path d="M180 451 207 425 234 434 241 457H174Z"/>
+    <path d="M272 455 293 431 319 435 334 459H265Z"/>
+    <path d="M321 452 347 425 374 433 388 458H314Z"/>
+  </g>
+</svg>

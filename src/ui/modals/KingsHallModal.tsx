@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ARTIFACTS, ARTIFACT_MAP, DISPLAYED_ARTIFACT_LIMIT } from '../../config/artifacts';
+import { useCallback, useEffect, useState } from 'react';
+import { ARTIFACTS, DISPLAYED_ARTIFACT_LIMIT } from '../../config/artifacts';
 import { BREW_MODE_LIST } from '../../config/brewModes';
 import { DISCOVERIES } from '../../config/discoveries';
 import { LAYERS, layerAtDepth, nextLayer } from '../../config/layers';
@@ -9,15 +9,16 @@ import { FindIcon } from '../mine/FindIcon';
 import { MARKET_PERKS, SELLABLES } from '../../config/market';
 import { sellPrice } from '../../game/market';
 import { MINING_METHODS } from '../../config/miningMethods';
-import { ROYAL_STEWARD_GREETING } from '../../config/intro';
 import { SURVEY_BONUSES } from '../../config/survey';
-import { TROPHIES, TROPHY_MAP } from '../../config/trophies';
-import { getCharterProgress, getCurrentGoal } from '../../game/charter';
+import { TROPHIES } from '../../config/trophies';
+import { getCharterProgress } from '../../game/charter';
 import { aleStorage, productionRates, surveySpeedMult, totalWorkers } from '../../game/economy';
 import { getAleForecast, getBottlenecks, getNextBestActions } from '../../game/forecast';
+import { dailyStatus } from '../../game/daily';
+import { awardLabel, formatAwardCounts } from '../../game/awardLabels';
 import { formatDuration, formatNumber } from '../../game/format';
 import { useGame } from '../../game/store';
-import type { AwardType, GameState, NewAward, ResourceId } from '../../game/types';
+import type { AwardType, GameState, ResourceId } from '../../game/types';
 import { Icon } from '../Icon';
 import { sfx } from '../sfx';
 import { useUi } from '../uiStore';
@@ -33,18 +34,64 @@ type HallTab =
   | 'trophies'
   | 'records';
 
-// `available` hides a tab until its gate is met (Market needs the Trading Post).
-const TABS: { id: HallTab; label: string; icon: string; clears?: AwardType; available?: (s: GameState) => boolean }[] = [
-  { id: 'office', label: 'Office', icon: 'charter' },
-  { id: 'cellar', label: 'Cellar', icon: 'ale' },
-  { id: 'ledger', label: 'Ledger', icon: 'records' },
-  { id: 'discoveries', label: 'Discoveries', icon: 'discoveries' },
-  { id: 'collection', label: 'Collection', icon: 'collection', clears: 'find' },
-  { id: 'market', label: 'Market', icon: 'market', available: (s) => s.buildings.tradingPost >= 1 },
-  { id: 'artifacts', label: 'Artifacts', icon: 'artifacts', clears: 'artifact' },
-  { id: 'trophies', label: 'Trophies', icon: 'trophies', clears: 'trophy' },
-  { id: 'records', label: 'Records', icon: 'records', clears: 'record' },
+// `available` hides a room entry until its gate is met (Market needs the Trading Post).
+const TABS: { id: HallTab; label: string; clears?: AwardType; available?: (s: GameState) => boolean }[] = [
+  { id: 'office', label: 'Office' },
+  { id: 'cellar', label: 'Cellar' },
+  { id: 'ledger', label: 'Ledger' },
+  { id: 'discoveries', label: 'Discoveries' },
+  { id: 'collection', label: 'Collection', clears: 'find' },
+  { id: 'market', label: 'Market', available: (s) => s.buildings.tradingPost >= 1 },
+  { id: 'artifacts', label: 'Artifacts', clears: 'artifact' },
+  { id: 'trophies', label: 'Trophies', clears: 'trophy' },
+  { id: 'records', label: 'Records', clears: 'record' },
 ];
+
+const ROOM_ICON_TABS: HallTab[] = [
+  'office',
+  'cellar',
+  'ledger',
+  'discoveries',
+  'collection',
+  'artifacts',
+  'trophies',
+  'records',
+];
+
+function isRoomIconTab(tab: HallTab) {
+  return ROOM_ICON_TABS.includes(tab);
+}
+
+function unreadRecordIds() {
+  return useGame.getState().newAwards.filter((award) => award.type === 'record').map((award) => award.id);
+}
+
+function HallTabContent({ tab, recordHighlights = [] }: { tab: HallTab; recordHighlights?: string[] }) {
+  return (
+    <>
+      {tab === 'office' && <OfficeTab />}
+      {tab === 'cellar' && <CellarTab />}
+      {tab === 'ledger' && <LedgerTab />}
+      {tab === 'discoveries' && <DiscoveriesTab />}
+      {tab === 'collection' && <CollectionTab />}
+      {tab === 'market' && <MarketTab />}
+      {tab === 'artifacts' && <ArtifactsTab />}
+      {tab === 'trophies' && <TrophiesTab />}
+      {tab === 'records' && <RecordsTab highlightIds={recordHighlights} />}
+    </>
+  );
+}
+
+function unreadCountForTab(tab: HallTab, awards: GameState['newAwards']) {
+  const awardTypeByTab: Partial<Record<HallTab, AwardType>> = {
+    collection: 'find',
+    artifacts: 'artifact',
+    trophies: 'trophy',
+    records: 'record',
+  };
+  const awardType = awardTypeByTab[tab];
+  return awardType ? awards.filter((award) => award.type === awardType).length : 0;
+}
 
 function resourceReport(gained: Partial<Record<ResourceId, number>>): string {
   const entries = Object.entries(gained)
@@ -54,21 +101,27 @@ function resourceReport(gained: Partial<Record<ResourceId, number>>): string {
   return entries.length > 0 ? entries.join(', ') : 'No major resource gain.';
 }
 
-function awardTitle(award: NewAward): string {
-  if (award.type === 'trophy') return TROPHY_MAP[award.id]?.title ?? award.id;
-  if (award.type === 'artifact') return ARTIFACT_MAP[award.id]?.title ?? award.id;
-  if (award.id === 'bestOfflineYield') return 'Best Offline Yield';
-  return award.id;
-}
-
 function OfficeTab() {
   const s = useGame();
   const latestOfflineSummary = useUi((u) => u.latestOfflineSummary);
+  const pushToast = useUi((u) => u.pushToast);
   const charter = getCharterProgress(s);
   const current = charter.current;
   const newAwards = s.newAwards;
   const actions = getNextBestActions(s, Date.now());
-  const latestTrophy = newAwards.find((a) => a.type === 'trophy');
+  const awardsNewestFirst = [...newAwards].reverse();
+  const latestAward = awardsNewestFirst[0];
+  const latestTrophy = awardsNewestFirst.find((a) => a.type === 'trophy');
+  const latestRecord = awardsNewestFirst.find((a) => a.type === 'record');
+  const daily = dailyStatus(s, Date.now());
+
+  const claimDaily = () => {
+    const reward = useGame.getState().claimDaily();
+    if (reward > 0) {
+      pushToast(`\uD83D\uDCDC Daily Crown Grant: +${formatNumber(reward)} Crowns`);
+      sfx.coin();
+    }
+  };
 
   return (
     <div className="hall-tab-body office-grid">
@@ -107,17 +160,16 @@ function OfficeTab() {
       </div>
 
       <div className={`hall-card office-card ${newAwards.length > 0 ? 'new' : ''}`}>
-        <p className="eyebrow">New Trophy</p>
-        {latestTrophy ? (
+        <p className="eyebrow">Royal Inbox</p>
+        {newAwards.length > 0 ? (
           <>
-            <strong>{awardTitle(latestTrophy)}</strong>
-            <span>{TROPHY_MAP[latestTrophy.id]?.description ?? 'A new royal mark is ready.'}</span>
-            <p className="desc">{newAwards.length} unread award{newAwards.length === 1 ? '' : 's'} in the hall.</p>
-          </>
-        ) : newAwards.length > 0 ? (
-          <>
-            <strong>{awardTitle(newAwards[0])}</strong>
-            <span>A new award waits in its hall tab.</span>
+            <strong>Unread Honors</strong>
+            <span>{formatAwardCounts(newAwards)} await review.</span>
+            {latestTrophy && <p className="desc">Latest Trophy: {awardLabel(latestTrophy)}</p>}
+            {latestRecord && <p className="desc">Latest Record: {awardLabel(latestRecord)}</p>}
+            {!latestTrophy && !latestRecord && latestAward && (
+              <p className="desc">Latest Honor: {awardLabel(latestAward)}</p>
+            )}
           </>
         ) : (
           <>
@@ -140,6 +192,22 @@ function OfficeTab() {
             </div>
           ))}
         </div>
+      </div>
+
+      <div className={`hall-card office-card daily-card ${daily.claimable ? 'ready' : ''}`}>
+        <p className="eyebrow">Daily Crown Grant</p>
+        <strong>
+          🔥 Streak {daily.streak} · +{formatNumber(daily.reward)} <Icon id="crown" />
+        </strong>
+        <span className="desc">A Crown for every day the King returns to the hold.</span>
+        <button
+          type="button"
+          className="mini-action daily-claim"
+          disabled={!daily.claimable}
+          onClick={claimDaily}
+        >
+          {daily.claimable ? 'Claim' : `Next in ${formatDuration(daily.nextClaimInMs / 1000)}`}
+        </button>
       </div>
     </div>
   );
@@ -415,19 +483,16 @@ function ArtifactsTab() {
 
   return (
     <div className="hall-tab-body">
-      <div className="hall-section-title">
-        <strong>Displayed Artifacts</strong>
-        <span className="desc">{displayedArtifacts.length}/{DISPLAYED_ARTIFACT_LIMIT} slots active</span>
-      </div>
       <div className="artifact-shelf">
         {ARTIFACTS.map((artifact) => {
           const found = artifactsFound.includes(artifact.id);
           const displayed = displayedArtifacts.includes(artifact.id);
           const canDisplay = found && (displayed || slotsLeft > 0);
           return (
-            <div key={artifact.id} className={`hall-card artifact-card ${found ? '' : 'locked'} ${displayed ? 'displayed' : ''}`}>
+            <div key={artifact.id} id={`hall-artifact-${artifact.id}`} className={`hall-card artifact-card ${found ? '' : 'locked'} ${displayed ? 'displayed' : ''}`}>
               <span className="artifact-icon" aria-hidden="true">{found ? artifact.icon : 'LOCK'}</span>
               <strong>{found ? artifact.title : '???'}</strong>
+              {displayed && <span className="artifact-display-badge">Displayed</span>}
               <span className="desc">{found ? artifact.description : artifact.lockedHint}</span>
               <span className="desc">{found ? artifact.effectDescription : 'Locked'}</span>
               {found && (
@@ -443,6 +508,12 @@ function ArtifactsTab() {
   );
 }
 
+const TROPHY_SPRITE_CLASS_BY_ID: Partial<Record<string, string>> = {
+  firstCask: 'trophy-icon--first-cask',
+  noDryShift: 'trophy-icon--no-dry-shift',
+  strikebreaker: 'trophy-icon--strikebreaker',
+};
+
 function TrophiesTab() {
   const trophiesEarned = useGame((s) => s.trophiesEarned);
   const newAwards = useGame((s) => s.newAwards);
@@ -454,12 +525,17 @@ function TrophiesTab() {
       <div className="trophy-wall">
         {TROPHIES.map((trophy) => {
           const won = trophiesEarned.includes(trophy.id);
+          const spriteClass = won ? TROPHY_SPRITE_CLASS_BY_ID[trophy.id] : undefined;
           return (
-            <div key={trophy.id} className={`hall-card trophy ${won ? '' : 'locked'} ${unread.has(trophy.id) ? 'new' : ''}`}>
-              <span className="trophy-icon" aria-hidden="true">{won ? trophy.icon : 'LOCK'}</span>
+            <div key={trophy.id} id={`hall-trophy-${trophy.id}`} className={`hall-card trophy trophy--${trophy.id} ${won ? '' : 'locked'} ${unread.has(trophy.id) ? 'new' : ''}`}>
+              <span className={`trophy-icon ${spriteClass ?? ''}`} aria-hidden="true">
+                {spriteClass ? '' : won ? trophy.icon : 'LOCK'}
+              </span>
               <strong>{won ? trophy.title : '???'}</strong>
               <span className="desc">{won ? trophy.description : trophy.lockedHint}</span>
-              <span className="desc">{trophy.category === 'ale' ? 'Ale Trophy' : 'Mining Trophy'}</span>
+              <span className={`trophy-category trophy-category--${trophy.category}`}>
+                {trophy.category === 'ale' ? 'Ale Trophy' : 'Mining Trophy'}
+              </span>
             </div>
           );
         })}
@@ -468,38 +544,45 @@ function TrophiesTab() {
   );
 }
 
-function RecordsTab() {
+function RecordsTab({ highlightIds = [] }: { highlightIds?: string[] }) {
   const s = useGame();
+  const highlighted = new Set(highlightIds);
   const buildingsBuilt = Object.values(s.buildings).reduce((n, lv) => n + lv, 0);
   const bestOffline = Object.entries(s.records.bestOfflineYield)
     .filter(([, value]) => (value ?? 0) > 0)
     .map(([id, value]) => `${formatNumber(value ?? 0)} ${id}`)
     .join(', ');
-  const records: [string, string][] = [
-    ['Current Depth', `${formatNumber(s.depth)} m`],
-    ['Current Layer', layerAtDepth(s.depth).name],
-    ['Workers Hired', String(totalWorkers(s))],
-    ['Buildings Built', String(buildingsBuilt)],
-    ['Upgrades Owned', String(s.upgrades.length)],
-    ['Ale Storage', formatNumber(aleStorage(s))],
-    ['Total Ale Brewed', formatNumber(s.records.totalAleBrewed)],
-    ['Total Ale Consumed', formatNumber(s.records.totalAleConsumed)],
-    ['Longest Merry Shift', formatDuration(s.records.longestMerryShiftSec)],
-    ['Cave-ins Survived', formatNumber(s.records.caveInsSurvived)],
-    ['Ore Mined', formatNumber(s.records.totalOreMined)],
-    ['Gold Mined', formatNumber(s.records.totalGoldMined)],
-    ['Ingots Smelted', formatNumber(s.records.totalIngotsSmelted)],
-    ['Best Offline Yield', bestOffline || 'None yet'],
+  const records: { id: string; label: string; value: string }[] = [
+    { id: 'currentDepth', label: 'Current Depth', value: `${formatNumber(s.depth)} m` },
+    { id: 'currentLayer', label: 'Current Layer', value: layerAtDepth(s.depth).name },
+    { id: 'workersHired', label: 'Workers Hired', value: String(totalWorkers(s)) },
+    { id: 'buildingsBuilt', label: 'Buildings Built', value: String(buildingsBuilt) },
+    { id: 'upgradesOwned', label: 'Upgrades Owned', value: String(s.upgrades.length) },
+    { id: 'aleStorage', label: 'Ale Storage', value: formatNumber(aleStorage(s)) },
+    { id: 'totalAleBrewed', label: 'Total Ale Brewed', value: formatNumber(s.records.totalAleBrewed) },
+    { id: 'totalAleConsumed', label: 'Total Ale Consumed', value: formatNumber(s.records.totalAleConsumed) },
+    { id: 'longestMerryShiftSec', label: 'Longest Merry Shift', value: formatDuration(s.records.longestMerryShiftSec) },
+    { id: 'caveInsSurvived', label: 'Cave-ins Survived', value: formatNumber(s.records.caveInsSurvived) },
+    { id: 'totalOreMined', label: 'Ore Mined', value: formatNumber(s.records.totalOreMined) },
+    { id: 'totalGoldMined', label: 'Gold Mined', value: formatNumber(s.records.totalGoldMined) },
+    { id: 'totalIngotsSmelted', label: 'Ingots Smelted', value: formatNumber(s.records.totalIngotsSmelted) },
+    { id: 'bestOfflineYield', label: 'Best Offline Yield', value: bestOffline || 'None yet' },
   ];
   return (
     <div className="hall-tab-body">
       <div className="stat-grid">
-        {records.map(([label, value]) => (
-          <div key={label} className="stat-row">
-            <span>{label}</span>
-            <strong>{value}</strong>
-          </div>
-        ))}
+        {records.map(({ id, label, value }) => {
+          const isNew = highlighted.has(id);
+          return (
+            <div key={id} className={`stat-row record-row ${isNew ? 'record-row--new' : ''}`}>
+              <span className="record-label">
+                {label}
+                {isNew && <em className="record-new-badge">New</em>}
+              </span>
+              <strong>{value}</strong>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -508,112 +591,243 @@ function RecordsTab() {
 export function KingsHallModal() {
   const open = useUi((u) => u.kingsHallOpen);
   const closeKingsHall = useUi((u) => u.closeKingsHall);
-  const setActivePanel = useUi((u) => u.setActivePanel);
-  const pushToast = useUi((u) => u.pushToast);
+  const requestedTab = useUi((u) => u.kingsHallTab);
+  const requestedAnchor = useUi((u) => u.kingsHallAnchor);
+  const consumeKingsHallNav = useUi((u) => u.consumeKingsHallNav);
   const clearNewAwards = useGame((s) => s.clearNewAwards);
-  const introSeen = useGame((s) => s.onboarding.introSeen);
-  const completeIntro = useGame((s) => s.completeIntro);
   const newAwards = useGame((s) => s.newAwards);
   const newAwardsCount = newAwards.length;
-  // subscribe so the Market tab appears immediately after the Trading Post is built
-  const tradingPost = useGame((s) => s.buildings.tradingPost);
-  const [tab, setTab] = useState<HallTab>('office');
+  const displayedArtifactCount = useGame((s) => s.displayedArtifacts.length);
+  const dailyReady = useGame((s) => dailyStatus(s, Date.now()).claimable && s.onboarding.introSeen);
+  const [activeTab, setActiveTab] = useState<HallTab>('market');
+  const [popupTab, setPopupTab] = useState<HallTab | null>(null);
+  const [recordHighlights, setRecordHighlights] = useState<string[]>([]);
+  const popupConfig = popupTab ? TABS.find((t) => t.id === popupTab) : null;
+
+  const captureHighlightsForTab = useCallback((tab: HallTab) => {
+    setRecordHighlights(tab === 'records' ? unreadRecordIds() : []);
+  }, []);
+
+  // Deep-link from a proclamation: jump to the requested tab and scroll its
+  // card into view. Consume the request so it fires exactly once.
+  useEffect(() => {
+    if (!open || !requestedTab) return;
+    const valid = TABS.find((t) => t.id === requestedTab && (!t.available || t.available(useGame.getState())));
+    if (valid) {
+      captureHighlightsForTab(valid.id);
+      if (isRoomIconTab(valid.id)) {
+        setPopupTab(valid.id);
+      } else {
+        setActiveTab(valid.id);
+        setPopupTab(null);
+      }
+      if (valid.clears) clearNewAwards(valid.clears);
+    }
+    const anchor = requestedAnchor;
+    consumeKingsHallNav();
+    if (anchor) {
+      const h = setTimeout(() => {
+        document.getElementById(anchor)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }, 70);
+      return () => clearTimeout(h);
+    }
+  }, [open, requestedTab, requestedAnchor, clearNewAwards, consumeKingsHallNav, captureHighlightsForTab]);
 
   if (!open) return null;
 
-  const visibleTabs = TABS.filter((t) => !t.available || t.available(useGame.getState()));
-  void tradingPost; // referenced only to drive re-render
+  const closeHall = () => {
+    setPopupTab(null);
+    setRecordHighlights([]);
+    closeKingsHall();
+  };
 
-  const selectTab = (nextTab: HallTab) => {
-    setTab(nextTab);
+  const closeHallPopup = () => {
+    setPopupTab(null);
+    setRecordHighlights([]);
+  };
+
+  const openHallPopup = (nextTab: HallTab) => {
+    captureHighlightsForTab(nextTab);
+    setPopupTab(nextTab);
     const clears = TABS.find((t) => t.id === nextTab)?.clears;
     if (clears) clearNewAwards(clears);
   };
 
-  const toTheMine = () => {
-    completeIntro();
-    closeKingsHall();
-    setActivePanel('overview'); // the Charter card with the first decree lives here
-    const decree = getCurrentGoal(useGame.getState());
-    if (decree) pushToast(`Royal Charter: ${decree.goal.text}`);
-    sfx.coin();
+  const openHallTab = (nextTab: HallTab) => {
+    captureHighlightsForTab(nextTab);
+    setActiveTab(nextTab);
+    setPopupTab(null);
+    const clears = TABS.find((t) => t.id === nextTab)?.clears;
+    if (clears) clearNewAwards(clears);
   };
 
+  const availableTabs = TABS.filter((tab) => !tab.available || tab.available(useGame.getState()));
+  const remainingTabs = availableTabs.filter((tab) => !isRoomIconTab(tab.id));
+  const selectedTab = remainingTabs.find((tab) => tab.id === activeTab) ?? remainingTabs[0];
+
   return (
-    <div className="modal-backdrop" onClick={() => closeKingsHall()}>
+    <div className="modal-backdrop" onClick={closeHall}>
       <div className="modal kings-hall-modal" onClick={(e) => e.stopPropagation()}>
-        <span className="hall-title-plate">King's Hall</span>
-        {newAwardsCount > 0 && <span className="hall-title-badge">{newAwardsCount} new</span>}
-        <button className="hall-close" onClick={() => closeKingsHall()} aria-label="Close">
+        <button
+          type="button"
+          className="hall-title-plate hall-title-plate--records"
+          onClick={() => openHallPopup('records')}
+          aria-label={`Open Records${unreadCountForTab('records', newAwards) > 0 ? `, ${unreadCountForTab('records', newAwards)} new records` : ''}`}
+        >
+          Records
+          {unreadCountForTab('records', newAwards) > 0 && (
+            <span className="hall-title-plate-count">{unreadCountForTab('records', newAwards)}</span>
+          )}
+        </button>
+        <button className="hall-close" onClick={closeHall} aria-label="Close">
           X
         </button>
 
         <div className="hall-scene">
-          {!introSeen && (
-            <div className="royal-steward-card">
-              <span className="steward-portrait" aria-hidden="true">K</span>
-              <div className="steward-body">
-                <p className="eyebrow">{ROYAL_STEWARD_GREETING.speaker}</p>
-                <p className="desc steward-greeting">{ROYAL_STEWARD_GREETING.body}</p>
-                <div className="steward-actions">
-                  <button className="intro-skip" onClick={() => completeIntro()}>
-                    Skip Intro
+          <button
+            type="button"
+            className={`hall-room-icon hall-room-icon--office ${popupTab === 'office' ? 'active' : ''}`}
+            onClick={() => openHallPopup('office')}
+            aria-label={`Open Office${newAwardsCount > 0 ? `, ${newAwardsCount} new honors` : ''}`}
+          >
+            <span className="hall-room-icon-frame">
+              <span className="hall-room-icon-art hall-room-icon-art--office" aria-hidden="true" />
+              {newAwardsCount > 0 && <span className="hall-room-icon-count">{newAwardsCount}</span>}
+              {dailyReady && <span className="hall-room-icon-daily" title="Daily Crown Grant ready">{'\uD83D\uDCDC'}</span>}
+            </span>
+            <span className="hall-room-icon-label">Office</span>
+          </button>
+
+          <button
+            type="button"
+            className={`hall-room-icon hall-room-icon--cellar ${popupTab === 'cellar' ? 'active' : ''}`}
+            onClick={() => openHallPopup('cellar')}
+            aria-label="Open Cellar"
+          >
+            <span className="hall-room-icon-frame">
+              <span className="hall-room-icon-art hall-room-icon-art--cellar" aria-hidden="true" />
+            </span>
+            <span className="hall-room-icon-label">Cellar</span>
+          </button>
+
+          <button
+            type="button"
+            className={`hall-room-icon hall-room-icon--ledger ${popupTab === 'ledger' ? 'active' : ''}`}
+            onClick={() => openHallPopup('ledger')}
+            aria-label="Open Ledger"
+          >
+            <span className="hall-room-icon-frame">
+              <span className="hall-room-icon-art hall-room-icon-art--ledger" aria-hidden="true" />
+            </span>
+            <span className="hall-room-icon-label">Ledger</span>
+          </button>
+
+          <button
+            type="button"
+            className={`hall-room-icon hall-room-icon--discoveries ${popupTab === 'discoveries' ? 'active' : ''}`}
+            onClick={() => openHallPopup('discoveries')}
+            aria-label="Open Discoveries"
+          >
+            <span className="hall-room-icon-frame">
+              <span className="hall-room-icon-art hall-room-icon-art--discoveries" aria-hidden="true" />
+            </span>
+            <span className="hall-room-icon-label">Discoveries</span>
+          </button>
+
+          <button
+            type="button"
+            className={`hall-room-icon hall-room-icon--collection ${popupTab === 'collection' ? 'active' : ''}`}
+            onClick={() => openHallPopup('collection')}
+            aria-label={`Open Collection${unreadCountForTab('collection', newAwards) > 0 ? `, ${unreadCountForTab('collection', newAwards)} new finds` : ''}`}
+          >
+            <span className="hall-room-icon-frame">
+              <span className="hall-room-icon-art hall-room-icon-art--collection" aria-hidden="true" />
+              {unreadCountForTab('collection', newAwards) > 0 && (
+                <span className="hall-room-icon-count">{unreadCountForTab('collection', newAwards)}</span>
+              )}
+            </span>
+            <span className="hall-room-icon-label">Collection</span>
+          </button>
+
+          <button
+            type="button"
+            className={`hall-room-icon hall-room-icon--artifacts ${popupTab === 'artifacts' ? 'active' : ''}`}
+            onClick={() => openHallPopup('artifacts')}
+            aria-label={`Open Artifacts${unreadCountForTab('artifacts', newAwards) > 0 ? `, ${unreadCountForTab('artifacts', newAwards)} new artifacts` : ''}`}
+          >
+            <span className="hall-room-icon-frame">
+              <span className="hall-room-icon-art hall-room-icon-art--artifacts" aria-hidden="true" />
+              {unreadCountForTab('artifacts', newAwards) > 0 && (
+                <span className="hall-room-icon-count">{unreadCountForTab('artifacts', newAwards)}</span>
+              )}
+            </span>
+            <span className="hall-room-icon-label">Artifacts</span>
+          </button>
+
+          <button
+            type="button"
+            className={`hall-room-icon hall-room-icon--trophies ${popupTab === 'trophies' ? 'active' : ''}`}
+            onClick={() => openHallPopup('trophies')}
+            aria-label={`Open Trophies${unreadCountForTab('trophies', newAwards) > 0 ? `, ${unreadCountForTab('trophies', newAwards)} new trophies` : ''}`}
+          >
+            <span className="hall-room-icon-frame">
+              <span className="hall-room-icon-art hall-room-icon-art--trophies" aria-hidden="true" />
+              {unreadCountForTab('trophies', newAwards) > 0 && (
+                <span className="hall-room-icon-count">{unreadCountForTab('trophies', newAwards)}</span>
+              )}
+            </span>
+            <span className="hall-room-icon-label">Trophies</span>
+          </button>
+        </div>
+
+        {selectedTab && (
+          <div className="kings-hall-panel">
+            <div className="kings-hall-tabs" role="tablist" aria-label="King's Hall sections">
+              {remainingTabs.map((tab) => {
+                const unreadCount = unreadCountForTab(tab.id, newAwards);
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    className={tab.id === selectedTab.id ? 'active' : ''}
+                    onClick={() => openHallTab(tab.id)}
+                    role="tab"
+                    aria-selected={tab.id === selectedTab.id}
+                  >
+                    <span className="tab-label">{tab.label}</span>
+                    {unreadCount > 0 && <span className="tab-new-badge">{unreadCount}</span>}
                   </button>
-                  <span className="intro-go-wrap">
-                    <button className="intro-primary" onClick={toTheMine}>
-                      To the Mine
-                    </button>
-                    {/* animated pointer: dives in from the top-right corner */}
-                    <svg className="intro-point-hand" viewBox="0 0 40 56" aria-hidden="true">
-                      <path
-                        d="M12 9 a5 5 0 0 1 10 0 V24 Q34 22 35 34 V44 Q35 52 27 52 H13 Q6 52 6 45 V40 Q3 39 3 35 Q3 31 7 31 Q11 31 12 34 Z"
-                        fill="#fff"
-                        stroke="#5e3c22"
-                        strokeWidth="2.4"
-                        strokeLinejoin="round"
-                      />
-                      <path d="M8 45 Q20 49 33 44" fill="none" stroke="#c9bfa8" strokeWidth="2" strokeLinecap="round" />
-                      <path d="M23 27 v6 M28 28 v6" fill="none" stroke="#c9bfa8" strokeWidth="1.6" strokeLinecap="round" />
-                    </svg>
-                  </span>
+                );
+              })}
+            </div>
+            <div className="kings-hall-content" role="tabpanel">
+              <HallTabContent tab={selectedTab.id} recordHighlights={recordHighlights} />
+            </div>
+          </div>
+        )}
+
+        {popupTab && popupConfig && (
+          <div className="hall-room-popup-backdrop" onClick={closeHallPopup}>
+            <div className="hall-room-popup" onClick={(e) => e.stopPropagation()}>
+              <div className="hall-room-popup-head">
+                <div className="hall-room-popup-title">
+                  <strong>{popupConfig.label}</strong>
+                  {popupTab === 'artifacts' && (
+                    <span className="artifact-slots-badge">
+                      Displayed {displayedArtifactCount}/{DISPLAYED_ARTIFACT_LIMIT} active
+                    </span>
+                  )}
                 </div>
+                <button type="button" className="hall-room-popup-close" onClick={closeHallPopup} aria-label="Close section">
+                  X
+                </button>
+              </div>
+              <div className="kings-hall-content hall-room-popup-content">
+                <HallTabContent tab={popupTab} recordHighlights={recordHighlights} />
               </div>
             </div>
-          )}
-        </div>
-
-        <div className="kings-hall-panel">
-          <div className="kings-hall-tabs" role="tablist">
-            {visibleTabs.map((t) => {
-              const unread = t.clears ? newAwards.filter((a) => a.type === t.clears).length : 0;
-              return (
-                <button
-                  key={t.id}
-                  className={tab === t.id ? 'active' : ''}
-                  onClick={() => selectTab(t.id)}
-                  role="tab"
-                  aria-selected={tab === t.id}
-                >
-                  <span className="tab-icon" aria-hidden="true"><Icon id={t.icon} /></span>
-                  <span className="tab-label">{t.label}</span>
-                  {unread > 0 && <span className="tab-new-badge">{unread}</span>}
-                </button>
-              );
-            })}
           </div>
-
-          <div className="kings-hall-content">
-            {tab === 'office' && <OfficeTab />}
-            {tab === 'cellar' && <CellarTab />}
-            {tab === 'ledger' && <LedgerTab />}
-            {tab === 'discoveries' && <DiscoveriesTab />}
-            {tab === 'collection' && <CollectionTab />}
-            {tab === 'market' && <MarketTab />}
-            {tab === 'artifacts' && <ArtifactsTab />}
-            {tab === 'trophies' && <TrophiesTab />}
-            {tab === 'records' && <RecordsTab />}
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

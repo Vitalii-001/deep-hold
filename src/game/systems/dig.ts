@@ -18,7 +18,25 @@ export function applyDigSystem(ctx: TickContext): TickContext {
     }
   }
 
-  ctx.depth = s.depth + digSpeed(s, ctx.now) * ctx.workMult * ctx.dt;
+  // The starting shaft is blocked by rubble (spec 2026-07-21): descent waits
+  // until a miner clears it. Clearing scales with morale (thirsty is slower).
+  // A tick that finishes clearing spends its leftover dt descending, so no time
+  // is lost at the boundary (matters for offline's coarse chunks).
+  const clearSec = BALANCE.dig.rubbleClearSec;
+  let digDt = ctx.dt;
+  if (ctx.rubbleProgress < clearSec) {
+    if (s.workers.miner < 1) return ctx; // nobody to break the rubble → nothing moves
+    const workAvail = ctx.workMult * ctx.dt;
+    const workNeeded = clearSec - ctx.rubbleProgress;
+    if (workAvail <= workNeeded) {
+      ctx.rubbleProgress += workAvail;
+      return ctx; // still blocked this tick
+    }
+    ctx.rubbleProgress = clearSec;
+    digDt = ctx.dt - workNeeded / ctx.workMult; // leftover real time descends below
+  }
+
+  ctx.depth = s.depth + digSpeed(s, ctx.now) * ctx.workMult * digDt;
 
   return ctx;
 }

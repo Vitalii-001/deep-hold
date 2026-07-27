@@ -4,6 +4,7 @@ import { WORKERS } from './workers';
 import { BUILDINGS } from './buildings';
 
 export type HintTab = 'workers' | 'buildings' | 'upgrades';
+export const BREWERY_STONE_HINT_TARGET = 'brewery-stone-chunk';
 
 export interface TutorialStepConfig {
   id: string;
@@ -22,14 +23,6 @@ const BREWERY_DEPTH = BUILDINGS.brewery.unlockDepth; // 25
 
 export const TUTORIAL_STEPS: TutorialStepConfig[] = [
   {
-    // Opening beat: the very first thing a new player sees.
-    id: 'visitKingsHall',
-    text: 'The King summons you! Enter the Hall for your first royal decree.',
-    target: 'king-hall',
-    showWhen: (s) => !s.onboarding.introSeen,
-    doneWhen: (s) => s.onboarding.introSeen,
-  },
-  {
     id: 'hireMiner',
     text: 'Hire a miner — he digs and gathers while you rest.',
     target: 'worker-miner',
@@ -38,12 +31,36 @@ export const TUTORIAL_STEPS: TutorialStepConfig[] = [
     doneWhen: (s) => s.workers.miner >= 1,
   },
   {
+    // Early bridge: click the Mine button to top up stone for the first Shaft.
+    id: 'mineStone',
+    text: `Grab a pick, my King — help gather ${SHAFT_COST} Stone for your first Mine Shaft.`,
+    target: 'mine-btn',
+    showWhen: (s) => s.workers.miner >= 1 && s.buildings.mineShaft === 0 && s.resources.stone < SHAFT_COST,
+    doneWhen: (s) => s.resources.stone >= SHAFT_COST,
+  },
+  {
     id: 'buildShaft',
-    text: 'Build a Mine Shaft — +3 miner slots.',
+    text: 'Build a Mine Shaft and reveal +3 miner slots.',
     target: 'building-mineShaft',
     tab: 'buildings',
     showWhen: (s) => s.buildings.mineShaft === 0 && s.workers.miner >= 1 && s.resources.stone >= SHAFT_COST,
     doneWhen: (s) => s.buildings.mineShaft >= 1,
+  },
+  {
+    // Payoff of the Shaft: fill its new bunks so the dwarves reach 30 m faster.
+    id: 'hireMoreMiners',
+    text: 'The Shaft opened new bunks — hire more miners to dig down to 30 m.',
+    target: 'worker-miner',
+    tab: 'workers',
+    showWhen: (s) => s.buildings.mineShaft >= 1 && s.workers.miner < 2 && s.depth < 30,
+    doneWhen: (s) => s.workers.miner >= 2 || s.depth >= 30,
+  },
+  {
+    id: 'breweryStoneChunk',
+    text: 'Help your worker dwarves gather extra stone, my King. It will get the first Brewery built faster.',
+    target: BREWERY_STONE_HINT_TARGET,
+    showWhen: (s) => s.workers.miner >= 2 && s.buildings.brewery === 0 && s.depth < BREWERY_DEPTH,
+    doneWhen: (s) => s.buildings.brewery >= 1 || s.depth >= BREWERY_DEPTH,
   },
   {
     id: 'buildBrewery',

@@ -248,7 +248,7 @@ export const useGame = create<GameStore>()((set, get) => ({
     return amount;
   },
 
-  // Daily Decree (§4): claim the wall-clock Crowns reward. Rolled in game/daily.ts;
+  // Daily Crown Grant (§4): claim the wall-clock Crowns reward. Rolled in game/daily.ts;
   // returns the Crowns granted (0 if not yet claimable) so the UI can toast it.
   claimDaily: (now = Date.now()) => {
     const status = dailyStatus(get(), now);

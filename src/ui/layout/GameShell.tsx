@@ -5,6 +5,7 @@ import { RightPanel } from './RightPanel';
 import { ModalLayer } from './ModalLayer';
 import { Watchers } from '../Watchers';
 import { TutorialHint } from '../TutorialHint';
+import { MusicPlayer } from '../MusicPlayer';
 import { useUiSettings } from '../uiSettings';
 
 export function GameShell() {
@@ -19,6 +20,7 @@ export function GameShell() {
       <RightPanel />
       <Watchers />
       <TutorialHint />
+      <MusicPlayer />
       <ModalLayer />
     </div>
   );

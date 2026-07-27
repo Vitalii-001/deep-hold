@@ -320,6 +320,13 @@ qty)` (кламп по наявному, нараховує Crowns), `buyMarketP
 
 ## 4. Retention-гачки
 
+> **Статус: реалізовано (2026-07-20).** Daily Decree: поля `lastDailyClaimMs`/
+> `dailyStreak`, чистий `game/daily.ts` (+тести), store-дія `claimDaily`, картка
+> в Office-вкладці King's Hall (стрік + Crowns + кулдаун), бейдж 📜 на іконці
+> холу коли готово. Святкування нагород: `AwardCelebration` тостить нові
+> нагороди (спільний `game/awardLabels.ts`). Crowns-пігулка тепер зʼявляється й
+> коли `crowns > 0` (daily до Trading Post). 212 тестів і білд зелені.
+
 ### Ідея
 Причини повертатися щодня. Наявні системи вже частину покривають: **Royal
 Orders** = ротаційні короткі цілі, **Royal Charter** = квест-ланцюг. Тож тут

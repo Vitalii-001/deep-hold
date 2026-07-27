@@ -1,7 +1,7 @@
 import type { GameState } from './types';
 import { BALANCE } from '../config/balance';
 
-// Daily Decree (NEW_FEATURES.md §4). Wall-clock retention reward paid in Crowns.
+// Daily Crown Grant (NEW_FEATURES.md §4). Wall-clock retention reward paid in Crowns.
 // Pure — the store wraps claimDaily; the UI reads dailyStatus.
 
 export interface DailyStatus {

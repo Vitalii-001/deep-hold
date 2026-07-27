@@ -3,7 +3,7 @@ import { BREW_MODES } from '../../config/brewModes';
 import { SURVEY, SURVEY_BONUSES } from '../../config/survey';
 import { nextLayer } from '../../config/layers';
 import { applyCharterCompletions } from '../charter';
-import { getNextPendingDiscovery, getNextStrangeDiscovery } from '../discoveries';
+import { clearInvalidPendingDiscovery, getNextPendingDiscovery, getNextStrangeDiscovery } from '../discoveries';
 import { refillOrders, tickOrders } from '../orders';
 import { tickExpeditions } from '../expeditions';
 import { surveySpeedMult } from '../economy';
@@ -29,7 +29,9 @@ export function applyProgressionSystem(ctx: TickContext): GameState {
   // Royal Charter goals (sequential; grants rewards, works offline too)
   out = applyCharterCompletions(out);
 
-  // depth discoveries: queue the next unseen one for the modal
+  // depth discoveries: self-heal a dangling pending id (removed content) before
+  // deciding whether to queue the next unseen one for the modal
+  out = clearInvalidPendingDiscovery(out);
   const discovery = getNextPendingDiscovery(out);
   if (discovery) out = { ...out, pendingDiscoveryId: discovery.id };
 

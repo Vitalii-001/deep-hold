@@ -8,6 +8,7 @@ export interface UiSettingsState {
   compactMode: boolean;
   masterVolume: number;
   sfxVolume: number;
+  musicVolume: number;
 }
 
 export interface UiSettingsStore extends UiSettingsState {
@@ -16,6 +17,7 @@ export interface UiSettingsStore extends UiSettingsState {
   setCompactMode: (enabled: boolean) => void;
   setMasterVolume: (value: number) => void;
   setSfxVolume: (value: number) => void;
+  setMusicVolume: (value: number) => void;
 }
 
 const DEFAULT_SETTINGS: UiSettingsState = {
@@ -24,6 +26,7 @@ const DEFAULT_SETTINGS: UiSettingsState = {
   compactMode: false,
   masterVolume: 1,
   sfxVolume: 1,
+  musicVolume: 0.5, // music sits under SFX by default
 };
 
 function clamp01(value: number): number {
@@ -42,6 +45,7 @@ function loadSettings(): UiSettingsState {
       ...saved,
       masterVolume: clamp01(saved.masterVolume ?? DEFAULT_SETTINGS.masterVolume),
       sfxVolume: clamp01(saved.sfxVolume ?? DEFAULT_SETTINGS.sfxVolume),
+      musicVolume: clamp01(saved.musicVolume ?? DEFAULT_SETTINGS.musicVolume),
     };
   } catch {
     return DEFAULT_SETTINGS;
@@ -66,6 +70,7 @@ function savePatch(set: (fn: (state: UiSettingsStore) => UiSettingsStore) => voi
       compactMode: next.compactMode,
       masterVolume: next.masterVolume,
       sfxVolume: next.sfxVolume,
+      musicVolume: next.musicVolume,
     };
     persist(persisted);
     return next;
@@ -79,4 +84,5 @@ export const useUiSettings = create<UiSettingsStore>()((set) => ({
   setCompactMode: (enabled) => savePatch(set, { compactMode: enabled }),
   setMasterVolume: (value) => savePatch(set, { masterVolume: clamp01(value) }),
   setSfxVolume: (value) => savePatch(set, { sfxVolume: clamp01(value) }),
+  setMusicVolume: (value) => savePatch(set, { musicVolume: clamp01(value) }),
 }));

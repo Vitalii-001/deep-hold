@@ -1,5 +1,6 @@
 {
   "name": "deep-hold",
+  "description": "A cozy dwarf mining empire with discoveries, caves and artifacts",
   "private": true,
   "version": "0.1.0",
   "type": "module",

@@ -15,7 +15,7 @@ test('initial state matches config', () => {
   const s = useGame.getState();
   expect(s.resources.stone).toBe(15); // just enough to hire the first miner
   expect(s.resources.ale).toBe(20);
-  expect(s.depth).toBe(0);
+  expect(s.depth).toBe(BALANCE.dig.startDepthM);
   expect(s.workers.miner).toBe(0);
 });
 
@@ -29,10 +29,10 @@ test('hireWorker refuses when unaffordable, works when affordable', () => {
   expect(useGame.getState().resources.stone).toBe(85); // 100 - 15
 });
 
-test('hireWorker enforces cap (5 miners with no mine shaft)', () => {
+test('hireWorker enforces cap (2 miners with no mine shaft)', () => {
   cheat({ stone: 1_000_000 });
   for (let i = 0; i < 10; i++) useGame.getState().hireWorker('miner');
-  expect(useGame.getState().workers.miner).toBe(5);
+  expect(useGame.getState().workers.miner).toBe(2);
 });
 
 test('buildBuilding enforces unlock depth', () => {
@@ -77,18 +77,18 @@ test('fresh game shows the intro; completeIntro and replayIntro toggle it', () =
 test('chooseDiscovery applies the pending choice exactly once', () => {
   useGame.getState().hydrate({
     ...initialState(),
-    depth: 15,
-    pendingDiscoveryId: 'buriedCart',
-    resources: { ...initialState().resources, stone: 0 },
+    depth: 200,
+    pendingDiscoveryId: 'goldenDoor',
+    resources: { ...initialState().resources, gold: 0 },
   });
   useGame.getState().chooseDiscovery('nonsense'); // unknown option: ignored
-  expect(useGame.getState().pendingDiscoveryId).toBe('buriedCart');
-  useGame.getState().chooseDiscovery('salvage');
-  expect(useGame.getState().resources.stone).toBe(25);
+  expect(useGame.getState().pendingDiscoveryId).toBe('goldenDoor');
+  useGame.getState().chooseDiscovery('seal');
+  expect(useGame.getState().resources.gold).toBe(20);
   expect(useGame.getState().pendingDiscoveryId).toBeNull();
-  expect(useGame.getState().discoveryChoices).toEqual({ buriedCart: 'salvage' });
-  useGame.getState().chooseDiscovery('salvage'); // no pending discovery: no-op
-  expect(useGame.getState().resources.stone).toBe(25);
+  expect(useGame.getState().discoveryChoices).toEqual({ goldenDoor: 'seal' });
+  useGame.getState().chooseDiscovery('seal'); // no pending discovery: no-op
+  expect(useGame.getState().resources.gold).toBe(20);
 });
 
 test('holdFeast: needs brewery, ale and an expired cooldown; grants the window', () => {
@@ -113,37 +113,25 @@ test('holdFeast: needs brewery, ale and an expired cooldown; grants the window',
   expect(useGame.getState().resources.ale).toBe(60 - BALANCE.feast.aleCost);
 });
 
-test('rallyMiners grants stone with a floor and respects its cooldown', () => {
-  useGame.getState().hydrate({ ...initialState(), playedSec: 10 });
-  const before = useGame.getState().resources.stone;
-  useGame.getState().rallyMiners(0);
-  const after = useGame.getState().resources.stone;
-  expect(after - before).toBeGreaterThanOrEqual(BALANCE.rally.baseStone);
-  expect(useGame.getState().rallyReadyAtSec).toBe(10 + BALANCE.rally.cooldownSec);
-  useGame.getState().rallyMiners(0); // cooling — no-op
-  expect(useGame.getState().resources.stone).toBe(after);
-});
-
 test('setBrewMode switches the recipe', () => {
   expect(useGame.getState().brewMode).toBe('thin');
   useGame.getState().setBrewMode('stout');
   expect(useGame.getState().brewMode).toBe('stout');
 });
 
-test('hiring the first miner opens the shaft at 7 m; later hires never touch depth', () => {
+test('fresh games open on the abandoned shaft at startDepthM, blocked by rubble', () => {
   useGame.getState().hydrate(initialState());
+  expect(useGame.getState().depth).toBe(BALANCE.dig.startDepthM);
+  expect(useGame.getState().rubbleProgress).toBe(0);
+});
+
+test('hiring a miner never changes depth', () => {
+  const s = initialState();
+  s.resources.stone = 1e6;
+  useGame.getState().hydrate(s);
   useGame.getState().hireWorker('miner');
   expect(useGame.getState().workers.miner).toBe(1);
-  expect(useGame.getState().depth).toBe(BALANCE.dig.firstMinerShaftM);
-
-  const deep = initialState();
-  deep.depth = 50;
-  deep.workers.miner = 1;
-  deep.resources.stone = 1e6;
-  useGame.getState().hydrate(deep);
-  useGame.getState().hireWorker('miner');
-  expect(useGame.getState().workers.miner).toBe(2);
-  expect(useGame.getState().depth).toBe(50);
+  expect(useGame.getState().depth).toBe(BALANCE.dig.startDepthM);
 });
 
 test('mineChunkClick rolls the reward in the store and applies it', () => {
@@ -163,6 +151,26 @@ test('claimChunkFind records a find, bumps the counter, and flags a new award', 
   expect(useGame.getState().findsCollected).toContain(find!.id);
   expect(useGame.getState().records.totalFindsCollected).toBe(1);
   expect(useGame.getState().newAwards.some((a) => a.type === 'find' && a.id === find!.id)).toBe(true);
+});
+
+test('manualMine grants a random [min..max] stone early and stops after a Mine Shaft', () => {
+  const { stoneMin, stoneMax } = BALANCE.manualMine;
+  useGame.getState().hydrate({
+    ...initialState(),
+    resources: { ...initialState().resources, stone: 0 },
+  });
+  expect(useGame.getState().manualMine(() => 0)).toBe(stoneMin); // low roll → min
+  expect(useGame.getState().resources.stone).toBe(stoneMin);
+  expect(useGame.getState().manualMine(() => 0.999)).toBe(stoneMax); // high roll → max
+
+  // once the pillar building is up, manual mining is a no-op and returns 0
+  useGame.getState().hydrate({
+    ...initialState(),
+    resources: { ...initialState().resources, stone: 0 },
+    buildings: { ...initialState().buildings, mineShaft: 1 },
+  });
+  expect(useGame.getState().manualMine(() => 0)).toBe(0);
+  expect(useGame.getState().resources.stone).toBe(0);
 });
 
 test('sellResource banks crowns and buyMarketPerk spends them via the store', () => {

@@ -1,0 +1,308 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 768" width="2048" height="768" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title desc">
+  <title id="title">Deep Hold animated surface landscape</title>
+  <desc id="desc">A simplified light-cartoon mountain landscape for Deep Hold with pine, broadleaf, and birch trees. Only the cream-colored clouds drift very slowly across the sky.</desc>
+
+  <defs>
+    <style>
+      .cloud-track {
+        transform-box: view-box;
+        transform-origin: 0 0;
+        will-change: transform;
+      }
+      .cloud-track-far { animation: deep-hold-cloud-far 185s linear infinite; }
+      .cloud-track-near { animation: deep-hold-cloud-near 130s linear infinite; }
+      svg.paused .cloud-track { animation-play-state: paused; }
+
+      @keyframes deep-hold-cloud-far {
+        from { transform: translateX(0); }
+        to   { transform: translateX(-2048px); }
+      }
+      @keyframes deep-hold-cloud-near {
+        from { transform: translateX(0); }
+        to   { transform: translateX(-2048px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cloud-track { animation: none; }
+      }
+    </style>
+
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#58AFE1"/>
+      <stop offset="0.58" stop-color="#94D2EE"/>
+      <stop offset="1" stop-color="#D3EEF6"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.18" cy="0.08" r="0.58">
+      <stop offset="0" stop-color="#FFF4BF" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#FFF4BF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#FFF4BF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mountainFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A8C5D2"/>
+      <stop offset="1" stop-color="#6E9BAC"/>
+    </linearGradient>
+    <linearGradient id="mountainMain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7EA5B8"/>
+      <stop offset="1" stop-color="#4F7C82"/>
+    </linearGradient>
+    <linearGradient id="mountainShade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#668BA0"/>
+      <stop offset="1" stop-color="#3E6675"/>
+    </linearGradient>
+    <linearGradient id="hillGreen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5F8B63"/>
+      <stop offset="1" stop-color="#315D4E"/>
+    </linearGradient>
+    <linearGradient id="pineNearFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8EAE35"/>
+      <stop offset="0.42" stop-color="#4F7D2F"/>
+      <stop offset="1" stop-color="#24543B"/>
+    </linearGradient>
+    <linearGradient id="deciduousFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#AFC34D"/>
+      <stop offset="0.48" stop-color="#6E963D"/>
+      <stop offset="1" stop-color="#3E6C3C"/>
+    </linearGradient>
+    <linearGradient id="birchLeafFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C0CF59"/>
+      <stop offset="0.5" stop-color="#7FA044"/>
+      <stop offset="1" stop-color="#4F793E"/>
+    </linearGradient>
+    <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8E572F"/>
+      <stop offset="1" stop-color="#53321F"/>
+    </linearGradient>
+    <linearGradient id="stoneBand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#54585A"/>
+      <stop offset="1" stop-color="#303436"/>
+    </linearGradient>
+    <linearGradient id="deepEarth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2C2019"/>
+      <stop offset="1" stop-color="#17120F"/>
+    </linearGradient>
+
+    <clipPath id="skyClip"><rect x="0" y="0" width="2048" height="505"/></clipPath>
+
+    <symbol id="cloudLarge" viewBox="0 0 330 130">
+      <g stroke="#B89563" stroke-width="6" stroke-linejoin="round">
+        <path d="M18 99C30 82 48 76 69 80C78 49 104 33 137 43C151 14 193 11 213 38C245 27 278 44 285 70C307 69 321 80 325 99Z" fill="#FFF4D2"/>
+        <path d="M26 99C57 92 87 96 118 92C155 88 188 97 224 92C257 88 290 94 319 99Z" fill="#D9C29A" stroke="none" opacity="0.72"/>
+        <path d="M87 69C103 51 123 48 140 56M159 39C177 26 197 28 210 43M226 58C243 49 260 54 269 68" fill="none" stroke="#FFF9E8" stroke-width="8" stroke-linecap="round" opacity="0.86"/>
+      </g>
+    </symbol>
+
+    <symbol id="cloudSmall" viewBox="0 0 210 82">
+      <g stroke="#B89563" stroke-width="5" stroke-linejoin="round">
+        <path d="M12 64C24 49 42 47 55 53C64 28 88 22 106 38C123 14 159 22 164 46C183 43 198 51 203 64Z" fill="#FFF4D2"/>
+        <path d="M17 64C44 60 69 63 93 60C120 57 146 64 173 60C185 59 195 61 202 64Z" fill="#D9C29A" stroke="none" opacity="0.68"/>
+      </g>
+    </symbol>
+
+    <symbol id="pineFar" viewBox="0 0 60 110">
+      <rect x="27" y="70" width="7" height="36" rx="3" fill="#5A3B25"/>
+      <path d="M30 2 9 42H20L5 69H20L2 96H58L40 69H55L40 42H51Z" fill="#4B7762" stroke="#315B50" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="pineMid" viewBox="0 0 90 160">
+      <rect x="40" y="102" width="11" height="54" rx="4" fill="#6A4026" stroke="#3F2818" stroke-width="4"/>
+      <path d="M45 3 16 57H29L8 95H27L2 137H88L63 95H82L61 57H74Z" fill="#32664D" stroke="#274B3D" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M45 14 28 53H39L24 85H39L18 120H46Z" fill="#56833E" opacity="0.75"/>
+    </symbol>
+
+    <symbol id="pineNear" viewBox="0 0 150 270">
+      <rect x="65" y="184" width="23" height="82" rx="7" fill="#744622" stroke="#3F2818" stroke-width="8"/>
+      <path d="M76 4 33 79H52L17 133H45L4 198H146L105 133H133L98 79H117Z" fill="url(#pineNearFill)" stroke="#29452E" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M75 22 51 75H66L43 120H62L31 175H77Z" fill="#A2BE3E" opacity="0.58"/>
+      <path d="M103 83 118 111M102 135 125 164M45 113 27 140M54 164 30 188" stroke="#1E4434" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
+    </symbol>
+
+
+
+    <symbol id="deciduousFar" viewBox="0 0 80 110">
+      <rect x="35" y="65" width="10" height="41" rx="4" fill="#6A4026"/>
+      <path d="M12 67C3 53 12 39 25 38C24 23 38 14 50 22C60 12 76 22 72 38C82 44 79 60 67 64C58 76 25 77 12 67Z" fill="#5F8247" stroke="#36563D" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M24 42C31 31 42 29 49 35M49 28C57 24 64 30 64 38" fill="none" stroke="#8FAA54" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+    </symbol>
+
+    <symbol id="deciduousMid" viewBox="0 0 110 165">
+      <path d="M51 83 38 157H73L62 83Z" fill="#744622" stroke="#3F2818" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M52 82 34 113M58 78 78 111" stroke="#3F2818" stroke-width="6" stroke-linecap="round"/>
+      <path d="M12 88C-1 68 11 48 29 46C27 25 46 13 61 24C76 7 101 21 96 43C112 50 111 74 94 82C82 103 31 106 12 88Z" fill="url(#deciduousFill)" stroke="#31513A" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M25 57C34 43 48 41 58 49M62 34C72 27 86 33 87 45M30 78C43 67 56 70 63 80" fill="none" stroke="#C0D261" stroke-width="6" stroke-linecap="round" opacity="0.65"/>
+    </symbol>
+
+    <symbol id="birchMid" viewBox="0 0 100 165">
+      <path d="M46 76 42 158H61L57 76Z" fill="#E8D9B8" stroke="#3F3025" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M44 105 56 109M43 126 54 131M45 145 58 149" stroke="#5A4A3A" stroke-width="4" stroke-linecap="round"/>
+      <path d="M49 82 27 111M53 77 75 105" stroke="#5A4A3A" stroke-width="5" stroke-linecap="round"/>
+      <path d="M11 87C0 68 12 50 28 47C27 27 43 17 57 26C69 10 93 23 89 43C104 51 104 72 89 81C78 101 28 105 11 87Z" fill="url(#birchLeafFill)" stroke="#3F5E39" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M25 58C34 46 47 43 56 51M59 36C69 29 82 35 82 47" fill="none" stroke="#D8E17A" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+    </symbol>
+
+    <symbol id="deciduousNear" viewBox="0 0 175 275">
+      <path d="M82 126 63 267H113L95 126Z" fill="#7A4824" stroke="#3F2818" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M84 132 47 184M92 126 132 181M78 164 57 206M99 157 123 204" stroke="#3F2818" stroke-width="10" stroke-linecap="round"/>
+      <path d="M15 154C-7 123 10 88 39 84C34 51 62 26 87 42C108 13 148 33 143 69C169 78 176 116 151 136C137 166 49 177 15 154Z" fill="url(#deciduousFill)" stroke="#29452E" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M35 100C49 77 69 72 86 84M91 58C110 43 131 52 134 71M38 133C57 116 78 120 90 136" fill="none" stroke="#C5D866" stroke-width="10" stroke-linecap="round" opacity="0.62"/>
+      <path d="M124 92C142 91 151 105 147 118M23 119C20 107 28 96 41 94" fill="none" stroke="#3E6A3C" stroke-width="9" stroke-linecap="round" opacity="0.58"/>
+    </symbol>
+
+    <symbol id="bush" viewBox="0 0 100 55">
+      <path d="M5 48C8 27 27 21 39 31C44 12 70 9 75 28C91 22 99 33 96 48Z" fill="#638B32" stroke="#31512B" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M20 39C29 28 39 30 44 38M57 31C65 22 77 25 82 36" fill="none" stroke="#A6C94A" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+    </symbol>
+
+    <symbol id="surfaceRock" viewBox="0 0 95 58">
+      <path d="M5 50 19 24 46 10 72 19 90 50Z" fill="#8F826E" stroke="#4E3B2A" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M20 25 45 17 58 24 46 48H12Z" fill="#B7AA8E" opacity="0.62"/>
+    </symbol>
+
+    <pattern id="soilPattern" patternUnits="userSpaceOnUse" width="150" height="76">
+      <rect width="150" height="76" fill="url(#soil)"/>
+      <path d="M8 23 22 12 42 17 47 31 27 39 12 33ZM76 10 91 4 107 12 104 26 84 31 70 21ZM119 42 135 32 149 40 145 59 125 64 113 54ZM45 54 58 45 72 52 68 68 49 71 38 63Z" fill="#6A3E25" stroke="#43291B" stroke-width="3" opacity="0.78"/>
+      <path d="M17 55 24 48M96 55 105 48M127 17 136 13" stroke="#B0703A" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+    </pattern>
+
+    <pattern id="stonePattern" patternUnits="userSpaceOnUse" width="180" height="72">
+      <rect width="180" height="72" fill="url(#stoneBand)"/>
+      <path d="M3 19 20 5 50 7 64 22 54 42 17 44 3 33ZM69 14 91 2 122 9 129 29 115 44 80 41 68 29ZM132 12 151 5 177 14 179 35 163 48 139 43 129 27ZM35 49 58 41 82 49 80 69 50 72 29 62ZM96 50 120 41 145 52 142 70 111 72 92 64Z" fill="#626668" stroke="#2A2D2F" stroke-width="4"/>
+      <path d="M17 16 31 11M81 13 101 9M143 17 160 13M45 54 63 49M108 54 127 49" stroke="#85898A" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+    </pattern>
+  </defs>
+
+  <!-- sky -->
+  <rect x="0" y="0" width="2048" height="768" fill="url(#sky)"/>
+  <rect x="0" y="0" width="2048" height="500" fill="url(#sunGlow)"/>
+
+  <!-- drifting clouds: only animated elements -->
+  <g clip-path="url(#skyClip)">
+    <g class="cloud-track cloud-track-far" opacity="0.68">
+      <g transform="translate(80 58) scale(.72)"><use href="#cloudLarge" width="330" height="130"/></g>
+      <g transform="translate(650 122) scale(.46)"><use href="#cloudSmall" width="210" height="82"/></g>
+      <g transform="translate(1140 76) scale(.58)"><use href="#cloudLarge" width="330" height="130"/></g>
+      <g transform="translate(1690 148) scale(.48)"><use href="#cloudSmall" width="210" height="82"/></g>
+      <g transform="translate(2128 58) scale(.72)"><use href="#cloudLarge" width="330" height="130"/></g>
+      <g transform="translate(2698 122) scale(.46)"><use href="#cloudSmall" width="210" height="82"/></g>
+      <g transform="translate(3188 76) scale(.58)"><use href="#cloudLarge" width="330" height="130"/></g>
+      <g transform="translate(3738 148) scale(.48)"><use href="#cloudSmall" width="210" height="82"/></g>
+    </g>
+    <g class="cloud-track cloud-track-near" opacity="0.96">
+      <g transform="translate(350 52) scale(.82)"><use href="#cloudLarge" width="330" height="130"/></g>
+      <g transform="translate(930 174) scale(.58)"><use href="#cloudSmall" width="210" height="82"/></g>
+      <g transform="translate(1450 45) scale(.92)"><use href="#cloudLarge" width="330" height="130"/></g>
+      <g transform="translate(1900 205) scale(.48)"><use href="#cloudSmall" width="210" height="82"/></g>
+      <g transform="translate(2398 52) scale(.82)"><use href="#cloudLarge" width="330" height="130"/></g>
+      <g transform="translate(2978 174) scale(.58)"><use href="#cloudSmall" width="210" height="82"/></g>
+      <g transform="translate(3498 45) scale(.92)"><use href="#cloudLarge" width="330" height="130"/></g>
+      <g transform="translate(3948 205) scale(.48)"><use href="#cloudSmall" width="210" height="82"/></g>
+    </g>
+  </g>
+
+  <!-- far mountains -->
+  <path d="M0 402 125 312 242 362 355 257 469 358 596 284 731 378 848 272 973 369 1112 294 1243 376 1370 250 1498 366 1630 282 1755 370 1880 292 2048 390V520H0Z" fill="url(#mountainFar)" stroke="#6A8E9B" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M125 312 170 350 194 337 220 353 242 362 196 364ZM355 257 397 323 426 303 469 358 420 337 390 347ZM848 272 890 331 920 312 973 369 927 345 892 351ZM1370 250 1416 319 1446 301 1498 366 1451 340 1412 349ZM1880 292 1914 339 1940 327 1981 362 1946 348 1918 354Z" fill="#F2EBD7" stroke="#C9D5D7" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- main mountain chain -->
+  <path d="M-60 430 86 326 194 401 424 151 578 390 735 242 884 407 1018 211 1165 404 1318 268 1451 405 1606 148 1790 397 1941 247 2100 418V535H-60Z" fill="url(#mountainMain)" stroke="#466773" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M424 151 333 306 374 286 409 317 440 267 472 295 516 279 578 390 486 340 452 355ZM735 242 681 336 715 320 747 341 771 310 801 329 884 407 808 366 778 374ZM1018 211 947 334 981 314 1017 344 1044 305 1077 330 1165 404 1081 365 1048 376ZM1318 268 1263 355 1296 338 1326 361 1353 329 1383 348 1451 405 1394 373 1360 382ZM1606 148 1518 304 1558 283 1598 318 1626 267 1661 300 1713 279 1790 397 1688 337 1646 357ZM1941 247 1881 345 1914 326 1946 351 1973 317 2004 339 2100 418 2017 374 1980 383Z" fill="url(#mountainShade)" opacity="0.72"/>
+  <path d="M338 260 424 151 509 270 478 256 454 223 424 242 397 213 374 250ZM681 326 735 242 794 329 769 316 748 293 730 307 712 287 698 314ZM946 333 1018 211 1082 331 1054 315 1030 278 1012 299 990 274 969 318ZM1518 303 1606 148 1700 286 1662 266 1634 224 1604 247 1578 214 1551 268ZM1881 344 1941 247 2005 342 1977 326 1952 296 1935 311 1917 290 1898 326Z" fill="#FFF3D8" stroke="#D5D6CE" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- green foothills -->
+  <path d="M0 432C130 388 252 415 368 394C512 368 618 416 748 392C886 366 1008 415 1142 389C1288 360 1402 414 1532 388C1678 360 1824 402 2048 368V540H0Z" fill="url(#hillGreen)" stroke="#345D4D" stroke-width="7"/>
+  <path d="M0 468C154 438 292 458 436 437C572 418 700 463 846 438C992 413 1112 462 1260 436C1412 410 1551 457 1700 433C1842 410 1942 430 2048 416V540H0Z" fill="#356A55" opacity="0.7"/>
+
+  <!-- far forest -->
+  <g opacity="0.88"><g transform="translate(10 406) scale(0.7)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(72 420) scale(0.6)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(132 398) scale(0.78)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(205 424) scale(0.58)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(265 410) scale(0.68)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(330 396) scale(0.8)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(408 418) scale(0.6)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(468 402) scale(0.74)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(542 422) scale(0.58)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(602 397) scale(0.8)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(680 414) scale(0.64)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(744 400) scale(0.76)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(820 424) scale(0.58)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(880 405) scale(0.72)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(952 392) scale(0.82)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(1030 418) scale(0.62)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(1092 398) scale(0.78)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(1168 422) scale(0.58)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(1228 404) scale(0.72)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(1300 390) scale(0.84)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(1380 414) scale(0.66)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(1446 399) scale(0.78)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(1522 424) scale(0.58)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(1582 405) scale(0.72)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(1654 392) scale(0.82)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(1732 418) scale(0.62)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(1795 398) scale(0.78)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(1870 422) scale(0.58)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(1930 404) scale(0.72)"><use href="#pineFar" width="60" height="110"/></g>
+<g transform="translate(1998 392) scale(0.8)"><use href="#pineFar" width="60" height="110"/></g></g>
+  <g opacity="0.72">
+    <g transform="translate(42 420) scale(.56)"><use href="#deciduousFar" width="80" height="110"/></g>
+    <g transform="translate(236 416) scale(.62)"><use href="#deciduousFar" width="80" height="110"/></g>
+    <g transform="translate(500 421) scale(.54)"><use href="#deciduousFar" width="80" height="110"/></g>
+    <g transform="translate(760 414) scale(.64)"><use href="#deciduousFar" width="80" height="110"/></g>
+    <g transform="translate(990 420) scale(.56)"><use href="#deciduousFar" width="80" height="110"/></g>
+    <g transform="translate(1210 414) scale(.62)"><use href="#deciduousFar" width="80" height="110"/></g>
+    <g transform="translate(1472 420) scale(.54)"><use href="#deciduousFar" width="80" height="110"/></g>
+    <g transform="translate(1712 414) scale(.64)"><use href="#deciduousFar" width="80" height="110"/></g>
+    <g transform="translate(1910 420) scale(.56)"><use href="#deciduousFar" width="80" height="110"/></g>
+  </g>
+  <g><g transform="translate(0 350) scale(0.92)"><use href="#pineMid" width="90" height="160"/></g>
+<g transform="translate(96 372) scale(0.78)"><use href="#deciduousMid" width="110" height="165"/></g>
+<g transform="translate(196 334) scale(1.02)"><use href="#pineMid" width="90" height="160"/></g>
+<g transform="translate(312 370) scale(0.78)"><use href="#pineMid" width="90" height="160"/></g>
+<g transform="translate(405 344) scale(0.94)"><use href="#birchMid" width="100" height="165"/></g>
+<g transform="translate(516 368) scale(0.8)"><use href="#pineMid" width="90" height="160"/></g>
+<g transform="translate(614 330) scale(1.05)"><use href="#pineMid" width="90" height="160"/></g>
+<g transform="translate(720 370) scale(0.78)"><use href="#deciduousMid" width="110" height="165"/></g>
+<g transform="translate(824 342) scale(0.96)"><use href="#pineMid" width="90" height="160"/></g>
+<g transform="translate(934 370) scale(0.8)"><use href="#pineMid" width="90" height="160"/></g>
+<g transform="translate(1028 338) scale(0.98)"><use href="#birchMid" width="100" height="165"/></g>
+<g transform="translate(1146 372) scale(0.76)"><use href="#pineMid" width="90" height="160"/></g>
+<g transform="translate(1238 340) scale(0.98)"><use href="#pineMid" width="90" height="160"/></g>
+<g transform="translate(1338 364) scale(0.82)"><use href="#deciduousMid" width="110" height="165"/></g>
+<g transform="translate(1450 332) scale(1.05)"><use href="#pineMid" width="90" height="160"/></g>
+<g transform="translate(1570 372) scale(0.76)"><use href="#pineMid" width="90" height="160"/></g>
+<g transform="translate(1662 343) scale(0.96)"><use href="#birchMid" width="100" height="165"/></g>
+<g transform="translate(1776 368) scale(0.8)"><use href="#pineMid" width="90" height="160"/></g>
+<g transform="translate(1874 334) scale(1.04)"><use href="#pineMid" width="90" height="160"/></g>
+<g transform="translate(1982 368) scale(0.80)"><use href="#deciduousMid" width="110" height="165"/></g></g>
+
+  <!-- foreground framing trees -->
+  <g transform="translate(-8 246) scale(1.02)"><use href="#pineNear" width="150" height="270"/></g>
+  <g transform="translate(78 286) scale(.82)"><use href="#deciduousNear" width="175" height="275"/></g>
+  <g transform="translate(1810 284) scale(.84)"><use href="#deciduousNear" width="175" height="275"/></g>
+  <g transform="translate(1930 238) scale(1.06)"><use href="#pineNear" width="150" height="270"/></g>
+
+  <!-- surface greenery -->
+  <path d="M0 506C35 497 67 508 102 501C136 493 169 506 204 499C243 491 280 507 316 500C360 491 399 505 443 498C486 491 529 507 571 499C618 490 663 506 709 498C754 491 799 507 842 499C889 491 932 506 979 498C1024 490 1069 507 1114 499C1159 491 1203 506 1248 498C1293 490 1337 507 1382 499C1427 491 1471 506 1516 498C1561 490 1606 507 1651 499C1695 491 1740 506 1785 498C1830 490 1875 507 1920 499C1965 491 2005 503 2048 496V530H0Z" fill="#719B36" stroke="#3C642D" stroke-width="7"/>
+  <path d="M0 514C121 505 248 519 372 509C502 499 628 519 756 508C886 498 1014 519 1142 508C1274 498 1400 518 1530 507C1660 497 1788 519 1918 507C1972 502 2017 505 2048 502V523H0Z" fill="#A8C84D" opacity="0.8"/>
+
+  <!-- surface props -->
+  <g transform="translate(26 468) scale(.82)"><use href="#bush" width="100" height="55"/></g>
+  <g transform="translate(244 478) scale(.72)"><use href="#surfaceRock" width="95" height="58"/></g>
+  <g transform="translate(420 476) scale(.74)"><use href="#bush" width="100" height="55"/></g>
+  <g transform="translate(655 481) scale(.62)"><use href="#surfaceRock" width="95" height="58"/></g>
+  <g transform="translate(868 474) scale(.82)"><use href="#bush" width="100" height="55"/></g>
+  <g transform="translate(1158 479) scale(.70)"><use href="#surfaceRock" width="95" height="58"/></g>
+  <g transform="translate(1375 472) scale(.86)"><use href="#bush" width="100" height="55"/></g>
+  <g transform="translate(1655 479) scale(.66)"><use href="#surfaceRock" width="95" height="58"/></g>
+  <g transform="translate(1855 466) scale(.92)"><use href="#bush" width="100" height="55"/></g>
+  <g fill="#E7A1AF" stroke="#6B4A39" stroke-width="3">
+    <circle cx="52" cy="501" r="5"/><circle cx="67" cy="495" r="4"/><circle cx="82" cy="502" r="5"/>
+    <circle cx="1970" cy="500" r="5"/><circle cx="1985" cy="494" r="4"/><circle cx="2001" cy="501" r="5"/>
+  </g>
+
+  <!-- cutaway earth -->
+  <rect x="0" y="523" width="2048" height="108" fill="url(#soilPattern)"/>
+  <path d="M0 523H2048" stroke="#3F2818" stroke-width="9"/>
+  <rect x="0" y="631" width="2048" height="65" fill="url(#stonePattern)"/>
+  <path d="M0 631H2048M0 696H2048" stroke="#242527" stroke-width="8"/>
+  <rect x="0" y="696" width="2048" height="72" fill="url(#deepEarth)"/>
+  <path d="M0 718C160 702 318 731 476 714C640 697 802 731 964 714C1128 697 1286 730 1450 713C1614 697 1777 729 1940 713C1985 709 2018 710 2048 708V768H0Z" fill="#201711" opacity="0.58"/>
+</svg>

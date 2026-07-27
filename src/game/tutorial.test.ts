@@ -4,20 +4,13 @@ import { initialState } from './store';
 import type { GameState } from './types';
 
 function base(over: Partial<GameState> = {}): GameState {
-  // Most steps assume the King's Hall intro is behind the player.
-  return { ...initialState(), onboarding: { introSeen: true }, ...over };
+  return { ...initialState(), ...over };
 }
 
-test('truly fresh game: visitKingsHall greets the player first', () => {
-  const { active, toComplete } = evaluateTutorial({ ...base(), onboarding: { introSeen: false } }, null);
-  expect(active?.id).toBe('visitKingsHall');
-  expect(toComplete).toEqual([]);
-});
-
-test('after the intro: hireMiner is active (starting stone affords it)', () => {
+test('fresh game: hireMiner is active (starting stone affords it), nothing to complete', () => {
   const { active, toComplete } = evaluateTutorial(base(), null);
   expect(active?.id).toBe('hireMiner');
-  expect(toComplete).toEqual(['visitKingsHall']);
+  expect(toComplete).toEqual([]);
 });
 
 test('a step auto-completed this pass is never returned as active', () => {
@@ -48,7 +41,15 @@ test('veteran save: all non-strike steps auto-complete, no active hint', () => {
   });
   const { active, toComplete } = evaluateTutorial(s, null);
   expect(active).toBeNull();
-  expect(toComplete).toEqual(['visitKingsHall', 'hireMiner', 'buildShaft', 'buildBrewery', 'hireBrewer']);
+  expect(toComplete).toEqual([
+    'hireMiner',
+    'mineStone',
+    'buildShaft',
+    'hireMoreMiners',
+    'breweryStoneChunk',
+    'buildBrewery',
+    'hireBrewer',
+  ]);
 });
 
 test('requiresShown gates strikeExplain: not completed unless it is the shown step', () => {
@@ -62,7 +63,7 @@ test('requiresShown gates strikeExplain: not completed unless it is the shown st
 test('strikeExplain becomes active during a strike', () => {
   const s = base({
     workers: { miner: 3, smith: 0, brewer: 0, scout: 0 },
-    tutorialDone: ['hireMiner', 'buildShaft', 'buildBrewery', 'hireBrewer'],
+    tutorialDone: ['hireMiner', 'mineStone', 'buildShaft', 'breweryStoneChunk', 'buildBrewery', 'hireBrewer'],
   });
   s.resources.ale = 0;
   const { active } = evaluateTutorial(s, null);

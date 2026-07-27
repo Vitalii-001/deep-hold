@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Deep Hold Mine Shaft</title>
+  <desc id="desc">Simplified light-cartoon wooden mine hoist tower with animated red pulley wheels, glowing lanterns, ore rocks, and a sloped timber headframe.</desc>
+
+  <defs>
+    <style>
+      .wheel {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+
+      .wheel-upper {
+        animation: deep-hold-wheel-spin 3.2s linear infinite;
+      }
+
+      .wheel-lower {
+        animation: deep-hold-wheel-spin 2.65s linear infinite;
+      }
+
+      svg.paused .wheel {
+        animation-play-state: paused;
+      }
+
+      @keyframes deep-hold-wheel-spin {
+        to { transform: rotate(360deg); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .wheel { animation: none; }
+      }
+    </style>
+    <linearGradient id="woodPanel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8F572E"/>
+      <stop offset="1" stop-color="#4E2D1A"/>
+    </linearGradient>
+    <linearGradient id="woodBeam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D28A38"/>
+      <stop offset="0.55" stop-color="#A8642E"/>
+      <stop offset="1" stop-color="#71401F"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE07A"/>
+      <stop offset="0.55" stop-color="#F3B72B"/>
+      <stop offset="1" stop-color="#B86F16"/>
+    </linearGradient>
+    <linearGradient id="redWheel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F05A36"/>
+      <stop offset="1" stop-color="#A92E22"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#DDD0B5"/>
+      <stop offset="1" stop-color="#8F8575"/>
+    </linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C2B28E"/>
+      <stop offset="1" stop-color="#766A55"/>
+    </linearGradient>
+  </defs>
+
+  <!-- soft ground shadow -->
+  <ellipse cx="260" cy="459" rx="215" ry="24" fill="#3F2818" opacity="0.22"/>
+
+  <!-- main dark timber body -->
+  <g stroke="#3F2818" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M83 157 240 145 300 193 286 434 80 434Z" fill="url(#woodPanel)"/>
+
+    <!-- left shaft cap and mine emblem -->
+    <path d="M79 148 170 137 170 220 79 226Z" fill="url(#woodBeam)"/>
+    <path d="M96 160H153V205H96Z" fill="#FFF1C9"/>
+    <path d="M106 194 139 166M109 169 138 194" fill="none" stroke="#7A4B2A" stroke-width="7"/>
+    <path d="M101 165 114 171M133 190 146 196" fill="none" stroke="#7A4B2A" stroke-width="7"/>
+
+    <!-- upper open headframe -->
+    <path d="M157 91H402L420 226H157Z" fill="#392417" opacity="0.96"/>
+    <path d="M154 88H402L420 111H158Z" fill="url(#woodBeam)"/>
+    <path d="M153 216H420V240H153Z" fill="url(#woodBeam)"/>
+
+    <!-- lower balcony -->
+    <path d="M105 263H350V288H105Z" fill="url(#woodBeam)"/>
+    <path d="M101 347H324V372H101Z" fill="url(#woodBeam)"/>
+
+    <!-- animated pulley wheels -->
+    <g stroke="#3F2818" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+      <g class="wheel wheel-upper">
+        <circle cx="276" cy="171" r="58" fill="url(#redWheel)"/>
+        <circle cx="276" cy="171" r="17" fill="url(#gold)"/>
+        <g fill="none" stroke="#72251D" stroke-width="8">
+          <path d="M276 116V226M221 171H331M237 132 315 210M315 132 237 210"/>
+        </g>
+      </g>
+
+      <g class="wheel wheel-lower">
+        <circle cx="274" cy="314" r="48" fill="url(#redWheel)"/>
+        <circle cx="274" cy="314" r="15" fill="url(#gold)"/>
+        <g fill="none" stroke="#72251D" stroke-width="7">
+          <path d="M274 269V359M229 314H319M242 282 306 346M306 282 242 346"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- main structural beams -->
+    <g fill="none">
+      <path d="M99 151V430M174 145V432M286 190V432" stroke="#3F2818" stroke-width="25"/>
+      <path d="M99 151V430M174 145V432M286 190V432" stroke="url(#woodBeam)" stroke-width="14"/>
+
+      <path d="M158 96V231M278 96V231M402 98V230" stroke="#3F2818" stroke-width="25"/>
+      <path d="M158 96V231M278 96V231M402 98V230" stroke="url(#woodBeam)" stroke-width="14"/>
+
+      <path d="M166 105 271 220M271 105 166 220M286 105 395 220M395 105 286 220" stroke="#3F2818" stroke-width="18"/>
+      <path d="M166 105 271 220M271 105 166 220M286 105 395 220M395 105 286 220" stroke="url(#woodBeam)" stroke-width="9"/>
+
+      <path d="M108 225 168 282M168 225 108 282M181 286 279 367M279 286 181 367M103 372 172 429M172 372 103 429" stroke="#3F2818" stroke-width="17"/>
+      <path d="M108 225 168 282M168 225 108 282M181 286 279 367M279 286 181 367M103 372 172 429M172 372 103 429" stroke="url(#woodBeam)" stroke-width="8"/>
+    </g>
+
+    <!-- angled hoist supports -->
+    <g fill="none">
+      <path d="M360 214 447 441M314 216 397 442" stroke="#3F2818" stroke-width="32"/>
+      <path d="M360 214 447 441M314 216 397 442" stroke="url(#woodBeam)" stroke-width="18"/>
+      <path d="M328 255 381 242M348 306 401 291M367 357 421 340M386 408 439 391" stroke="#3F2818" stroke-width="18"/>
+      <path d="M328 255 381 242M348 306 401 291M367 357 421 340M386 408 439 391" stroke="#D28A38" stroke-width="9"/>
+    </g>
+
+    <!-- metal brackets -->
+    <g fill="#A9A39A" stroke="#514A42" stroke-width="4">
+      <rect x="313" y="238" width="27" height="18" rx="3" transform="rotate(18 326 247)"/>
+      <rect x="345" y="326" width="28" height="18" rx="3" transform="rotate(18 359 335)"/>
+      <rect x="378" y="415" width="28" height="18" rx="3" transform="rotate(18 392 424)"/>
+      <rect x="372" y="235" width="27" height="18" rx="3" transform="rotate(18 385 244)"/>
+      <rect x="405" y="323" width="28" height="18" rx="3" transform="rotate(18 419 332)"/>
+    </g>
+
+    <!-- balcony rails -->
+    <g fill="none" stroke="#6A3B1F" stroke-width="5">
+      <path d="M113 241H340M119 323H316"/>
+      <path d="M127 240V261M153 240V261M199 240V261M225 240V261M309 240V261"/>
+      <path d="M126 323V345M153 323V345M213 323V345M242 323V345M292 323V345"/>
+    </g>
+
+    <!-- shaft door -->
+    <path d="M196 434V373Q196 337 230 337Q264 337 264 373V434Z" fill="#2D1B12"/>
+    <path d="M230 339V433" fill="none" stroke="#6A3B1F" stroke-width="6"/>
+    <path d="M207 375Q230 355 253 375" fill="none" stroke="#A8642E" stroke-width="5"/>
+
+    <!-- glowing lanterns -->
+    <g>
+      <path d="M115 236V210H139V236Z" fill="#FFD66B" stroke="#6B431D"/>
+      <path d="M193 274V247H218V274Z" fill="#FFD66B" stroke="#6B431D"/>
+      <path d="M122 361V334H147V361Z" fill="#FFD66B" stroke="#6B431D"/>
+      <path d="M252 358V331H277V358Z" fill="#FFD66B" stroke="#6B431D"/>
+      <path d="M113 217H141M191 254H220M120 341H149M250 338H279" fill="none" stroke="#FFF1A8" stroke-width="4"/>
+    </g>
+
+    <!-- top warning lamps -->
+    <path d="M210 92V51" fill="none" stroke="#7A4B2A" stroke-width="8"/>
+    <path d="M376 93V56" fill="none" stroke="#7A4B2A" stroke-width="8"/>
+    <circle cx="210" cy="50" r="14" fill="#F3B72B"/>
+    <circle cx="376" cy="55" r="14" fill="#F3B72B"/>
+    <circle cx="210" cy="50" r="7" fill="#FFF0A0" stroke="none"/>
+    <circle cx="376" cy="55" r="7" fill="#FFF0A0" stroke="none"/>
+
+    <!-- ore bin and rock pile -->
+    <path d="M54 405H174L186 456H42Z" fill="url(#woodBeam)"/>
+    <path d="M55 410H173M61 433H179" fill="none" stroke="#6A3B1F" stroke-width="6"/>
+    <g fill="url(#rock)">
+      <path d="M61 404 76 382 99 384 111 405Z"/>
+      <path d="M90 404 109 373 135 378 146 405Z"/>
+      <path d="M126 404 143 386 164 391 173 405Z"/>
+      <path d="M48 408 58 393 76 395 83 408Z"/>
+    </g>
+
+    <!-- right stone footing -->
+    <path d="M370 435H450L476 466H345Z" fill="url(#stone)"/>
+    <path d="M380 437 397 456M414 437 431 458M447 439 460 457" fill="none" stroke="#7E7568" stroke-width="5"/>
+  </g>
+
+  <!-- small gold connector plates -->
+  <g fill="url(#gold)" stroke="#8A531A" stroke-width="4" stroke-linejoin="round">
+    <rect x="89" y="252" width="20" height="20" rx="3"/>
+    <rect x="164" y="252" width="20" height="20" rx="3"/>
+    <rect x="276" y="252" width="20" height="20" rx="3"/>
+    <rect x="89" y="336" width="20" height="20" rx="3"/>
+    <rect x="164" y="336" width="20" height="20" rx="3"/>
+    <rect x="276" y="336" width="20" height="20" rx="3"/>
+    <rect x="148" y="85" width="20" height="20" rx="3"/>
+    <rect x="268" y="85" width="20" height="20" rx="3"/>
+    <rect x="392" y="88" width="20" height="20" rx="3"/>
+    <rect x="148" y="212" width="20" height="20" rx="3"/>
+    <rect x="268" y="212" width="20" height="20" rx="3"/>
+    <rect x="392" y="214" width="20" height="20" rx="3"/>
+  </g>
+</svg>

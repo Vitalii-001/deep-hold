@@ -2,12 +2,26 @@ import type { GameState, ResourceId } from './types';
 import { BALANCE } from '../config/balance';
 import {
   DISCOVERIES,
+  DISCOVERY_MAP,
   STRANGE_DISCOVERIES,
   type DiscoveryConfig,
   type DiscoveryOption,
 } from '../config/discoveries';
 import { MODIFIERS } from '../config/modifiers';
 import { aleStorage, canAfford, payCost } from './economy';
+
+// A pending discovery id that no longer resolves to real content (e.g. it was
+// removed from DISCOVERIES/STRANGE_DISCOVERIES after being saved) must never
+// stay set: every modal below Discovery in ModalLayer's priority chain
+// (Settings, King's Hall, Credits, ...) checks pendingDiscoveryId first, so a
+// dangling id silently wedges the whole modal system shut. Clears it so a real
+// discovery (or nothing) can take its place.
+export function clearInvalidPendingDiscovery(s: GameState): GameState {
+  if (s.pendingDiscoveryId && !DISCOVERY_MAP[s.pendingDiscoveryId]) {
+    return { ...s, pendingDiscoveryId: null };
+  }
+  return s;
+}
 
 // The next discovery that should pop up: shallowest unseen one at or above
 // the current depth. Returns null while another discovery is awaiting a choice

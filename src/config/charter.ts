@@ -26,14 +26,17 @@ export const CHARTER: CharterChapter[] = [
     reward: { stone: 50 },
     goals: [
       {
-        id: 'c1-gatherStone',
-        text: 'Gather 40 Stone',
-        progress: (s) => ({ current: s.resources.stone, target: 40 }),
-      },
-      {
+        // Hiring the first miner is the player's very first action (costs the
+        // starting stone), so it must gate the charter — otherwise "Hire 1
+        // Miner" completes retroactively once Gather 40 Stone clears.
         id: 'c1-hireMiner',
         text: 'Hire 1 Miner',
         progress: (s) => ({ current: s.workers.miner, target: 1 }),
+      },
+      {
+        id: 'c1-gatherStone',
+        text: 'Gather 40 Stone',
+        progress: (s) => ({ current: s.resources.stone, target: 40 }),
       },
       {
         id: 'c1-buildMineShaft',

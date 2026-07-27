@@ -49,7 +49,7 @@ export function useGameLoop(): void {
           const { state, summary } = simulateOffline(useGame.getState(), gapSec, Date.now());
           useGame.getState().hydrate(state);
           // Long tab-away deserves the same welcome-back recap as a fresh boot.
-          if (summary.metersDug >= 0.5 || Object.values(summary.gained).some((v) => v >= 1)) {
+          if (summary.metersDug >= 0.5 || Object.values(summary.gained).some((v) => v >= 1) || summary.awards.length > 0) {
             useUi.getState().setOfflineSummary(summary);
           }
         }

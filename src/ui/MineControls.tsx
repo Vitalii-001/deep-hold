@@ -4,9 +4,7 @@ import { MINING_METHOD_LIST } from '../config/miningMethods';
 import { SURVEY_BONUSES } from '../config/survey';
 import { caveInChancePerSec, digSpeed } from '../game/economy';
 
-// Rally / Overseer Command lives at the dig face now (mine/MineActivityLayer,
-// MINE_SCREEN.md §6.1) — this panel keeps the layer card + method switcher.
-
+// Mine controls keep the layer card and method switcher.
 export function MineControls() {
   const s = useGame();
   const depth = s.depth;

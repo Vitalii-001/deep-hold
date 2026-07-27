@@ -382,11 +382,21 @@ Insert immediately after the existing `@media (prefers-reduced-motion: reduce) {
 
 ```css
 /* Debris on the dig-face floor once the starting pile is broken (spec
-   2026-07-27). Same centred, bounded band as .mine-rubble so the fixed-px
-   stones always read as a spread and never as a thin row on a wide screen. */
+   2026-07-27). Bounded band so the fixed-px stones read as a spread and never
+   as a thin row on a wide screen.
+   The 55% / 42% are NOT eyeballed. .mine-activity-layer spans 8%..92% of the
+   world and .shaft-interior spans 33%..75%, so the shaft's centre sits at
+   (0.54 - 0.08) / 0.84 = 54.8% across this layer and its width is
+   0.42 / 0.84 = 50% of it. Those ratios are fixed, so the band tracks the
+   shaft column at every viewport. Measured at 1280px: band 334..634 inside a
+   shaft of 301..665, around a crew of 386..600 — debris a little wider than
+   the dwarves, well clear of the rock walls.
+   (A plain `left: 50%` would centre on 448 and spill 72px past the shaft's
+   left wall onto the layer band. `.mine-rubble` above still does exactly that;
+   out of scope here, noted for a later pass.) */
 .face-rubble {
-  position: absolute; left: 50%; transform: translateX(-50%);
-  width: min(74%, 440px); bottom: -6px; height: 44px;
+  position: absolute; left: 55%; transform: translateX(-50%);
+  width: min(42%, 300px); bottom: -6px; height: 44px;
   pointer-events: none;
 }
 /* The crew sits between the two bands — see the .mine-dwarfs z-index below. */
@@ -724,15 +734,23 @@ localStorage.removeItem('deep-hold-save'); location.reload();
 
 Hire the first miner and watch the face. Expected: the blocking pile breaks over ~6 swings, vanishes, and the debris field is there in the same frame — no gap, no flash of bare floor.
 
-- [ ] **Step 3: Responsive check**
+- [ ] **Step 3: Compare against the owner's reference frame**
+
+The owner's reference for this feature is `2026-07-27 00_57_06-Greenshot.png` in
+the repo root (untracked). It shows the three-dwarf crew standing on the dashed
+dig-face line with the floor bare — the state this feature fills in. Open it
+beside `/tmp/face-stone.png` and check the debris sits under the crew and
+inside the shaft column, not spilling onto the rock walls either side.
+
+- [ ] **Step 4: Responsive check**
 
 Run the Task 3 capture at two more viewports by editing the `newPage` viewport in the temp script: `800x450` and `390x844`. Expected at both: the band stays centred under the crew, stones do not collide with the `.mine-face-hud` chip (top-left) or the depth label, and nothing overflows the mine frame.
 
-- [ ] **Step 4: Reduced-motion check**
+- [ ] **Step 5: Reduced-motion check**
 
 In the temp script, create the page with `chromium.launch()` then `browser.newPage({ reducedMotion: 'reduce' })`. Expected: stones present and tinted, no sparks, and no swapping if you watch for 30 s.
 
-- [ ] **Step 5: Full suite and build**
+- [ ] **Step 6: Full suite and build**
 
 This is the sanctioned checkpoint (see Global Constraints).
 
@@ -742,7 +760,7 @@ Expected: all pass. Only `faceRockTint.test.ts` is new; nothing else in the suit
 Run: `npm run build`
 Expected: green, no TS errors.
 
-- [ ] **Step 6: Commit any tuning, then clean up**
+- [ ] **Step 7: Commit any tuning, then clean up**
 
 ```bash
 rm -f shot-face.tmp.mjs

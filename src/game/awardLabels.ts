@@ -23,3 +23,31 @@ const KIND: Record<AwardType, string> = {
 export function awardKindLabel(type: AwardType): string {
   return KIND[type];
 }
+
+export function awardKey(award: NewAward): string {
+  return `${award.type}:${award.id}`;
+}
+
+export function formatAwardCounts(awards: NewAward[]): string {
+  const counts = awards.reduce(
+    (acc, award) => ({ ...acc, [award.type]: (acc[award.type] ?? 0) + 1 }),
+    {} as Partial<Record<AwardType, number>>,
+  );
+
+  return (Object.keys(KIND) as AwardType[])
+    .filter((type) => (counts[type] ?? 0) > 0)
+    .map((type) => {
+      const count = counts[type] ?? 0;
+      return `${count} ${KIND[type]}${count === 1 ? '' : 's'}`;
+    })
+    .join(', ');
+}
+
+export function formatRoyalHonorToast(awards: NewAward[]): string {
+  if (awards.length === 0) return '';
+  if (awards.length === 1) {
+    const award = awards[0];
+    return `Royal Hall: New ${awardKindLabel(award.type)} - ${awardLabel(award)}`;
+  }
+  return `Royal Hall: ${awards.length} new honors await`;
+}

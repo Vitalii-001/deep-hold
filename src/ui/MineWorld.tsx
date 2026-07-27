@@ -62,8 +62,6 @@ export function MineWorld() {
       }
     }
   }, [shaftW, depth]);
-  const faceWorkerFloorPx = floorsPx.length > 0 ? floorsPx[floorsPx.length - 1] : undefined;
-  const shaftWorkerFloorsPx = faceWorkerFloorPx === undefined ? floorsPx : floorsPx.slice(0, -1);
 
   const cancelAnim = useCallback(() => {
     if (animRef.current !== null) {
@@ -164,12 +162,12 @@ export function MineWorld() {
           {floorsPx.map((y) => (
             <div key={y} className="shaft-floor" style={{ top: y }} />
           ))}
-          {/* miners past the 3 at the face work on the beams above the face crew */}
-          <ShaftWorkers floorsPx={shaftWorkerFloorsPx} overflow={Math.max(0, miners - 3)} />
+          {/* miners past the 3 at the face work on the painted beams above */}
+          <ShaftWorkers floorsPx={floorsPx} overflow={Math.max(0, miners - 3)} />
         </div>
 
         {/* active dig face */}
-        <MineActivityLayer workerFloorPx={faceWorkerFloorPx} />
+        <MineActivityLayer />
 
         {/* clickable wall deposits (world-anchored, not face-anchored) */}
         <MineChunks />

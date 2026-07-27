@@ -81,8 +81,8 @@ export interface GameState {
   findsCollected: string[]; // collectible finds dug up (Collection tab; full layer set = bonus)
   crowns: number; // Trading Post currency (§3) — earned by selling surplus, never a ResourceId
   marketPerks: string[]; // purchased Market perk ids (§3); their modifier effect also lands in permanentBonuses
-  lastDailyClaimMs: number; // wall-clock ms of the last Daily Decree claim (§4); 0 = never
-  dailyStreak: number; // consecutive Daily Decree claims (§4)
+  lastDailyClaimMs: number; // wall-clock ms of the last Daily Crown Grant claim (§4); 0 = never
+  dailyStreak: number; // consecutive Daily Crown Grant claims (§4)
   newAwards: NewAward[]; // capped unread award badges for King's Hall
   records: GameRecords; // accumulated counters for Hall records and award conditions
 }

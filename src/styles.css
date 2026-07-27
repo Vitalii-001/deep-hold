@@ -1,7 +1,7 @@
-* { margin: 0; padding: 0; box-sizing: border-box; }
+﻿* { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
-  /* Light-cartoon tokens ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â palette pass 2026-07-21 (warmer/cleaner; layout,
+  /* Light-cartoon tokens ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â palette pass 2026-07-21 (warmer/cleaner; layout,
      mechanics, and raster/SVG asset colors are unchanged, tokens only). */
   --bg: #E7D1A7;
   --surface: #F3E4C3;
@@ -120,9 +120,15 @@ button.active {
 .topbar-brand {
   flex: 0 0 auto; min-width: 231px; display: grid; grid-template-columns: 75px minmax(0, 1fr);
   align-items: center; gap: 8px;
+  margin: 0; padding: 0; text-align: left;
+  background: transparent; border: 0; border-radius: 0; box-shadow: none;
+  color: inherit; cursor: pointer;
 }
+.topbar-brand:hover:not(:disabled) { filter: brightness(1.08); }
+.topbar-brand:active:not(:disabled) { transform: none; box-shadow: none; }
 .topbar-brand-copy { position: relative; min-width: 0; padding-right: 60px; }
-.topbar-brand h1 {
+.topbar-brand-title {
+  display: block;
   font-size: 1rem; line-height: 1; letter-spacing: 0.03em;
   color: var(--gold-light); text-shadow: 0 2px 0 #000;
 }
@@ -142,11 +148,6 @@ button.active {
   pointer-events: none;
   animation: kingPortraitCenterGlow 1.9s ease-in-out infinite;
 }
-.king-portrait:hover:not(:disabled) { filter: brightness(1.08); }
-.king-portrait:active:not(:disabled) {
-  transform: none;
-  box-shadow: none;
-}
 .king-portrait img {
   position: relative; z-index: 1;
   display: block; width: 73px; height: 73px; object-fit: contain;
@@ -159,10 +160,12 @@ button.active {
 .depth-progress { min-width: 0; margin-top: 5px; }
 .depth-progress-label { display: block; font-size: 0.58rem; color: #e6b64f; font-weight: 800; line-height: 1; }
 .depth-progress-track {
+  display: block;
   height: 6px; margin-top: 4px; background: #19140d; border: 1px solid #5d3c18;
   border-radius: 999px; overflow: hidden; box-shadow: inset 0 1px 2px #000;
 }
 .depth-progress-fill {
+  display: block;
   height: 100%; background: linear-gradient(90deg, #ffb12b, #ffe07a 62%, #fff2a8);
   box-shadow: 0 0 8px rgba(255, 203, 72, 0.65); transition: width 0.4s;
 }
@@ -180,7 +183,7 @@ button.active {
 .topbar-actions .credits-link { min-width: 62px; font-size: 0.7rem; }
 .settings-btn, .mute-btn { width: 40px; min-width: 40px; font-size: 1.15rem !important; }
 
-/* Panel nav lives inside the topbar, under the resource bar ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â inline, not a boxed block. */
+/* Panel nav lives inside the topbar, under the resource bar ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â inline, not a boxed block. */
 .top-nav { display: flex; flex-wrap: wrap; gap: 5px; }
 .top-nav button, .bottom-nav button { display: flex; align-items: center; gap: 6px; text-align: center; padding: 4px 11px; font-size: 0.86rem; }
 .top-nav button {
@@ -237,7 +240,7 @@ button.active {
 /* Aligned with the shaft center in the canvas below (canvas center minus half the ruler). */
 .mine-entrance-building {     left: 40%; bottom: -11px;
   transform: translateX(-41%); }
-/* Keep the centering transform on press ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the global `button:active { transform }`
+/* Keep the centering transform on press ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â the global `button:active { transform }`
    would otherwise replace it and shove the sprite sideways. */
 .mine-entrance-building:active:not(:disabled) { transform: translateX(-41%); }
 .mine-entrance-building img { height: 94px; }
@@ -246,7 +249,7 @@ button.active {
   border: 2px dashed rgba(63, 40, 24, 0.35); border-radius: 10px;
 }
 
-/* Mine Shaft headframe ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â tall tower just right of the entrance. */
+/* Mine Shaft headframe ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â tall tower just right of the entrance. */
 .mine-shaft-building { left: 70%; transform: translateX(-50%);     bottom: calc(-5% - 1px); }
 .mine-shaft-building img { height: 100px; }
 /* Brewery sits farther back on the surface line: right side, smaller than the shaft. */
@@ -331,7 +334,7 @@ button.active {
   border: 2px solid var(--wood);
   border-radius: 12px;
   padding: 12px;
-  box-shadow: 0 3px 0 var(--wood-dark), 0 4px 10px var(--shadow);
+  box-shadow: none;
 }
 .panel h2 { font-size: 1.05rem; margin-bottom: 4px; }
 .desc { color: var(--text-muted); font-size: 0.85rem; margin: 2px 0; }
@@ -350,6 +353,11 @@ button.active {
 .row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--border); }
 .row:last-child { border-bottom: none; }
 .row-main { flex: 1; min-width: 0; }
+.row.has-brew-modes { flex-wrap: wrap; align-items: flex-start; }
+.row.has-brew-modes > .brew-modes {
+  flex: 0 0 calc(100% - 34px);
+  margin-left: 34px;
+}
 .row.locked { color: var(--text-muted); opacity: 0.85; }
 .row button { min-width: 112px; }
 
@@ -394,7 +402,7 @@ button.active {
 .resource:hover {
   border-color: #5c4427; background: linear-gradient(180deg, #241c12 0%, #100c07 100%);
 }
-/* Crowns pill stands apart from raw resources (Ãƒâ€šÃ‚Â§3) */
+/* Crowns pill stands apart from raw resources (ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§3) */
 .resource-crown {
   border-color: #7a541f; background: linear-gradient(180deg, #2d2110 0%, #151008 100%);
 }
@@ -467,7 +475,7 @@ button.active {
 .mine-viewport::-webkit-scrollbar { display: none; }
 .mine-world { position: relative; width: 100%; }
 
-/* Geological layer bands ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â base color per layer + cheap CSS speckle/pattern. */
+/* Geological layer bands ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â base color per layer + cheap CSS speckle/pattern. */
 .mine-layer {
   position: absolute; left: 0; right: 0;
   box-shadow: inset 0 5px 8px -4px rgba(0, 0, 0, 0.45);
@@ -582,7 +590,7 @@ button.active {
   75% { transform: translate(calc(var(--mine-shake) * -1), 0); }
 }
 
-/* Active-face HUD chip ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â pinned to the top-left of the mine frame (relocated
+/* Active-face HUD chip ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â pinned to the top-left of the mine frame (relocated
    from the shaft centre where it overlapped the crew/rubble). */
 .mine-face-hud {
   position: absolute; top: 8px; left: 8px; z-index: 2;
@@ -623,7 +631,7 @@ button.active {
 }
 .mine-rubble.stage-1 { opacity: 0.94; }
 .mine-rubble.stage-2 { opacity: 0.82; }
-/* A low mound of angular boulders ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â each rock is its own SVG at natural aspect
+/* A low mound of angular boulders ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â each rock is its own SVG at natural aspect
    (percentage-positioned), so nothing looks like a stretched plate. */
 .rubble-heap { position: absolute; inset: 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); }
 .rubble-rock { position: absolute; transform: translateX(-50%); }
@@ -652,8 +660,18 @@ button.active {
   pointer-events: none; z-index: 1;
 }
 
-/* Overflow miners standing on the shaft-floors above the face. */
-:root { --shaft-worker-sit-offset: 52px; }
+/* Overflow miners standing on the shaft-floors above the face.
+   BEAM_ROWS_PX (mine/mineScale.ts) are the TOP edge of each painted beam, so a
+   .shaft-floor anchor already is the walking surface — the dwarf's feet belong
+   exactly on it. The only correction needed is the sprite's own transparent
+   bottom margin: miner_strip.png paints down to row 117/120, i.e. 2.5% of the
+   frame is empty below the boots, so at --fw 66px the feet sit ~1.7px above the
+   element's bottom edge. That is the whole offset. (It used to be 52px, which
+   dropped the whole crew ~50px below the timber, into the bare rock.) */
+:root {
+  --shaft-worker-sit-offset: 2px;
+  --shaft-face-worker-sit-offset: 12px;
+}
 .shaft-workers { position: absolute; inset: 0; pointer-events: none; }
 .shaft-worker { position: absolute; transform: translate(-50%, calc(-100% + var(--shaft-worker-sit-offset))); }
 .shaft-worker.flip { transform: translate(-50%, calc(-100% + var(--shaft-worker-sit-offset))) scaleX(-1); }
@@ -662,15 +680,15 @@ button.active {
 
 .mine-dwarfs {
   position: absolute; left: 50%; top: -40px; width: 0; height: 0;
-  transform: translateY(calc(var(--worker-floor-offset, 0px) + var(--shaft-worker-sit-offset)));
+  transform: translateY(var(--shaft-face-worker-sit-offset));
 }
-/* No bobbing ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the dwarf stands planted; all motion is the pick swing. */
+/* No bobbing ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â the dwarf stands planted; all motion is the pick swing. */
 .mine-dwarf { position: absolute; bottom: -40px; }
 .mine-dwarf:nth-child(1) { left: 34px; }
 .mine-dwarf:nth-child(2) { left: -62px; }
 .mine-dwarf:nth-child(3) { left: 86px; }
 .mine-dwarf:nth-child(4) { left: -114px; }
-/* flip on the svg (not the wrapper) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the bob animation owns the wrapper transform */
+/* flip on the svg (not the wrapper) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â the bob animation owns the wrapper transform */
 .mine-dwarf:nth-child(2) .dwarf, .mine-dwarf:nth-child(4) .dwarf,
 .mine-dwarf:nth-child(2) .miner-sprite, .mine-dwarf:nth-child(4) .miner-sprite { transform: scaleX(-1); }
 
@@ -683,7 +701,7 @@ button.active {
   background-repeat: no-repeat; background-position: 0 0;
   background-size: calc(var(--fw) * 10) 100%;
   animation: minerDig var(--dig-speed, 1.4s) steps(10) infinite;
-  /* negative delay = a per-dwarf head start into the loop ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ crew swings out of sync */
+  /* negative delay = a per-dwarf head start into the loop ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ crew swings out of sync */
   animation-delay: calc(var(--swing-phase, 0) * var(--dig-speed, 1.4s) * -1);
 }
 @keyframes minerDig { to { background-position-x: calc(var(--fw) * -10); } }
@@ -702,8 +720,8 @@ button.active {
   74% { transform: rotate(42deg); }       /* fast strike down */
   100% { transform: rotate(38deg); }
 }
-.mine-dwarf .dwarf { height: 44px; } /* feet planted while mining ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â no marching */
-/* the swinging pick leaves the viewBox on the down-strike ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â don't clip it */
+.mine-dwarf .dwarf { height: 44px; } /* feet planted while mining ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â no marching */
+/* the swinging pick leaves the viewBox on the down-strike ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â don't clip it */
 .dwarf-mining { overflow: visible; }
 .mine-dwarf--dry { filter: saturate(0.7); }
 .mine-dwarf--slump { animation: none; transform: rotate(78deg) translateY(6px); opacity: 0.75; }
@@ -760,7 +778,7 @@ button.active {
   background: none; border: none; border-radius: 0; box-shadow: none; cursor: pointer;
   animation: chunkPop 0.3s ease-out;
 }
-/* Keep the centering transform on press ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the global `button:active { transform }`
+/* Keep the centering transform on press ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â the global `button:active { transform }`
    would otherwise replace it and shove the chunk downward (press feedback is the
    .chunk-body scale below). */
 .mine-chunk:active:not(:disabled) { transform: translateY(-50%); box-shadow: none; }
@@ -802,7 +820,7 @@ button.active {
 .mine-chunk-float--left { left: 14px; }
 .mine-chunk-float--right { right: 48px; }
 
-/* Collectible find pops out of a mined-out chunk (NEW_FEATURES.md Ãƒâ€šÃ‚Â§1). */
+/* Collectible find pops out of a mined-out chunk (NEW_FEATURES.md ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§1). */
 .find-icon { display: block; }
 .find-pop {
   position: absolute; z-index: 5; width: 34px; height: 34px;
@@ -902,9 +920,48 @@ button.active {
 .ale-recommend { color: var(--gold-dark); font-weight: 700; }
 
 /* Phase 1 placeholder controls */
-.brew-modes { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
-/* narrow + wrappable so three modes never force a horizontal scroll in the panel */
-.brew-modes button { flex: 0 1 auto; min-width: 0; padding: 3px 7px; font-size: 0.66rem; box-shadow: none; white-space: nowrap; }
+.brew-modes {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center;
+  gap: 23px; width: 100%; margin-top: 22px;
+}
+/* Keep all three recipe controls on one row inside the narrow Buildings panel. */
+.brew-mode-option {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 14px;
+  align-items: center; gap: 2px; min-width: 0;
+}
+.brew-modes .brew-mode-button {
+  width: 100%; min-width: 0; padding: 3px 5px; font-size: 0.58rem; letter-spacing: -0.01em;
+  box-shadow: none; white-space: nowrap; text-align: center;
+}
+.brew-modes .brew-mode-button.active {
+  background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold) 55%, var(--gold-dark) 100%);
+  border-color: var(--gold-dark);
+  color: #22170b;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.brew-mode-help {
+  width: 14px; height: 14px; display: inline-grid; place-items: center;
+  flex: 0 0 14px; border-radius: 50%;
+  color: var(--text-on-dark); background: rgba(63, 40, 24, 0.82);
+  border: 1px solid var(--gold-dark); font-size: 0.58rem; font-weight: 400;
+  line-height: 1; cursor: help; box-shadow: 0 1px 3px var(--shadow);
+}
+.brew-mode-help::after {
+  content: attr(data-tooltip);
+  position: absolute; left: 0; top: calc(100% + 8px); z-index: 25;
+  width: min(260px, calc(100vw - 32px)); padding: 8px 10px; border-radius: 8px;
+  color: var(--text-on-dark); background: rgba(37, 25, 18, 0.96);
+  border: 1px solid var(--gold-dark); box-shadow: 0 3px 10px var(--shadow);
+  font-size: 0.72rem; line-height: 1.28; font-weight: 700; text-align: left;
+  white-space: normal; opacity: 0; transform: translateY(4px);
+  pointer-events: none; transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.brew-mode-option:nth-child(2) .brew-mode-help::after { left: 50%; transform: translate(-50%, 4px); }
+.brew-mode-option:nth-child(3) .brew-mode-help::after { left: auto; right: 0; }
+.brew-mode-help:hover::after,
+.brew-mode-help:focus-visible::after { opacity: 1; transform: translateY(0); }
+.brew-mode-option:nth-child(2) .brew-mode-help:hover::after,
+.brew-mode-option:nth-child(2) .brew-mode-help:focus-visible::after { transform: translate(-50%, 0); }
 .feast-btn { white-space: nowrap; }
 
 @keyframes aleLowPulse {
@@ -1008,15 +1065,14 @@ button.active {
 }
 @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-/* Royal Proclamation banner (spec 2026-07-21) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â non-blocking honor-tier
+/* Royal Proclamation banner (spec 2026-07-21) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â non-blocking honor-tier
    moment. Dark cave base + gold/royal border + mood-glow keyed to --mood. */
-/* Anchored inside .surface-strip (position: relative), centred near the top, so
-   news lands in the sky over the hold instead of floating across the whole
-   viewport. The strip clips its overflow, so the card stays bounded rather than
-   growing into the mountains at either edge. */
+/* Anchored inside .surface-strip (position: relative), on the right side of the
+   sky over the hold. The strip clips its overflow, so the card stays bounded
+   rather than growing into the mountains at either edge. */
 .proclamation-layer {
-  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-  z-index: 40; pointer-events: none; max-width: min(80%, 420px);
+  position: absolute; top: 10px; right: 12px;
+  z-index: 40; pointer-events: none; width: min(42%, 380px);
 }
 .proclamation {
   position: relative; pointer-events: auto;
@@ -1132,7 +1188,7 @@ button.active {
   font-size: 0.78rem; background: transparent; box-shadow: none;
   border-width: 1px; color: var(--text-muted);
 }
-/* Royal Steward portrait ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the advisor who guides the player. */
+/* Royal Steward portrait ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â the advisor who guides the player. */
 .assistant-portrait { display: block; object-fit: cover; object-position: center 20%; }
 
 .intro-beat-icon {
@@ -1192,7 +1248,7 @@ button.active {
 .topbar-hall-badges {
   position: absolute; top: -5px; right: 0; z-index: 3;
   display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
-  pointer-events: none;
+  pointer-events: auto; cursor: pointer;
 }
 .new-award-badge {
   position: static;
@@ -1206,7 +1262,7 @@ button.active {
   0%, 100% { transform: scale(1); filter: brightness(1); }
   50% { transform: scale(1.06); filter: brightness(1.13); }
 }
-/* Daily Decree ready badge on the King's Hall surface icon (Ãƒâ€šÃ‚Â§4). */
+/* Daily Crown Grant ready badge on the King's Hall surface icon (ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§4). */
 .daily-ready-badge {
   position: static;
   font-size: 0.95rem; line-height: 1; padding: 2px;
@@ -1222,7 +1278,7 @@ button.active {
   padding: 0; overflow: hidden;
   display: flex; flex-direction: column; justify-content: flex-end;
   /* The interior illustration is the room; the translucent panel sits over its
-     lower edge ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â anchor the art to the bottom so the king/table stay visible
+     lower edge ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â anchor the art to the bottom so the king/table stay visible
      above the panel instead of being cropped behind it. */
   /* calc(100% - N) lifts the art N px past its bottom edge (clears the table
      above the panel); the gap left below hides behind the translucent panel */
@@ -1279,6 +1335,7 @@ button.active {
 .kings-hall-modal .hall-room-icon { width: 128px; margin: 0; padding: 0; }
 .hall-room-icon:hover:not(:disabled) { filter: brightness(1.08); }
 .hall-room-icon:active:not(:disabled) { transform: translate(-50%, -50%); box-shadow: none; }
+.hall-room-icon.active { filter: brightness(1.14); }
 /* Room icons are pinned to the hall artwork itself, not to `.hall-scene`.
    The lower tabs panel can change height while these coordinates stay stable. */
 .hall-room-icon--office { left: 90%; top: 70%; }
@@ -1306,12 +1363,23 @@ button.active {
   pointer-events: none;
   animation: hallRoomCenterGlow 1.7s ease-in-out infinite;
 }
+.hall-room-icon.active .hall-room-icon-frame::before {
+  width: 78px; height: 78px;
+  background: radial-gradient(circle, rgba(255, 238, 167, 0.95) 0%, rgba(255, 190, 57, 0.72) 44%, rgba(255, 188, 61, 0) 76%);
+  filter: blur(5px);
+  opacity: 1;
+  animation: none;
+}
 .hall-room-icon-art {
   position: relative; z-index: 1;
   display: block; width: 112px; height: 56px;
   background-repeat: no-repeat;
   background-size: 300% auto;
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.58));
+}
+.hall-room-icon.active .hall-room-icon-art {
+  transform: scale(1.05);
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 7px rgba(255, 214, 107, 0.8));
 }
 .hall-room-icon-art--office {
   background-image: url('./assets/icons/king-hall/hall_icons_sprite.png');
@@ -1371,6 +1439,13 @@ button.active {
   border: 1px solid rgba(243, 183, 43, 0.85);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
   text-shadow: 0 1px 0 #000;
+}
+.hall-room-icon.active .hall-room-icon-label {
+  color: #22170b;
+  background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold) 58%, var(--gold-dark) 100%);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 0 2px rgba(255, 214, 107, 0.48), 0 0 16px rgba(255, 214, 107, 0.7), 0 3px 8px rgba(20, 10, 4, 0.45);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.48);
 }
 .hall-room-icon--discoveries .hall-room-icon-label {
   transform: translate(2px, 8px);
@@ -1466,6 +1541,12 @@ button.active {
   background: linear-gradient(180deg, rgba(76, 43, 17, 0.95), rgba(33, 18, 8, 0.95));
   border-bottom: 1px solid rgba(198, 152, 95, 0.65);
 }
+.hall-room-popup-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
 .hall-room-popup-head strong { font-size: 1rem; letter-spacing: 0.04em; }
 .hall-room-popup-close {
   width: 34px !important; height: 34px; min-width: 34px; margin: 0; padding: 0;
@@ -1527,7 +1608,7 @@ button.active {
 .kings-hall-tabs .tab-icon .icon { width: 1em; height: 1em; }
 .kings-hall-tabs .tab-icon .icon svg { display: block; width: 1em; height: 1em; vertical-align: middle; }
 .kings-hall-content {
-  /* fixed height (ÃƒÂ¢Ã¢â‚¬Â°Ã‹â€  the mockup's two card rows) so switching tabs never makes
+  /* fixed height (ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â°Ãƒâ€¹Ã¢â‚¬Â  the mockup's two card rows) so switching tabs never makes
      the panel jump; longer tabs scroll inside */
   overflow-y: auto; height: clamp(210px, calc(30vh + 40px), 280px);
   background: rgba(30, 18, 8, 0.82);
@@ -1551,6 +1632,38 @@ button.active {
 .kings-hall-content .eyebrow { color: var(--gold); }
 .kings-hall-content .stat-row, .kings-hall-content .milestone-row { border-bottom-color: rgba(198, 152, 95, 0.3); }
 .kings-hall-content .stat-row span { color: #c8b28c; }
+.kings-hall-content .record-row--new {
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 214, 107, 0.86);
+  border-radius: 9px;
+  background:
+    linear-gradient(90deg, rgba(255, 214, 107, 0.24), rgba(255, 214, 107, 0.1) 58%, rgba(255, 214, 107, 0.04));
+  box-shadow: 0 0 0 1px rgba(255, 246, 192, 0.16), 0 0 18px rgba(255, 214, 107, 0.25);
+}
+.kings-hall-content .record-row--new span,
+.kings-hall-content .record-row--new strong {
+  color: #fff2c6;
+}
+.record-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.kings-hall-content .record-new-badge {
+  display: inline-grid;
+  place-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: #2b1707;
+  background: linear-gradient(180deg, #ffe790, #f3b72b);
+  border: 1px solid rgba(255, 246, 192, 0.92);
+  font-size: 0.58rem;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
 .kings-hall-content .milestone-mark { border-color: rgba(198, 152, 95, 0.5); color: #c8b28c; }
 .kings-hall-content .hall-section-title { border-bottom-color: rgba(198, 152, 95, 0.4); }
 .hall-tab-body { display: flex; flex-direction: column; gap: 8px; }
@@ -1560,10 +1673,22 @@ button.active {
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
   padding-bottom: 2px; border-bottom: 1px dashed rgba(198, 152, 95, 0.55);
 }
+.artifact-slots-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 4px;
+  color: #dfc18f;
+  background: rgba(23, 11, 4, 0.44);
+  border: 1px solid rgba(198, 152, 95, 0.58);
+  font-size: 0.72rem;
+  line-height: 1;
+}
 .hall-list { display: flex; flex-direction: column; gap: 2px; }
 .office-card { min-height: 104px; }
 
-/* Daily Decree card (Ãƒâ€šÃ‚Â§4): glows gold when a claim is ready. */
+/* Daily Crown Grant card (ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§4): glows gold when a claim is ready. */
 .daily-card.ready {
   border-color: var(--gold);
   box-shadow: 0 0 0 1px rgba(243, 183, 43, 0.35), 0 0 14px rgba(243, 183, 43, 0.4);
@@ -1596,13 +1721,93 @@ button.active {
 }
 .hall-card.trophy, .hall-card.artifact-slot, .hall-card.artifact-card { align-items: center; text-align: center; }
 .trophy-icon, .artifact-icon { font-size: 1.5rem; }
+.trophy-icon--first-cask,
+.trophy-icon--no-dry-shift,
+.trophy-icon--strikebreaker {
+  width: 100%;
+  max-width: 156px;
+  height: 118px;
+  display: block;
+  margin: 0 0 5px;
+  background-image:
+    radial-gradient(ellipse at center, rgba(255, 220, 118, 0.2), rgb(39 24 8 / 26%) 72%),
+    url('./assets/icons/trophies/trophies-sprite.png');
+  background-repeat: no-repeat, no-repeat;
+  background-position: center, 0 50%;
+  background-size: 100% 100%, auto 112%;
+  background-color: rgba(245, 194, 91, 0.14);
+  border-radius: 9px;
+  box-shadow:
+    0 0 0 1px rgba(255, 220, 130, 0.38),
+    inset 0 0 28px rgba(255, 218, 122, 0.28),
+    0 7px 10px rgba(0, 0, 0, 0.5);
+  filter: saturate(1.12) brightness(1.12) drop-shadow(0 4px 4px rgba(0, 0, 0, 0.55));
+}
+.trophy-icon--no-dry-shift {
+  background-position: center, -167px 71%;
+}
+.trophy-icon--strikebreaker {
+  background-position: center, -347px 62%;
+}
+.hall-card.trophy--firstCask:not(.locked) {
+  background:
+    radial-gradient(circle at 50% 36%, rgba(255, 214, 107, 0.24), rgba(64, 42, 16, 0.64) 58%),
+    rgba(64, 42, 16, 0.62);
+}
+.hall-card.trophy--noDryShift:not(.locked) {
+  background:
+    radial-gradient(circle at 50% 36%, rgba(255, 214, 107, 0.22), rgba(64, 42, 16, 0.64) 58%),
+    rgba(64, 42, 16, 0.62);
+}
+.hall-card.trophy--strikebreaker:not(.locked) {
+  background:
+    radial-gradient(circle at 50% 36%, rgba(255, 214, 107, 0.2), rgba(64, 42, 16, 0.64) 58%),
+    rgba(64, 42, 16, 0.62);
+}
+.trophy-category {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff2c7;
+  border: 1px solid rgba(255, 220, 130, 0.56);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 178, 0.18);
+}
+.trophy-category--ale {
+  background: linear-gradient(180deg, rgba(185, 113, 23, 0.92), rgba(91, 45, 12, 0.92));
+}
+.trophy-category--mining {
+  background: linear-gradient(180deg, rgba(108, 91, 64, 0.94), rgba(44, 34, 24, 0.94));
+}
+.artifact-display-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #2a1708;
+  background: linear-gradient(180deg, #fff0a5, #f3b72b);
+  border: 1px solid #7b4519;
+  box-shadow: 0 0 8px rgba(243, 183, 43, 0.42);
+}
 .hall-card.trophy:not(.locked) { border-color: var(--gold); background: rgba(64, 42, 16, 0.6); }
 .mini-action {
   width: auto; margin-top: 6px; padding: 4px 10px;
   font-size: 0.72rem; box-shadow: 0 1px 0 var(--wood-dark), 0 2px 4px var(--shadow);
 }
 
-/* Collection tab (King's Hall) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â finds grouped by layer, dark translucent panel. */
+/* Collection tab (King's Hall) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â finds grouped by layer, dark translucent panel. */
 .find-layer-group { margin-top: 8px; }
 .find-layer-head {
   display: flex; align-items: baseline; gap: 10px;
@@ -1632,7 +1837,7 @@ button.active {
   border-color: var(--gold); box-shadow: 0 0 0 1px rgba(243, 183, 43, 0.3);
 }
 
-/* Quest-cave / artifact palette utilities (reserved for future content ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â
+/* Quest-cave / artifact palette utilities (reserved for future content ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â
    NOT applied to generic navigation or primary buttons; purple stays rare). */
 .quest-accent { color: var(--royal); }
 .quest-frame {
@@ -1652,7 +1857,7 @@ button.active {
   border-color: var(--royal-dark);
 }
 
-/* Market tab (King's Hall) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â sell rows + perk shop. */
+/* Market tab (King's Hall) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â sell rows + perk shop. */
 .market-sell { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
 .market-row {
   display: grid; grid-template-columns: minmax(80px, 1fr) auto auto; gap: 10px; align-items: center;
@@ -1757,7 +1962,7 @@ button.active {
   border: 1px solid var(--success-dark);
   box-shadow: 0 1px 0 #2c5a19;
 }
-/* Pointing white glove replaces the arrow ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the finger taps toward the target.
+/* Pointing white glove replaces the arrow ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â the finger taps toward the target.
    Default points up (hint sits below target); flipped when the hint is above. */
 .tutorial-hand { width: 30px; height: 42px; filter: drop-shadow(0 2px 2px rgba(60, 40, 20, 0.4)); }
 .tutorial-hint.below .tutorial-hand { animation: handTapUp 0.9s ease-in-out infinite; margin-bottom: -4px; }
@@ -1773,7 +1978,7 @@ button.active {
 @media (max-width: 760px) {
   .game-shell {
     display: flex; flex-direction: column; gap: 10px; height: auto; min-height: 100dvh;
-    /* device safe areas (notches / dynamic island) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â CrazyGames mobile requirement */
+    /* device safe areas (notches / dynamic island) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â CrazyGames mobile requirement */
     padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
       max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   }
@@ -1807,6 +2012,12 @@ button.active {
   .depth-progress { min-width: 120px; }
   .surface-strip { height: 80px; font-size: 1.25rem; }
   .surface-strip + .mine-frame { margin-top: -8px; }
+  .proclamation-layer { top: 6px; right: 8px; width: min(62%, 280px); }
+  .proclamation { gap: 7px; padding: 5px 9px; border-radius: 9px; }
+  .proclamation-emblem, .proclamation-emblem .event-emblem, .proclamation-emblem .icon { width: 26px; height: 26px; }
+  .proclamation-title { font-size: 0.78rem; }
+  .proclamation-detail { display: none; }
+  .proclamation-steward { width: 30px; height: 30px; }
   .mine-entrance-building img { height: 46px; }
   .mine-shaft-building img { height: 50px; }
   .brewery-building { bottom: 8px; }
@@ -1846,7 +2057,7 @@ button.active {
 }
 
 /* ---------- Right panel dark reskin (right_panel_design.png reference) ----------
-   Colors only ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â layout, spacing, and icons are untouched. Every .panel/.row/
+   Colors only ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â layout, spacing, and icons are untouched. Every .panel/.row/
    .goal-card/h2/.desc rule already reads from these tokens, so overriding
    them scoped to .right-panel recolors the whole aside without touching the
    component rules themselves. */
@@ -1860,18 +2071,26 @@ button.active {
   --text: #f0e2c4;
   --text-muted: #a89878;
   --shadow: rgba(0, 0, 0, 0.55);
-  /* `color` inherits by computed value, not by live var() ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â elements with no
+  /* `color` inherits by computed value, not by live var() ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â elements with no
      explicit color rule (a bare <strong>, for example) would otherwise keep
      inheriting body's root-scoped (dark) color instead of this scope's. */
   color: var(--text);
 }
 .right-panel h2, .right-panel h3 { color: var(--gold-light); }
 
-/* Sandy grain on card surfaces ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â inline SVG fractal-noise filter, no image
-   asset, blended softly into the dark panel color. */
+/* Plain dark card surfaces; raster panel textures are intentionally disabled. */
 .right-panel .panel {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
-  background-blend-mode: overlay;
+  background: var(--panel);
+  border-color: rgba(201, 164, 91, 0.78);
+}
+.right-panel .panel.ale-dry {
+  border-color: rgba(242, 91, 73, 0.92);
+}
+.right-panel .row {
+  border-bottom: 1px solid rgba(201, 164, 91, 0.38);
+}
+.right-panel .row:not(:last-child) {
+  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), rgba(16, 9, 4, 0.62) calc(100% - 1px));
 }
 .right-panel .goal-card {
   background-color: var(--panel);
@@ -1890,6 +2109,7 @@ button.active {
   text-shadow: 0 1px 0 rgba(49, 84, 28, 0.5);
   box-shadow: 0 2px 0 var(--success-dark), 0 3px 6px var(--shadow);
 }
+
 
 
 

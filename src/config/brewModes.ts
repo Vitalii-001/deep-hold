@@ -19,20 +19,23 @@ export const BREW_MODES: Record<BrewModeId, BrewModeConfig> = {
   thin: {
     id: 'thin',
     name: 'Thin Ale',
-    description: 'Watered down, plentiful. Keeps the workforce going.',
+    description:
+      'Sets the Brewery to a watered-down, plentiful recipe. It produces more Ale per Brewer, making it the safest choice when the workforce is close to running dry. Use it to stabilize morale before switching to stronger brews.',
     brewRateMult: 1.3,
   },
   stout: {
     id: 'stout',
     name: 'Stout',
-    description: 'Slow to brew, but the picks swing harder.',
+    description:
+      'Sets the Brewery to a slower, stronger recipe. It produces less Ale, but while the workers are supplied it boosts mining power and dig speed. Use it when Ale storage is comfortable and you want faster progress.',
     brewRateMult: 0.7,
     stats: { mining: 1.15, dig: 1.1 },
   },
   glowbrew: {
     id: 'glowbrew',
     name: 'Glowbrew',
-    description: 'The mushrooms hum. The dwarves dig like the possessed. Strange things happen.',
+    description:
+      'Sets the Brewery to an unstable mushroom brew. It gives a stronger dig-speed push than Stout and can trigger strange discoveries over time. Use it when you can tolerate risk and want unusual events.',
     brewRateMult: 0.8,
     stats: { dig: 1.2 },
     strangeChancePerSec: 1 / 300, // roughly one strange event per 5 minutes of glowbrew

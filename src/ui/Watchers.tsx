@@ -3,32 +3,27 @@ import { useGame } from '../game/store';
 import { useUi } from './uiStore';
 import { MILESTONES } from '../config/milestones';
 import { findCharterGoal } from '../config/charter';
-import { WORKERS } from '../config/workers';
 import { BUILDINGS } from '../config/buildings';
-import { UPGRADES } from '../config/upgrades';
 import { SURVEY_BONUSES } from '../config/survey';
 import { MODIFIERS } from '../config/modifiers';
 import { ORDER_MAP } from '../config/orders';
 import { isStriking } from '../game/economy';
-import type { BuildingId, WorkerId } from '../game/types';
+import type { BuildingId } from '../game/types';
 
 export function Watchers() {
   const milestones = useGame((s) => s.milestonesReached);
   const charterDone = useGame((s) => s.charterGoalsDone);
-  const workers = useGame((s) => s.workers);
   const buildings = useGame((s) => s.buildings);
-  const upgrades = useGame((s) => s.upgrades);
   const surveyBonuses = useGame((s) => s.surveyBonuses);
   const permanentBonuses = useGame((s) => s.permanentBonuses);
   const ordersCompleted = useGame((s) => s.ordersCompleted);
   const caveInUntil = useGame((s) => s.caveInUntil);
   const striking = useGame(isStriking);
   const pushToast = useUi((u) => u.pushToast);
+  const pushProclamation = useUi((u) => u.pushProclamation);
   const seenMilestones = useRef<string[] | null>(null);
   const seenCharter = useRef<string[] | null>(null);
-  const prevWorkers = useRef<Record<WorkerId, number> | null>(null);
   const prevBuildings = useRef<Record<BuildingId, number> | null>(null);
-  const seenUpgrades = useRef<string[] | null>(null);
   const seenSurveys = useRef<string[] | null>(null);
   const seenModifiers = useRef<string[] | null>(null);
   const seenOrderCount = useRef<number | null>(null);
@@ -58,30 +53,19 @@ export function Watchers() {
       if (!seenCharter.current.includes(id)) {
         const found = findCharterGoal(id);
         if (!found) continue;
-        pushToast(`📜 Charter goal complete: ${found.goal.text}`);
+        pushProclamation({ title: 'Charter Goal Complete', detail: found.goal.text, emblem: 'decree', mood: 'royal', link: { tab: 'office' } });
         if (found.chapter.goals.every((g) => charterDone.includes(g.id))) {
-          pushToast(`👑 ${found.chapter.title} — complete!`);
+          pushProclamation({ title: found.chapter.title, detail: 'Chapter complete!', emblem: 'decree', mood: 'gold', link: { tab: 'office' } });
         }
       }
     }
     seenCharter.current = charterDone;
-  }, [charterDone, pushToast]);
+  }, [charterDone, pushProclamation]);
 
-  // Worker hires, building builds/upgrades and upgrade purchases all mutate state
-  // only on success, so diffing the previous snapshot toasts exactly once per
-  // real change — regardless of which panel or goal-card triggered it. First
-  // render seeds the refs so a loaded save never re-toasts.
-  useEffect(() => {
-    if (prevWorkers.current === null) {
-      prevWorkers.current = workers;
-      return;
-    }
-    for (const id of Object.keys(workers) as WorkerId[]) {
-      if (workers[id] > prevWorkers.current[id]) pushToast(`🧔 Hired a ${WORKERS[id].name}`);
-    }
-    prevWorkers.current = workers;
-  }, [workers, pushToast]);
-
+  // Building builds diff the previous snapshot so a build toasts exactly once,
+  // regardless of which panel triggered it. First render seeds the ref so a
+  // loaded save never re-toasts. (Hire/upgrade toasts were dropped as noise —
+  // the panels already reflect those; spec 2026-07-21.)
   useEffect(() => {
     if (prevBuildings.current === null) {
       prevBuildings.current = buildings;
@@ -95,17 +79,6 @@ export function Watchers() {
     }
     prevBuildings.current = buildings;
   }, [buildings, pushToast]);
-
-  useEffect(() => {
-    if (seenUpgrades.current === null) {
-      seenUpgrades.current = upgrades;
-      return;
-    }
-    for (const id of upgrades) {
-      if (!seenUpgrades.current.includes(id) && UPGRADES[id]) pushToast(`⭐ ${UPGRADES[id].name}`);
-    }
-    seenUpgrades.current = upgrades;
-  }, [upgrades, pushToast]);
 
   useEffect(() => {
     const keys = Object.keys(surveyBonuses);
@@ -130,11 +103,11 @@ export function Watchers() {
     for (const id of permanentBonuses) {
       if (!seenModifiers.current.includes(id)) {
         const mod = MODIFIERS[id];
-        if (mod) pushToast(`🏛️ Permanent boon: ${mod.name} — ${mod.description}`);
+        if (mod) pushProclamation({ title: 'Permanent Boon', detail: `${mod.name} — ${mod.description}`, emblem: 'decree', mood: 'gold', link: { tab: 'office' } });
       }
     }
     seenModifiers.current = permanentBonuses;
-  }, [permanentBonuses, pushToast]);
+  }, [permanentBonuses, pushProclamation]);
 
   useEffect(() => {
     if (seenOrderCount.current === null) {
@@ -143,10 +116,10 @@ export function Watchers() {
     }
     if (ordersCompleted.length > seenOrderCount.current) {
       const id = ordersCompleted[ordersCompleted.length - 1];
-      pushToast(`📜 Royal Order complete: ${ORDER_MAP[id]?.title ?? id}`);
+      pushProclamation({ title: 'Royal Order Complete', detail: ORDER_MAP[id]?.title ?? id, emblem: 'decree', mood: 'royal', link: { tab: 'office' } });
     }
     seenOrderCount.current = ordersCompleted.length;
-  }, [ordersCompleted, pushToast]);
+  }, [ordersCompleted, pushProclamation]);
 
   useEffect(() => {
     if (caveInUntil > lastCaveIn.current) {

@@ -8,7 +8,6 @@ import { RubblePile } from './RubblePile';
 import { PX_PER_M } from './mineScale';
 import { BALANCE } from '../../config/balance';
 import type { ResourceId } from '../../game/types';
-import { sfx } from '../sfx';
 
 // Mine Activity Layer (MINE_SCREEN.md Pass 1): purely visual life at the dig
 // face — dwarf tokens, floating resource deltas and bottleneck hints.
@@ -31,10 +30,10 @@ const FACE_MINER_CAP = 3;
 
 // Presentation mapping only (not economy): morale/method → swing cycle length.
 // A full raise-and-strike takes ~1.4 s when merry — lively but not frantic.
-function digSpeedSec(morale: string, methodId: string, rallying: boolean): number {
+function digSpeedSec(morale: string, methodId: string): number {
   const base = morale === 'dry' ? 3.6 : morale === 'thirsty' ? 2.2 : 1.4;
   const methodMult = methodId === 'bulk' ? 0.75 : methodId === 'selective' ? 1.25 : 1;
-  return base * methodMult * (rallying ? 0.45 : 1);
+  return base * methodMult;
 }
 
 interface FloatText {
@@ -45,7 +44,7 @@ interface FloatText {
 
 let uid = 0;
 
-export function MineActivityLayer({ workerFloorPx }: { workerFloorPx?: number }) {
+export function MineActivityLayer() {
   // Coarse subscriptions only: strings/numbers that change rarely, so the
   // layer does not re-render on every 100 ms tick.
   const depthQ = useGame((s) => Math.floor(s.depth * 2) / 2);
@@ -53,15 +52,11 @@ export function MineActivityLayer({ workerFloorPx }: { workerFloorPx?: number })
   const methodId = useGame((s) => s.miningMethod);
   const morale = useGame((s) => getMiningForecast(s).moraleState);
   const bottleneckId = useGame((s) => getBottlenecks(s)[0]?.id ?? null);
-  const mineShaft = useGame((s) => s.buildings.mineShaft);
-  const playedSecQ = useGame((s) => Math.floor(s.playedSec)); // 1s granularity for rally cooldown
-  const rallyReadyAtSec = useGame((s) => s.rallyReadyAtSec);
   // Rubble gate: 0.5s granularity so the pile visibly thins as it's cleared.
   const rubbleQ = useGame((s) => Math.floor(s.rubbleProgress * 2) / 2);
   const particlesEnabled = useUiSettings((u) => u.particlesEnabled);
 
   const [floats, setFloats] = useState<FloatText[]>([]);
-  const [rallying, setRallying] = useState(false);
   const prevRes = useRef<Record<string, number> | null>(null);
 
   // ---- floating resource deltas: aggregate over an interval, never per tick
@@ -92,31 +87,20 @@ export function MineActivityLayer({ workerFloorPx }: { workerFloorPx?: number })
     return () => clearInterval(h);
   }, [particlesEnabled]);
 
-  const rally = () => {
-    useGame.getState().rallyMiners();
-    setRallying(true);
-    setTimeout(() => setRallying(false), 1500);
-    sfx.pick();
-  };
-
   const dwarfs = Math.min(miners, FACE_MINER_CAP);
   const clearSec = BALANCE.dig.rubbleClearSec;
   const rubbleBlocked = rubbleQ < clearSec;
   const rubbleStage = Math.min(2, Math.floor((rubbleQ / clearSec) * 3)); // 0 → 1 → 2 as it clears
-  const rallyCooling = playedSecQ < rallyReadyAtSec;
-  const showRally = mineShaft < 1 && miners >= 1;
 
   const facePx = depthQ * PX_PER_M;
-  const workerFloorOffsetPx =
-    !rubbleBlocked && workerFloorPx !== undefined ? workerFloorPx - facePx + 2 : 0;
 
   return (
     <div
-      className={`mine-activity-layer mine-method--${methodId} mine-morale--${morale} ${rallying ? 'rallying' : ''} ${rubbleBlocked ? 'mine-abandoned' : ''}`}
+      className={`mine-activity-layer mine-method--${methodId} mine-morale--${morale} ${rubbleBlocked ? 'mine-abandoned' : ''}`}
       style={
         {
           top: facePx,
-          '--dig-speed': `${digSpeedSec(morale, methodId, rallying)}s`,
+          '--dig-speed': `${digSpeedSec(morale, methodId)}s`,
           '--mine-shake': methodId === 'bulk' ? '1.5px' : '0px',
           '--spark-rate': methodId === 'selective' ? '2.6s' : '1.6s',
         } as CSSProperties
@@ -139,11 +123,7 @@ export function MineActivityLayer({ workerFloorPx }: { workerFloorPx?: number })
       )}
 
       {/* Dwarf tokens at the face */}
-      <div
-        className="mine-dwarfs"
-        style={{ '--worker-floor-offset': `${workerFloorOffsetPx}px` } as CSSProperties}
-        aria-hidden="true"
-      >
+      <div className="mine-dwarfs" aria-hidden="true">
         {Array.from({ length: dwarfs }, (_, i) => (
           <div
             key={i}
@@ -167,19 +147,6 @@ export function MineActivityLayer({ workerFloorPx }: { workerFloorPx?: number })
         <div className="mine-dust" aria-hidden="true">
           <span /> <span /> <span />
         </div>
-      )}
-
-      {/* Rally near the face (moved from MineControls; hidden after first Mine Shaft) */}
-      {showRally && (
-        <button
-          type="button"
-          className="mine-rally"
-          data-hint="rally-btn"
-          disabled={rallyCooling}
-          onClick={rally}
-        >
-          {rallyCooling ? `Rally in ${Math.max(1, Math.ceil(rallyReadyAtSec - playedSecQ))}s` : '⛏ Rally!'}
-        </button>
       )}
 
       {/* Floating resource texts */}

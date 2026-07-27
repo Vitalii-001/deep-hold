@@ -5,8 +5,10 @@ import { MuteButton } from '../MuteButton';
 import { TopNav } from './TopNav';
 import { LAYERS, layerAtDepth } from '../../config/layers';
 import { BALANCE } from '../../config/balance';
+import { dailyStatus } from '../../game/daily';
 import { formatDuration } from '../../game/format';
 import { sfx } from '../sfx';
+import kingsHallSprite from '../../assets/buildings/kings-hall_v1.svg';
 
 // Feast (Phase 1.4, §6.3): ale sink in the old Hall-button slot. Hidden until
 // the first brewery; shows cost when ready, remaining time while active or
@@ -49,35 +51,62 @@ function FeastButton() {
 
 export function TopBar() {
   const depth = useGame((s) => s.depth);
+  const introSeen = useGame((s) => s.onboarding.introSeen);
+  const newAwardsCount = useGame((s) => s.newAwards.length);
+  const lastDailyClaimMs = useGame((s) => s.lastDailyClaimMs);
   const setActivePanel = useUi((u) => u.setActivePanel);
   const setCreditsOpen = useUi((u) => u.setCreditsOpen);
   const setSettingsOpen = useUi((u) => u.setSettingsOpen);
+  const openKingsHall = useUi((u) => u.openKingsHall);
   const layer = layerAtDepth(depth);
   const next = LAYERS.find((l) => l.depth > depth);
+  const dailyReady = introSeen && dailyStatus(useGame.getState(), Date.now()).claimable;
+  void lastDailyClaimMs;
   const progress = next
     ? Math.min(100, ((depth - layer.depth) / (next.depth - layer.depth)) * 100)
     : 100;
   return (
     <header className="topbar">
-      <div className="topbar-brand">
-        <span className="king-portrait" role="img" aria-label="Dwarf King">
-          👑
+      <button
+        type="button"
+        data-hint="king-hall"
+        className="topbar-brand"
+        onClick={() => openKingsHall()}
+        title="Open King's Hall"
+        aria-label="Open King's Hall"
+      >
+        <span className="king-portrait" aria-hidden="true">
+          <img src={kingsHallSprite} alt="" draggable={false} />
         </span>
-        <div>
-          <h1>Deep Hold</h1>
-          <div
+        <span className="topbar-brand-copy">
+          <span className="topbar-brand-title">King's Hall</span>
+          {(newAwardsCount > 0 || dailyReady) && (
+            <span
+              className="topbar-hall-badges"
+              aria-label="Open King's Hall Office notifications"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                openKingsHall('office');
+              }}
+            >
+              {newAwardsCount > 0 && <span className="new-award-badge">New {newAwardsCount}</span>}
+              {dailyReady && <span className="daily-ready-badge" title="Daily Crown Grant ready">📜</span>}
+            </span>
+          )}
+          <span
             className="depth-progress"
             title={next ? `Next: ${next.name} at ${next.depth} m` : 'Deepest layer reached'}
           >
             <span className="depth-progress-label">
               {Math.floor(depth)} m · {layer.name}
             </span>
-            <div className="depth-progress-track">
-              <div className="depth-progress-fill" style={{ width: `${progress}%` }} />
-            </div>
-          </div>
-        </div>
-      </div>
+            <span className="depth-progress-track">
+              <span className="depth-progress-fill" style={{ width: `${progress}%` }} />
+            </span>
+          </span>
+        </span>
+      </button>
       <div className="topbar-main">
         <div className="topbar-row">
           <ResourceBar />

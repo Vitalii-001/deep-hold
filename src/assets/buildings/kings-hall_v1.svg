@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Deep Hold King's Hall</title>
+  <desc id="desc">Simplified light-cartoon royal hall icon with purple roofs, gold trim, stone walls, and a wooden arched door.</desc>
+
+  <defs>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F1E1BE"/>
+      <stop offset="1" stop-color="#B99B70"/>
+    </linearGradient>
+    <linearGradient id="stoneSide" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C9AF84"/>
+      <stop offset="1" stop-color="#8E704D"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9B67D1"/>
+      <stop offset="1" stop-color="#5B3188"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE07A"/>
+      <stop offset="0.55" stop-color="#F3B72B"/>
+      <stop offset="1" stop-color="#B86F16"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A86B3D"/>
+      <stop offset="1" stop-color="#63391F"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ground -->
+  <ellipse cx="256" cy="455" rx="205" ry="23" fill="#3F2818" opacity="0.22"/>
+
+  <g stroke="#3F2818" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <!-- side wings -->
+    <path d="M73 304 132 255 184 296 174 423 78 423Z" fill="url(#stoneSide)"/>
+    <path d="M439 304 380 255 328 296 338 423 434 423Z" fill="url(#stoneSide)"/>
+
+    <!-- main body -->
+    <path d="M126 238 386 238 397 426 115 426Z" fill="url(#stone)"/>
+
+    <!-- simplified masonry -->
+    <g fill="none" stroke="#7A5A3A" stroke-width="4" opacity="0.54">
+      <path d="M124 283H388M120 334H392M117 382H395"/>
+      <path d="M170 241V281M222 283V333M291 241V282M342 284V333M153 335V381M260 335V382M365 335V382"/>
+    </g>
+
+    <!-- dark timber belt -->
+    <path d="M113 285H399V309H113Z" fill="url(#wood)"/>
+    <path d="M128 241V425M384 241V425" fill="none" stroke="#7A4B2A" stroke-width="13"/>
+
+    <!-- side roofs -->
+    <path d="M61 306 130 214 196 288 174 306 131 260 91 318Z" fill="url(#purple)"/>
+    <path d="M451 306 382 214 316 288 338 306 381 260 421 318Z" fill="url(#purple)"/>
+    <path d="M70 304 130 226 187 290" fill="none" stroke="url(#gold)" stroke-width="11"/>
+    <path d="M442 304 382 226 325 290" fill="none" stroke="url(#gold)" stroke-width="11"/>
+
+    <!-- central upper keep -->
+    <path d="M190 139 322 139 348 265 164 265Z" fill="url(#stone)"/>
+    <path d="M174 213 256 90 338 213 314 232 256 146 198 232Z" fill="url(#purple)"/>
+    <path d="M180 211 256 101 332 211" fill="none" stroke="url(#gold)" stroke-width="12"/>
+
+    <!-- roof panels -->
+    <g fill="none" stroke="#43245F" stroke-width="4" opacity="0.58">
+      <path d="M209 196 256 126 303 196"/>
+      <path d="M194 216 256 132 318 216"/>
+    </g>
+
+    <!-- corner mini-towers -->
+    <g>
+      <path d="M137 197V254H169V197Z" fill="url(#stone)"/>
+      <path d="M126 199 153 157 180 199Z" fill="url(#gold)"/>
+      <path d="M343 197V254H375V197Z" fill="url(#stone)"/>
+      <path d="M332 199 359 157 386 199Z" fill="url(#gold)"/>
+    </g>
+
+    <!-- crown plaque -->
+    <path d="M215 220H297V272L256 291 215 272Z" fill="#6C3FA3" stroke="url(#gold)" stroke-width="8"/>
+    <path d="M232 253 238 236 251 248 263 232 276 248 282 236 286 253Z" fill="url(#gold)" stroke="#8D5313" stroke-width="4"/>
+    <path d="M236 258H282" fill="none" stroke="#8D5313" stroke-width="5"/>
+
+    <!-- entrance gable -->
+    <path d="M160 335 256 247 352 335 332 350 256 286 180 350Z" fill="url(#stone)"/>
+    <path d="M167 331 256 258 345 331" fill="none" stroke="url(#gold)" stroke-width="12"/>
+
+    <!-- arched door -->
+    <path d="M205 426V353Q205 306 256 306Q307 306 307 353V426Z" fill="url(#wood)"/>
+    <path d="M256 309V425" fill="none" stroke="#4A2B19" stroke-width="6"/>
+    <path d="M219 356Q256 325 293 356" fill="none" stroke="#C07A32" stroke-width="5" opacity="0.8"/>
+    <circle cx="243" cy="373" r="5" fill="#F3B72B" stroke="#8D5313" stroke-width="3"/>
+    <circle cx="269" cy="373" r="5" fill="#F3B72B" stroke="#8D5313" stroke-width="3"/>
+
+    <!-- glowing windows -->
+    <g>
+      <path d="M150 333Q150 316 166 316Q182 316 182 333V361H150Z" fill="#FFD66B" stroke="#5C3B21"/>
+      <path d="M330 333Q330 316 346 316Q362 316 362 333V361H330Z" fill="#FFD66B" stroke="#5C3B21"/>
+      <path d="M166 319V358M346 319V358" fill="none" stroke="#B86F16" stroke-width="4"/>
+    </g>
+
+    <!-- steps -->
+    <path d="M167 426H345L371 452H141Z" fill="#C5AA7F"/>
+    <path d="M181 426H331L346 440H166Z" fill="#E8D6B0" stroke-width="5"/>
+    <path d="M153 451H359" fill="none" stroke="#7A5A3A" stroke-width="5"/>
+
+    <!-- central tower and flag -->
+    <path d="M225 111V74H287V111Z" fill="url(#stone)"/>
+    <path d="M216 76 256 47 296 76Z" fill="url(#purple)"/>
+    <path d="M216 76 256 47 296 76" fill="none" stroke="url(#gold)" stroke-width="8"/>
+    <path d="M256 49V20" fill="none" stroke="#B86F16" stroke-width="8"/>
+    <circle cx="256" cy="18" r="10" fill="url(#gold)"/>
+    <path d="M262 26C294 14 314 40 347 26V68C313 82 294 55 262 68Z" fill="url(#purple)" stroke="url(#gold)" stroke-width="7"/>
+    <path d="M292 50 301 39 310 50 319 39 326 54H289Z" fill="#F3B72B" stroke="#8D5313" stroke-width="3"/>
+  </g>
+
+  <!-- small grass accents -->
+  <g fill="#668B3A" stroke="#31541C" stroke-width="4" stroke-linecap="round">
+    <path d="M93 438Q81 420 86 406Q101 417 105 438Z"/>
+    <path d="M108 439Q109 417 124 408Q129 426 121 440Z"/>
+    <path d="M419 438Q431 420 426 406Q411 417 407 438Z"/>
+    <path d="M404 439Q403 417 388 408Q383 426 391 440Z"/>
+  </g>
+</svg>

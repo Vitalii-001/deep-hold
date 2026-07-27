@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Deep Hold Brewery</title>
+  <desc id="desc">Simplified light-cartoon dwarf brewery with a stone-and-timber brewhouse, copper still, foamy ale barrels, hops, lantern, and gently animated chimney smoke.</desc>
+
+  <defs>
+    <style>
+      .smoke {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: deep-hold-brewery-smoke 4.8s ease-out infinite;
+        will-change: transform, opacity;
+      }
+
+      .smoke-2 { animation-delay: -1.6s; }
+      .smoke-3 { animation-delay: -3.2s; }
+
+      svg.paused .smoke {
+        animation-play-state: paused;
+      }
+
+      @keyframes deep-hold-brewery-smoke {
+        0% {
+          transform: translate(0, 14px) scale(0.68);
+          opacity: 0;
+        }
+        16% {
+          opacity: 0.68;
+        }
+        58% {
+          opacity: 0.46;
+        }
+        100% {
+          transform: translate(13px, -34px) scale(1.22);
+          opacity: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .smoke { animation: none; opacity: 0.42; }
+      }
+    </style>
+
+    <linearGradient id="woodPanel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9B6033"/>
+      <stop offset="1" stop-color="#55301C"/>
+    </linearGradient>
+    <linearGradient id="woodBeam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D58C3B"/>
+      <stop offset="0.55" stop-color="#A8642E"/>
+      <stop offset="1" stop-color="#70401F"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE07A"/>
+      <stop offset="0.55" stop-color="#F3B72B"/>
+      <stop offset="1" stop-color="#B86F16"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2A238"/>
+      <stop offset="1" stop-color="#B65C22"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F1DFC0"/>
+      <stop offset="1" stop-color="#B79F7C"/>
+    </linearGradient>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFD36B"/>
+      <stop offset="0.36" stop-color="#D98225"/>
+      <stop offset="0.72" stop-color="#A94B1C"/>
+      <stop offset="1" stop-color="#6E2E18"/>
+    </linearGradient>
+    <linearGradient id="ale" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD66B"/>
+      <stop offset="1" stop-color="#D77B1D"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#91B84B"/>
+      <stop offset="1" stop-color="#4E7B2A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="262" cy="462" rx="215" ry="24" fill="#3F2818" opacity="0.22"/>
+
+  <!-- chimney smoke, intentionally behind the building -->
+  <g fill="#FFF8E8" stroke="#B7A995" stroke-width="5" stroke-linejoin="round">
+    <g class="smoke smoke-1">
+      <circle cx="231" cy="78" r="16"/>
+      <circle cx="247" cy="72" r="20"/>
+      <circle cx="264" cy="82" r="15"/>
+      <ellipse cx="246" cy="87" rx="27" ry="16"/>
+    </g>
+    <g class="smoke smoke-2">
+      <circle cx="231" cy="78" r="16"/>
+      <circle cx="247" cy="72" r="20"/>
+      <circle cx="264" cy="82" r="15"/>
+      <ellipse cx="246" cy="87" rx="27" ry="16"/>
+    </g>
+    <g class="smoke smoke-3">
+      <circle cx="231" cy="78" r="16"/>
+      <circle cx="247" cy="72" r="20"/>
+      <circle cx="264" cy="82" r="15"/>
+      <ellipse cx="246" cy="87" rx="27" ry="16"/>
+    </g>
+  </g>
+
+  <g stroke="#3F2818" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- chimney -->
+    <path d="M216 91H260L256 184H220Z" fill="url(#stone)"/>
+    <path d="M208 86H268V108H208Z" fill="url(#woodBeam)"/>
+    <path d="M222 126H256M221 153H255" fill="none" stroke="#8B775D" stroke-width="5"/>
+
+    <!-- cottage body -->
+    <path d="M62 237 184 176 304 238 294 435H70Z" fill="url(#stone)"/>
+
+    <!-- roof -->
+    <path d="M40 246 181 165 326 243 301 277 181 211 65 279Z" fill="url(#roof)"/>
+    <path d="M58 246 181 181 308 245" fill="none" stroke="#FFD66B" stroke-width="8"/>
+    <g fill="none" stroke="#8B3F1D" stroke-width="5" opacity="0.74">
+      <path d="M77 235 104 252M110 216 138 231M143 198 170 212M207 198 181 213M240 215 212 231M276 235 247 251"/>
+    </g>
+
+    <!-- timber frame -->
+    <path d="M83 263H283M89 353H278M98 235V429M178 214V434M269 237V431" fill="none" stroke="#3F2818" stroke-width="20"/>
+    <path d="M83 263H283M89 353H278M98 235V429M178 214V434M269 237V431" fill="none" stroke="url(#woodBeam)" stroke-width="10"/>
+    <path d="M105 270 169 345M170 270 107 345M189 270 260 345M260 270 189 345" fill="none" stroke="#7A4B2A" stroke-width="8"/>
+
+    <!-- front door -->
+    <path d="M128 435V350Q128 317 160 317Q192 317 192 350V435Z" fill="url(#woodPanel)"/>
+    <path d="M160 319V434M141 355H179" fill="none" stroke="#6A3B1F" stroke-width="6"/>
+    <circle cx="178" cy="378" r="5" fill="url(#gold)" stroke="#7A4B2A" stroke-width="3"/>
+
+    <!-- upper window -->
+    <path d="M123 252V218Q123 197 145 197Q167 197 167 218V252Z" fill="#7BC1DF"/>
+    <path d="M145 198V251M125 225H165" fill="none" stroke="#7A4B2A" stroke-width="5"/>
+
+    <!-- mug sign -->
+    <path d="M79 184H132V226H79Z" fill="#6C3FA3"/>
+    <path d="M97 194H117V215Q108 223 99 215Z" fill="url(#gold)" stroke="#7A4B2A" stroke-width="4"/>
+    <path d="M117 199Q130 199 128 208Q127 215 117 214" fill="none" stroke="#F3B72B" stroke-width="5"/>
+    <path d="M96 193Q101 184 108 193Q114 183 120 194" fill="none" stroke="#FFF8E8" stroke-width="7"/>
+    <path d="M82 184V160" fill="none" stroke="#7A4B2A" stroke-width="7"/>
+
+    <!-- main copper brewing vat -->
+    <path d="M310 238Q317 197 356 185Q396 197 404 238Z" fill="url(#copper)"/>
+    <path d="M297 233H417V270H297Z" fill="url(#woodPanel)"/>
+    <path d="M305 264H409L423 422H289Z" fill="url(#woodPanel)"/>
+    <path d="M296 295H416M292 356H421M289 410H424" fill="none" stroke="#3F2818" stroke-width="20"/>
+    <path d="M296 295H416M292 356H421M289 410H424" fill="none" stroke="#A9A39A" stroke-width="10"/>
+    <path d="M319 269V417M355 269V421M391 269V417" fill="none" stroke="#7A4B2A" stroke-width="6" opacity="0.72"/>
+
+    <!-- copper pipe -->
+    <path d="M353 190V158Q353 142 369 142H416V180" fill="none" stroke="#3F2818" stroke-width="30"/>
+    <path d="M353 190V158Q353 142 369 142H416V180" fill="none" stroke="url(#copper)" stroke-width="18"/>
+    <path d="M397 143V177" fill="none" stroke="#FFD66B" stroke-width="5" opacity="0.8"/>
+
+    <!-- small mash kettle -->
+    <path d="M233 323Q237 291 267 281Q297 292 302 323Z" fill="url(#copper)"/>
+    <path d="M224 319H310V341H224Z" fill="#8E4F28"/>
+    <path d="M229 337H305L300 414H235Z" fill="url(#copper)"/>
+    <circle cx="267" cy="366" r="14" fill="#A9A39A" stroke="#514A42" stroke-width="5"/>
+
+    <!-- foamy open barrel -->
+    <path d="M321 334Q357 320 396 336L389 369Q356 383 323 369Z" fill="url(#ale)"/>
+    <path d="M321 337Q355 319 396 337" fill="none" stroke="#FFE9A4" stroke-width="11"/>
+    <g fill="#FFF8E8" stroke="#D4C8B8" stroke-width="4">
+      <circle cx="337" cy="329" r="17"/>
+      <circle cx="355" cy="322" r="20"/>
+      <circle cx="374" cy="329" r="18"/>
+      <circle cx="388" cy="337" r="14"/>
+      <path d="M350 330Q370 345 363 371Q357 388 347 376Q341 366 347 348Z"/>
+    </g>
+
+    <!-- small front barrel -->
+    <path d="M184 384Q217 374 248 384L243 438Q216 450 189 438Z" fill="url(#woodPanel)"/>
+    <path d="M187 396H246M186 426H244" fill="none" stroke="#A9A39A" stroke-width="9"/>
+    <path d="M207 381V441M226 381V441" fill="none" stroke="#6A3B1F" stroke-width="5"/>
+
+    <!-- lantern -->
+    <path d="M438 258Q464 258 470 280L464 330Q451 346 438 330L432 280Q438 258 438 258Z" fill="url(#gold)"/>
+    <path d="M431 284H468M435 326H465" fill="none" stroke="#6A3B1F" stroke-width="6"/>
+    <path d="M440 256Q453 240 466 257" fill="none" stroke="#7A4B2A" stroke-width="7"/>
+
+    <!-- ground stones -->
+    <g fill="url(#stone)">
+      <path d="M54 430 79 410 105 418 118 445H48Z"/>
+      <path d="M95 441 124 413 153 421 161 449H91Z"/>
+      <path d="M145 443 171 420 199 428 205 451H139Z"/>
+      <path d="M245 446 272 424 298 433 303 452H237Z"/>
+      <path d="M398 446 423 422 450 433 464 453H390Z"/>
+    </g>
+  </g>
+
+  <!-- gold rivets -->
+  <g fill="url(#gold)" stroke="#8A531A" stroke-width="3">
+    <circle cx="310" cy="295" r="6"/><circle cx="356" cy="295" r="6"/><circle cx="402" cy="295" r="6"/>
+    <circle cx="306" cy="356" r="6"/><circle cx="356" cy="356" r="6"/><circle cx="406" cy="356" r="6"/>
+    <circle cx="304" cy="410" r="6"/><circle cx="356" cy="410" r="6"/><circle cx="408" cy="410" r="6"/>
+  </g>
+
+  <!-- hops and wheat accents -->
+  <g stroke="#3F2818" stroke-width="5" stroke-linejoin="round">
+    <path d="M420 438Q426 399 446 374" fill="none" stroke="#4E7B2A"/>
+    <path d="M434 403Q421 390 416 405Q425 416 434 403ZM443 389Q432 375 426 390Q434 402 443 389ZM449 414Q461 399 466 414Q458 426 449 414Z" fill="url(#leaf)"/>
+    <path d="M455 437Q467 397 486 380" fill="none" stroke="#B86F16"/>
+    <path d="M470 410 482 399M466 422 480 414M477 395 488 386" fill="none" stroke="#F3B72B" stroke-width="7"/>
+  </g>
+</svg>

@@ -26,29 +26,6 @@ export interface DiscoveryConfig {
 
 export const DISCOVERIES: DiscoveryConfig[] = [
   {
-    id: 'buriedCart',
-    name: 'Buried Cart',
-    depth: 12,
-    text: 'The miners uncover an old cart stuck in the dirt. Its wheels are cracked, but the load is intact.',
-    options: [
-      {
-        id: 'salvage',
-        label: 'Careful salvage',
-        hint: '+25 Stone',
-        gain: { stone: 25 },
-        toast: '🛒 The cart yields 25 stone, neatly stacked.',
-      },
-      {
-        id: 'smash',
-        label: 'Smash it apart',
-        hint: '+60 Stone, risk of a cave-in',
-        gain: { stone: 60 },
-        caveInChance: 0.25,
-        toast: '🛒 60 stone! The tunnel groans in disapproval...',
-      },
-    ],
-  },
-  {
     id: 'coldSpring',
     name: 'Cold Spring',
     depth: 25,

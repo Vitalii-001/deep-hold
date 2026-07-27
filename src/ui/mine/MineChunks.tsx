@@ -4,6 +4,8 @@ import { useUiSettings } from '../uiSettings';
 import { chunkResource, hotspotLabel, rollChunkClicks } from '../../game/mineInteractions';
 import { chunkMaxActiveBonus } from '../../game/layerFeatures';
 import { BALANCE } from '../../config/balance';
+import { BUILDINGS } from '../../config/buildings';
+import { BREWERY_STONE_HINT_TARGET } from '../../config/tutorial';
 import { layerAtDepth } from '../../config/layers';
 import { formatNumber } from '../../game/format';
 import { PX_PER_M } from './mineScale';
@@ -31,6 +33,8 @@ interface Chunk {
   clicksLeft: number;
   totalClicks: number;
   bornAt: number;
+  hintTarget?: string;
+  tutorialId?: string;
 }
 
 interface FloatText {
@@ -48,19 +52,81 @@ interface FindPop {
 }
 
 let uid = 0;
+const BREWERY_STONE_CHUNK_ID = -1000;
+const BREWERY_STONE_DEPTH_M = BUILDINGS.brewery.unlockDepth + 0.8;
+const BREWERY_STONE_CLICKS = 3;
+const BREWERY_DEPTH_M = BUILDINGS.brewery.unlockDepth;
+const BREWERY_STONE_TUTORIAL_ID = 'breweryStoneChunk';
+const BREWERY_STONE_COST = BUILDINGS.brewery.baseCost.stone ?? Number.POSITIVE_INFINITY;
+const BREWERY_BOOST_CHUNK_COUNT = 5;
 
 function rollDelaySec(): number {
   const cfg = BALANCE.mineInteractions;
   return cfg.cooldownSecMin + Math.random() * (cfg.cooldownSecMax - cfg.cooldownSecMin);
 }
 
+function randomBreweryBoostChunk(now: number, index: number): Chunk {
+  const depthM = BUILDINGS.brewery.unlockDepth + 2 + index * 3.8 + Math.random() * 2.4;
+  const layer = layerAtDepth(depthM);
+  const totalClicks = rollChunkClicks();
+  return {
+    id: ++uid,
+    depthM,
+    side: Math.random() < 0.5 ? 'left' : 'right',
+    layerId: layer.id,
+    resource: chunkResource(layer),
+    label: hotspotLabel(layer),
+    clicksLeft: totalClicks,
+    totalClicks,
+    bornAt: now,
+  };
+}
+
+function shouldSpawnBreweryBoost(): boolean {
+  const s = useGame.getState();
+  return s.buildings.brewery === 0 && s.resources.stone < BREWERY_STONE_COST;
+}
+
 export function MineChunks() {
   const active = useGame((s) => s.workers.miner >= 1);
+  const showBreweryStoneChunk = useGame(
+    (s) =>
+      s.workers.miner >= 2 &&
+      s.buildings.brewery === 0 &&
+      s.depth < BREWERY_DEPTH_M &&
+      !s.tutorialDone.includes(BREWERY_STONE_TUTORIAL_ID),
+  );
   const particlesEnabled = useUiSettings((u) => u.particlesEnabled);
   const pushToast = useUi((u) => u.pushToast);
   const [chunks, setChunks] = useState<Chunk[]>([]);
   const [floats, setFloats] = useState<FloatText[]>([]);
   const [finds, setFinds] = useState<FindPop[]>([]);
+
+  useEffect(() => {
+    if (!active || !showBreweryStoneChunk) {
+      setChunks((cur) => cur.filter((c) => c.tutorialId !== BREWERY_STONE_TUTORIAL_ID));
+      return;
+    }
+    setChunks((cur) => {
+      if (cur.some((c) => c.tutorialId === BREWERY_STONE_TUTORIAL_ID)) return cur;
+      return [
+        {
+          id: BREWERY_STONE_CHUNK_ID,
+          depthM: BREWERY_STONE_DEPTH_M,
+          side: 'left',
+          layerId: 'stone',
+          resource: 'stone',
+          label: 'Loose Stone',
+          clicksLeft: BREWERY_STONE_CLICKS,
+          totalClicks: BREWERY_STONE_CLICKS,
+          bornAt: Date.now(),
+          hintTarget: BREWERY_STONE_HINT_TARGET,
+          tutorialId: BREWERY_STONE_TUTORIAL_ID,
+        },
+        ...cur,
+      ];
+    });
+  }, [active, showBreweryStoneChunk]);
 
   // One 1 s housekeeping interval: expiry sweep + spawn countdown. Chained
   // timers per chunk would work too, but a single ticker is easier to clean up.
@@ -77,7 +143,10 @@ export function MineChunks() {
       // not vanish mid-clicking. Started chunks only leave via the last click.
       setChunks((cur) =>
         cur.filter(
-          (c) => c.clicksLeft < c.totalClicks || (now - c.bornAt) / 1000 < cfg.lifetimeSec,
+          (c) =>
+            c.tutorialId === BREWERY_STONE_TUTORIAL_ID ||
+            c.clicksLeft < c.totalClicks ||
+            (now - c.bornAt) / 1000 < cfg.lifetimeSec,
         ),
       );
       nextIn -= 1;
@@ -126,7 +195,20 @@ export function MineChunks() {
     }));
     setFloats((cur) => [...cur, ...spawns].slice(-6));
     if (chunk.clicksLeft <= 1) {
-      setChunks((cur) => cur.filter((c) => c.id !== id));
+      const isBreweryTutorialChunk = chunk.tutorialId === BREWERY_STONE_TUTORIAL_ID;
+      const spawnBoost = isBreweryTutorialChunk && shouldSpawnBreweryBoost();
+      setChunks((cur) => {
+        const remaining = cur.filter((c) => c.id !== id);
+        if (!spawnBoost) return remaining;
+        const now = Date.now();
+        return [
+          ...remaining,
+          ...Array.from({ length: BREWERY_BOOST_CHUNK_COUNT }, (_, i) => randomBreweryBoostChunk(now, i)),
+        ];
+      });
+      if (isBreweryTutorialChunk) {
+        useGame.getState().completeTutorialStep(BREWERY_STONE_TUTORIAL_ID);
+      }
       sfx.coin();
       // A mined-out chunk sometimes yields a collectible find (§1). Rolled in
       // the store; if one drops, pop its icon here and toast the player.
@@ -153,8 +235,9 @@ export function MineChunks() {
           <button
             key={c.id}
             type="button"
-            className={`mine-chunk mine-chunk--${c.side} chunk-res-${c.resource}`}
+            className={`mine-chunk mine-chunk--${c.side} chunk-res-${c.resource} ${c.tutorialId ? 'mine-chunk--tutorial' : ''}`}
             style={{ top: c.depthM * PX_PER_M }}
+            data-hint={c.hintTarget}
             title={c.label}
             aria-label={`${c.label} — click to mine`}
             onClick={() => hit(c.id)}

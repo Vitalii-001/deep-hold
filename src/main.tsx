@@ -23,7 +23,7 @@ if (!initPortal()) {
     '<p style="font-family:system-ui;padding:40px;text-align:center">Play <strong>Deep Hold</strong> on CrazyGames.</p>';
 } else {
   const summary = bootGame();
-  if (summary && (summary.metersDug >= 0.5 || Object.values(summary.gained).some((v) => v >= 1))) {
+  if (summary && (summary.metersDug >= 0.5 || Object.values(summary.gained).some((v) => v >= 1) || summary.awards.length > 0)) {
     useUi.getState().setOfflineSummary(summary);
   }
   // Portal metric: initial download is measured up to the first gameplayStart.
