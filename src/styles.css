@@ -636,6 +636,19 @@ button.active {
 .rubble-heap { position: absolute; inset: 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); }
 .rubble-rock { position: absolute; transform: translateX(-50%); }
 .rubble-rock-svg { display: block; width: 100%; height: 100%; }
+/* Boulder tinting. --rock-tint is the INPUT (a consumer sets it; unset = the
+   original grey). The variant adds a small tonal jitter, then the two facets
+   derive from the result. A custom property cannot reference itself, which is
+   exactly why the input and output names differ.
+   The 74% / 84% ratios reproduce the previously hand-authored facet greys:
+   base #9c968c -> #b6b1aa / #837e76 vs the old #b5afa4 / #837d74. */
+.rubble-rock-svg {
+  --rock-base: var(--rock-tint, #9c968c);
+  --rock-light: color-mix(in srgb, var(--rock-base) 74%, #fff);
+  --rock-dark: color-mix(in srgb, var(--rock-base) 84%, #000);
+}
+.rubble-rock-svg.v-1 { --rock-base: color-mix(in srgb, var(--rock-tint, #9c968c) 94%, #000); }
+.rubble-rock-svg.v-2 { --rock-base: color-mix(in srgb, var(--rock-tint, #9c968c) 92%, #fff); }
 /* Pick-strike sparks bursting off the top of the heap; synced to --dig-speed. */
 .rubble-spark {
   position: absolute; top: 2px; width: 3px; height: 3px; border-radius: 50%;
@@ -863,21 +876,25 @@ button.active {
   .find-pop { animation: findFade 1.2s linear forwards; }
 }
 
-/* Active dig face: dashed amber line + glow + depth chip. */
+/* Active dig face: depth chip only. */
 .dig-face {
   position: absolute; left: 0; right: 34px; height: 0;
-  border-top: 2px dashed rgba(255, 214, 107, 0.85);
+  border-top: 0 !important;
 }
 .dig-face::before {
-  content: ''; position: absolute; left: 50%; top: -34px; width: 160px; height: 68px;
-  transform: translateX(-50%);
-  background: radial-gradient(ellipse at center, rgba(255, 200, 110, 0.4), transparent 70%);
-  pointer-events: none;
+  content: none !important;
 }
 .dig-face-label {
-  position: absolute; left: 8px; top: -24px;
-  font: bold 12px monospace; color: var(--gold-light);
-  background: rgba(37, 25, 18, 0.72); border-radius: 4px; padding: 2px 7px;
+  position: absolute; left: 8px; top: -31px; z-index: 6;
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 30px;
+  font: bold 13px monospace; color: var(--gold-light);
+  background: rgba(37, 25, 18, 0.82); border-radius: 5px; padding: 4px 8px;
+}
+.depth-marker-icon {
+  width: 13px; height: 22px;
+  fill: none; stroke: currentColor; stroke-width: 1.45;
+  stroke-linecap: round; stroke-linejoin: round;
 }
 
 /* Depth ruler pinned to the right edge of the world. */
