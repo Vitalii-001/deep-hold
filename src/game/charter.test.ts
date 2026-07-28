@@ -52,7 +52,7 @@ test('chapter I cascade grants goal and chapter rewards', () => {
     'c1-reach25',
   ]);
   expect(next.resources.ale).toBe(30); // 20 + 10 mine-shaft goal reward
-  expect(next.resources.stone).toBe(90); // 40 + 50 chapter reward
+  expect(next.resources.stone).toBe(108); // 40 + 18 mine-shaft goal reward + 50 chapter reward
   // Chapter II starts, blocked on the brewery.
   expect(getCurrentGoal(next)!.goal.id).toBe('c2-buildBrewery');
 });

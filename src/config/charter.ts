@@ -42,7 +42,12 @@ export const CHARTER: CharterChapter[] = [
         id: 'c1-buildMineShaft',
         text: 'Build 1 Mine Shaft',
         progress: (s) => ({ current: s.buildings.mineShaft, target: 1 }),
-        reward: { ale: 10 },
+        // 18 Stone is exactly miner #2's cost (ceil(15 * 1.18)). Building the
+        // Shaft spends the player's last 50 Stone AND unmounts the Mine button,
+        // so without this the opening has ~24 s with no available action at
+        // all. The reward is deliberately exact: it funds one hire, not a
+        // cushion.
+        reward: { stone: 18, ale: 10 },
       },
       {
         id: 'c1-reach25',
