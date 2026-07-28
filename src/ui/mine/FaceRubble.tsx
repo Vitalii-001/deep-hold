@@ -79,25 +79,27 @@ export const SLOTS: Slot[] = [
   { x: 79, b: -1, s: 12, v: 5, band: 'front' },
   { x: 85, b: -4, s: 18, v: 3, band: 'front' },
   { x: 92, b: -2, s: 13, v: 6, band: 'front' },
-  // top row — the crest of the bank, sitting entirely ABOVE the dig-face line
-  // against the dark shaft. Loosest of the three: sizes range wide (8-19px) and
-  // heights stagger, so the spoil thins out upward instead of ending on a
-  // second straight edge. Appended after the other bands so the earlier slot
-  // indices keep their meaning.
-  { x: 5, b: 15, s: 11, v: 5, band: 'top' },
-  { x: 12, b: 19, s: 8, v: 5, band: 'top' },
-  { x: 19, b: 13, s: 17, v: 7, band: 'top' },
-  { x: 26, b: 21, s: 10, v: 4, band: 'top' },
-  { x: 33, b: 14, s: 14, v: 0, band: 'top' },
-  { x: 40, b: 18, s: 9, v: 5, band: 'top' },
-  { x: 47, b: 12, s: 19, v: 1, band: 'top' },
-  { x: 54, b: 20, s: 11, v: 4, band: 'top' },
-  { x: 61, b: 15, s: 15, v: 7, band: 'top' },
-  { x: 68, b: 13, s: 8, v: 5, band: 'top' },
-  { x: 75, b: 19, s: 13, v: 2, band: 'top' },
-  { x: 82, b: 14, s: 18, v: 0, band: 'top' },
-  { x: 89, b: 21, s: 10, v: 5, band: 'top' },
-  { x: 95, b: 16, s: 12, v: 4, band: 'top' },
+  // top row — a second course of stone settled INTO the bank, not perched over
+  // it. Its b values sit only ~2px above the back band's (which run 0-6): high
+  // enough to break the top edge, low enough that every piece still rests on
+  // the mass below instead of floating on the wall. Sizes range wide (8-19px)
+  // and the heights stagger, so the spoil thins out upward rather than ending
+  // on a second straight edge. Appended after the other bands so the earlier
+  // slot indices keep their meaning.
+  { x: 5, b: 4, s: 11, v: 5, band: 'top' },
+  { x: 12, b: 7, s: 8, v: 5, band: 'top' },
+  { x: 19, b: 3, s: 17, v: 7, band: 'top' },
+  { x: 26, b: 8, s: 10, v: 4, band: 'top' },
+  { x: 33, b: 3, s: 14, v: 0, band: 'top' },
+  { x: 40, b: 6, s: 9, v: 5, band: 'top' },
+  { x: 47, b: 2, s: 19, v: 1, band: 'top' },
+  { x: 54, b: 7, s: 11, v: 4, band: 'top' },
+  { x: 61, b: 4, s: 15, v: 7, band: 'top' },
+  { x: 68, b: 3, s: 8, v: 5, band: 'top' },
+  { x: 75, b: 7, s: 13, v: 2, band: 'top' },
+  { x: 82, b: 3, s: 18, v: 0, band: 'top' },
+  { x: 89, b: 8, s: 10, v: 5, band: 'top' },
+  { x: 95, b: 5, s: 12, v: 4, band: 'top' },
 ];
 
 export const INITIAL_VISIBLE = [

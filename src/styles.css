@@ -700,7 +700,7 @@ button.active {
      shaft background meets the flat layer band — that ruled horizontal edge is
      what this stratum exists to break up. The crew's feet land ~10px below the
      line, so front-band pieces bury their boots. */
-  bottom: -14px; height: 56px;
+  bottom: -14px; height: 40px;
   pointer-events: none;
 }
 /* The bank of fines the stones sit in. Scattered rock alone cannot hide the
@@ -1908,8 +1908,8 @@ button.active {
     radial-gradient(ellipse at center, rgba(255, 220, 118, 0.2), rgb(39 24 8 / 26%) 72%),
     url('./assets/icons/trophies/trophies-sprite.png');
   background-repeat: no-repeat, no-repeat;
-  background-position: center, 0 50%;
-  background-size: 100% 100%, auto 112%;
+  background-position: center, 0 -14px;
+  background-size: 100% 100%, auto 278px;
   background-color: rgba(245, 194, 91, 0.14);
   border-radius: 9px;
   box-shadow:
@@ -1919,16 +1919,16 @@ button.active {
   filter: saturate(1.12) brightness(1.12) drop-shadow(0 4px 4px rgba(0, 0, 0, 0.55));
 }
 .trophy-icon--no-dry-shift {
-  background-position: center, -167px 71%;
+  background-position: center, -167px -15px;
 }
 .trophy-icon--master-brewer {
-  background-position: center, -533px 61%;
+  background-position: center, -533px -10px;
 }
 .trophy-icon--strikebreaker {
-  background-position: center, -347px 62%;
+  background-position: center, -347px -13px;
 }
 .trophy-icon--clean-haulage {
-  background-position: center, -721px 60%;
+  background-position: center, -721px -8px;
 }
 .hall-card.trophy--firstCask:not(.locked) {
   background:
