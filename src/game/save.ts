@@ -3,11 +3,13 @@ import { initialState } from './store';
 import { mergeRecords } from './records';
 import { clearInvalidPendingDiscovery } from './discoveries';
 import { BALANCE } from '../config/balance';
+import { ORDER_MAP, ORDER_TIER_GROWTH, orderGoalTarget } from '../config/orders';
+import { isScaling } from './orders';
 
 export const SAVE_KEY = 'deep-hold-save';
 // When bumping, add a MIGRATIONS entry for the new version — old saves are
 // upgraded step-by-step in loadGame instead of being dropped.
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 // Each migration lifts a raw persisted state from (version - 1) to `version`.
 // They run on the raw saved object BEFORE the initialState merge, so they only
@@ -73,6 +75,30 @@ const MIGRATIONS: Record<number, (s: RawState) => RawState> = {
     orderTiers: {},
     activeOrders: Array.isArray(s.activeOrders)
       ? (s.activeOrders as Record<string, unknown>[]).map((o) => ({ ...o, tier: 0 }))
+      : [],
+  }),
+  // v10 (action orders): goals became work done during the order, so an order
+  // carries its own frozen target and an accumulated progress count. Same
+  // reason v9 exists — the merge is flat and never reaches inside the array.
+  //
+  // Progress starts at zero deliberately. The old model never recorded work
+  // done, so there is nothing to carry over, and zero is strictly kinder than
+  // declaring an in-flight order already failed. The target is resolved
+  // against the SAVED state, so a state goal lands ahead of where that hold
+  // actually stands rather than ahead of a fresh game.
+  10: (s) => ({
+    ...s,
+    activeOrders: Array.isArray(s.activeOrders)
+      ? (s.activeOrders as Record<string, unknown>[]).map((o) => {
+          const cfg = ORDER_MAP[o.templateId as string];
+          const tier = typeof o.tier === 'number' ? o.tier : 0;
+          const factor = cfg && isScaling(cfg) ? ORDER_TIER_GROWTH ** tier : 1;
+          return {
+            ...o,
+            target: cfg ? orderGoalTarget(cfg.goal, s as unknown as GameState, factor) : 1,
+            progress: 0,
+          };
+        })
       : [],
   }),
 };

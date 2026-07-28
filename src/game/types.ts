@@ -38,6 +38,16 @@ export interface ActiveOrder {
   templateId: string;
   remainingSec: number; // game-time
   tier: number; // completions of this template when drawn; frozen for this instance
+  // Frozen at draw time. State goals compute a personal target from the hold's
+  // standing, so this cannot be re-derived from config after the fact.
+  target: number;
+  // Work done since the order was drawn. Stored here rather than as a baseline
+  // diffed against a cumulative record so it survives a session boundary:
+  // 70/100 before closing the game is still 70/100 on return. It is also what
+  // makes offline freezing free — offline.ts restores activeOrders wholesale,
+  // so a counter living in here cannot advance while the player is away.
+  // Unused by state goals, which read live state instead.
+  progress: number;
 }
 
 export interface Expedition {

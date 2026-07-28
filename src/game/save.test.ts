@@ -210,6 +210,35 @@ test('v9 migration stamps tier onto the board and defaults orderTiers', () => {
   };
   mem.set(SAVE_KEY, JSON.stringify(v8));
   const loaded = loadGame()!.state;
-  expect(loaded.activeOrders).toEqual([{ templateId: 'wallStone', remainingSec: 42, tier: 0 }]);
+  // v8 climbs the whole chain, so v10 stamps target/progress on the way past.
+  expect(loaded.activeOrders).toEqual([
+    { templateId: 'wallStone', remainingSec: 42, tier: 0, target: 800, progress: 0 },
+  ]);
   expect(loaded.orderTiers).toEqual({});
+});
+
+test('v9 orders are migrated with a target and zeroed progress', () => {
+  const v9 = {
+    version: 9,
+    savedAt: 1,
+    state: {
+      depth: 300,
+      resources: { stone: 0, ore: 0, ingot: 0, gold: 340, gem: 0, ale: 20 },
+      activeOrders: [
+        { templateId: 'wallStone', remainingSec: 120, tier: 0 },
+        { templateId: 'pushDeep', remainingSec: 300, tier: 0 },
+      ],
+    },
+  };
+  mem.set(SAVE_KEY, JSON.stringify(v9));
+  const loaded = loadGame()!.state;
+  for (const o of loaded.activeOrders) {
+    expect(o.target).toBeGreaterThan(0);
+    expect(o.progress).toBe(0);
+  }
+  // The in-flight timer is untouched by the migration.
+  expect(loaded.activeOrders[0].remainingSec).toBe(120);
+  // The state order's personal target is resolved against the SAVED standing,
+  // not against a fresh game: 300 m rounds up to 375, not to 75.
+  expect(loaded.activeOrders[1].target).toBe(375);
 });
