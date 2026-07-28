@@ -11,7 +11,25 @@ import { useGame } from '../game/store';
 import { runRewardedAd } from './adGate';
 import { CostLabel } from './CostLabel';
 import { useUi } from './uiStore';
+import type { Cost, ResourceId } from '../game/types';
 import { sfx } from './sfx';
+
+// Duration goals run 90-120 seconds, and formatDuration drops the seconds once
+// a whole minute is present — it would show a 90 s goal as "1m" and sit there
+// for half a minute looking stuck. Kept local rather than changing the shared
+// helper, which formats every countdown in the game.
+function formatGoalSeconds(sec: number): string {
+  if (sec < 600) return `${Math.floor(sec)}s`;
+  return formatDuration(sec);
+}
+
+// What the hold currently holds of each delivered resource, for the
+// "ready to ship" line. Floored so the card never shows a fractional cask.
+function heldOf(resources: Record<ResourceId, number>, deliver: Cost): Cost {
+  const out: Cost = {};
+  for (const rid of Object.keys(deliver) as ResourceId[]) out[rid] = Math.floor(resources[rid]);
+  return out;
+}
 
 function RewardLabel({ reward }: { reward: OrderStatus['reward'] }) {
   if (!reward.resources && !reward.modifier) return <span className="desc">Unknown reward</span>;
@@ -67,14 +85,21 @@ function RoyalOrdersSection() {
               {formatDuration(order.remainingSec)} left
             </p>
             <h3>{status.config.title}</h3>
+            {/* Two lines, because they answer two different questions: have I
+                done the work yet, and can I pay for it right now. Collapsing
+                them is what made a full stockpile look like a finished order. */}
             <p className="desc">
-              {formatNumber(Math.min(status.current, status.target))} / {formatNumber(status.target)}
-              {status.deliver && (
-                <>
-                  {' '}· Deliver <CostLabel cost={status.deliver} />
-                </>
-              )}
+              {status.config.goal.kind === 'liveDuration' ? 'Sustained' : 'Produced'}:{' '}
+              {status.config.goal.kind === 'liveDuration'
+                ? `${formatGoalSeconds(Math.min(status.current, status.target))} / ${formatGoalSeconds(status.target)}`
+                : `${formatNumber(Math.floor(Math.min(status.current, status.target)))} / ${formatNumber(status.target)}`}
             </p>
+            {status.deliver && (
+              <p className="desc">
+                Ready to ship: <CostLabel cost={heldOf(s.resources, status.deliver)} /> /{' '}
+                <CostLabel cost={status.deliver} />
+              </p>
+            )}
             <RewardLabel reward={status.reward} />
             <div className="goal-progress">
               <div className="goal-progress-fill" style={{ width: `${pct}%` }} />
