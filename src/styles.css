@@ -1406,12 +1406,23 @@ button.active {
   50% { transform: scale(1.06); filter: brightness(1.13); }
 }
 /* Daily Crown Grant ready badge on the King's Hall surface icon (ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§4). */
+/* Deliberately calmer than .new-award-badge, which shares this corner. That one
+   announces something the player just earned; this one is a standing offer that
+   will still be there in ten minutes, so it should read as "available", not as
+   "act now". Softer glow and a slower, shallower pulse than awardBadgePulse. */
 .daily-ready-badge {
   position: static;
   font-size: 0.95rem; line-height: 1; padding: 2px;
   border-radius: 50%; background: var(--panel); border: 2px solid var(--gold-dark);
-  box-shadow: 0 0 10px rgba(243, 183, 43, 0.8);
-  animation: awardBadgePulse 1.4s ease-in-out infinite;
+  box-shadow: 0 0 6px rgba(243, 183, 43, 0.4);
+  animation: dailyBadgeBreathe 2.6s ease-in-out infinite;
+}
+@keyframes dailyBadgeBreathe {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.03); filter: brightness(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .daily-ready-badge { animation: none; }
 }
 
 /* ---------- King's Hall modal ---------- */

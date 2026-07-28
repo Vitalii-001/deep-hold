@@ -5,7 +5,7 @@ import { MuteButton } from '../MuteButton';
 import { TopNav } from './TopNav';
 import { LAYERS, layerAtDepth } from '../../config/layers';
 import { BALANCE } from '../../config/balance';
-import { dailyStatus } from '../../game/daily';
+import { dailyNudgeReady } from '../../game/daily';
 import { formatDuration } from '../../game/format';
 import { sfx } from '../sfx';
 import kingsHallSprite from '../../assets/buildings/kings-hall_v1.svg';
@@ -60,7 +60,10 @@ export function TopBar() {
   const openKingsHall = useUi((u) => u.openKingsHall);
   const layer = layerAtDepth(depth);
   const next = LAYERS.find((l) => l.depth > depth);
-  const dailyReady = introSeen && dailyStatus(useGame.getState(), Date.now()).claimable;
+  // dailyNudgeReady, not dailyStatus().claimable: the grant is claimable from
+  // the first frame of a new game, but badging it there fights the tutorial.
+  // See the note in game/daily.ts.
+  const dailyReady = introSeen && dailyNudgeReady(useGame.getState(), Date.now());
   void lastDailyClaimMs;
   const progress = next
     ? Math.min(100, ((depth - layer.depth) / (next.depth - layer.depth)) * 100)
