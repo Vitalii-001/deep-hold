@@ -50,14 +50,20 @@ export function Watchers() {
       return;
     }
     for (const id of charterDone) {
-      if (!seenCharter.current.includes(id)) {
-        const found = findCharterGoal(id);
-        if (!found) continue;
-        pushProclamation({ title: 'Charter Goal Complete', detail: found.goal.text, emblem: 'decree', mood: 'royal', link: { tab: 'office' } });
-        if (found.chapter.goals.every((g) => charterDone.includes(g.id))) {
-          pushProclamation({ title: found.chapter.title, detail: 'Chapter complete!', emblem: 'decree', mood: 'gold', link: { tab: 'office' } });
-        }
-      }
+      if (seenCharter.current.includes(id)) continue;
+      const found = findCharterGoal(id);
+      if (!found) continue;
+      // A goal that closes its chapter gets ONE banner, not two: the chapter
+      // title already tells the player the goal landed, and the moment a
+      // chapter closes is the most crowded in the game. Chapter I ends at 25 m,
+      // where the milestone toast, the Cold Spring modal and the Brewery unlock
+      // all arrive at once.
+      const closesChapter = found.chapter.goals.every((g) => charterDone.includes(g.id));
+      pushProclamation(
+        closesChapter
+          ? { title: found.chapter.title, detail: 'Chapter complete!', emblem: 'decree', mood: 'gold', link: { tab: 'office' } }
+          : { title: 'Charter Goal Complete', detail: found.goal.text, emblem: 'decree', mood: 'royal', link: { tab: 'office' } },
+      );
     }
     seenCharter.current = charterDone;
   }, [charterDone, pushProclamation]);
