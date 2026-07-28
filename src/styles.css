@@ -493,13 +493,17 @@ button.active {
   position: absolute; left: 0; right: 0;
   box-shadow: inset 0 5px 8px -4px rgba(0, 0, 0, 0.45);
 }
+/* Topsoil is the first layer every player sees, so it gets a drawn tile rather
+   than the dot grids the deeper layers still use. The tile carries no base
+   fill — background-color below is still the one source of the layer hue.
+   240x160 is deliberately large: the band is only 150px tall, so it never
+   repeats vertically at all, and across an 866px mine it repeats under four
+   times. A smaller tile made the grid obvious. */
 .layer-dirt {
   background-color: #7a5a3a;
-  background-image:
-    radial-gradient(rgba(0, 0, 0, 0.2) 2px, transparent 2.5px),
-    radial-gradient(rgba(255, 235, 200, 0.1) 1.5px, transparent 2px);
-  background-size: 46px 38px, 34px 28px;
-  background-position: 0 0, 17px 13px;
+  background-image: url('./assets/layers/topsoil-tile.svg');
+  background-size: 240px 160px;
+  background-repeat: repeat;
 }
 .layer-stone {
   background-color: #8a8a8a;
