@@ -90,11 +90,18 @@ test('hireBrewer shows once a brewery exists', () => {
   expect(step('hireBrewer').showWhen(s)).toBe(false);
 });
 
-test('hireBrewer explains missing stone before it is affordable', () => {
+test('hireBrewer explains missing stone first, then what a brewer covers', () => {
   const s = base({ buildings: { ...base().buildings, brewery: 1 } });
+  // Cannot afford it yet: the shortfall matters more than the ratio.
   expect(step('hireBrewer').detail?.(s)).toContain('more stone');
   s.resources.stone = 80;
-  expect(step('hireBrewer').detail?.(s)).toBeNull();
+  const affordable = step('hireBrewer').detail?.(s);
+  expect(affordable).toContain('dwarves in ale');
+  // The number is derived from brewerCoverage, so it must be a real figure in
+  // the plausible band — never the ~30 the old static copy promised.
+  const n = Number(affordable!.match(/about (\d+) dwarves/)![1]);
+  expect(n).toBeGreaterThanOrEqual(5);
+  expect(n).toBeLessThan(20);
 });
 
 test('strikeExplain shows during a strike and is marked requiresShown', () => {

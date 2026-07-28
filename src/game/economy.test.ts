@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import {
-  aleStorage, brewerMoraleMult, buildingCost, canAfford, getStatBreakdown, isStriking, moraleInfo, payCost, scaledCost, statMult, workerCap, workerCost, digSpeed, totalWorkers, caveInChancePerSec,
+  aleStorage, brewerCoverage, brewerMoraleMult, buildingCost, canAfford, getStatBreakdown, isStriking, moraleInfo, payCost, scaledCost, statMult, workerCap, workerCost, digSpeed, totalWorkers, caveInChancePerSec,
 } from './economy';
 import type { GameState } from './types';
 import { BALANCE } from '../config/balance';
@@ -229,4 +229,32 @@ test('caveInChancePerSec: zero unless Bulk; scaled by hazard, survey and temple'
   expect(caveInChancePerSec(s)).toBeCloseTo(
     BALANCE.dig.caveIn.chancePerSec * 1.5 * SURVEY.stableTunnelCaveInMult,
   );
+});
+
+test('brewerCoverage matches the ale system, and never claims the old ~30', () => {
+  const s = baseState({
+    depth: 26,
+    milestonesReached: ['m10', 'm25'], // both are reached by 26 m in a real game
+    workers: { miner: 3, smith: 0, brewer: 1, scout: 0 },
+    buildings: { mineShaft: 1, smelter: 0, forge: 0, brewery: 1, greatHall: 0, temple: 0, tradingPost: 0 },
+  });
+
+  // Derived by hand from ale.ts + aleDrinkRate at this state:
+  // 0.4 baseRate x 1.3 thin x 1.05^2 milestones = 0.573 ale/s, over 0.06/worker.
+  expect(brewerCoverage(s)).toBeCloseTo((0.4 * 1.3 * 1.05 * 1.05) / 0.06, 5);
+  // The tutorial used to promise ~30. It is ten.
+  expect(Math.round(brewerCoverage(s))).toBe(10);
+});
+
+test('brewerCoverage falls with a stronger recipe and a thirstier method', () => {
+  const base = baseState({ workers: { miner: 0, smith: 0, brewer: 1, scout: 0 } });
+  const thin = brewerCoverage(base);
+  expect(brewerCoverage({ ...base, brewMode: 'stout' })).toBeLessThan(thin); // 0.7 vs 1.3 brew rate
+  expect(brewerCoverage({ ...base, miningMethod: 'bulk' })).toBeLessThan(thin); // Bulk crews drink 1.35x
+});
+
+test('brewerCoverage is per-brewer, so hiring more does not change it', () => {
+  const one = baseState({ workers: { miner: 0, smith: 0, brewer: 1, scout: 0 } });
+  const five = { ...one, workers: { ...one.workers, brewer: 5 } };
+  expect(brewerCoverage(five)).toBeCloseTo(brewerCoverage(one), 10);
 });

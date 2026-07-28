@@ -197,6 +197,24 @@ export function aleDrinkRate(s: GameState, now: number): number {
   );
 }
 
+// How many workers in total ONE brewer keeps supplied, at the state's current
+// recipe, mining method and multipliers.
+//
+// The brewer's own morale is deliberately excluded (brewerMoraleMult floors it
+// at 1 anyway): a merry hold brews 1.5x faster, but the figure worth quoting to
+// the player is the one that holds when the cellar is under pressure — that is
+// the moment the number matters. Promising the merry figure would advertise ~14
+// and deliver ~9 exactly when it counts.
+//
+// Per-brewer, so it does not move with how many are hired.
+export function brewerCoverage(s: GameState, now = 0): number {
+  const output =
+    WORKERS.brewer.baseRate * BREW_MODES[s.brewMode].brewRateMult * statMult(s, 'brew', now);
+  const perWorker =
+    (BALANCE.ale.consumptionPerWorker * currentMethod(s).aleMult) / statMult(s, 'aleThrift', now);
+  return output / perWorker;
+}
+
 // True when at least one dwarf is working and there isn't enough ale to cover
 // one ~0.1s tick of thirst. Pure: 'aleThrift' is not a production stat, so the
 // `now` passed to statMult never changes the result.

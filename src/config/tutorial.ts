@@ -1,5 +1,5 @@
 import type { GameState } from '../game/types';
-import { canAfford, isStriking, workerCost } from '../game/economy';
+import { brewerCoverage, canAfford, isStriking, workerCost } from '../game/economy';
 import { WORKERS } from './workers';
 import { BUILDINGS } from './buildings';
 
@@ -15,6 +15,14 @@ export interface TutorialStepConfig {
   requiresShown?: boolean; // doneWhen is only checked while this step is the shown one
   showWhen: (s: GameState) => boolean;
   doneWhen: (s: GameState) => boolean;
+}
+
+// Rounded down to the nearest five so the hint reads as a rule of thumb rather
+// than a promise. Derived, never a literal: the real figure moves with depth,
+// recipe and mining method, and the line this replaced claimed "~30 dwarves",
+// about three times the truth.
+function brewerCoverageHint(s: GameState): number {
+  return Math.max(5, Math.floor(brewerCoverage(s) / 5) * 5);
 }
 
 const MINER_COST = WORKERS.miner.baseCost.stone ?? 0; // 15
@@ -72,16 +80,20 @@ export const TUTORIAL_STEPS: TutorialStepConfig[] = [
   },
   {
     id: 'hireBrewer',
-    text: 'Hire a brewer — one keeps ~30 dwarves merry.',
+    text: 'Hire a brewer — one keeps the cellar ahead of a small crew.',
     target: 'worker-brewer',
     tab: 'workers',
     detail: (s) => {
       const cost = workerCost(s, 'brewer');
-      if (canAfford(s.resources, cost)) return null;
-      const missingStone = Math.max(0, Math.ceil((cost.stone ?? 0) - s.resources.stone));
-      return missingStone > 0
-        ? `Need ${missingStone} more stone. Mine more stone, then hire the Brewer.`
-        : 'Gather the missing resources, then hire the Brewer.';
+      // Affordability keeps priority: a player who cannot buy the brewer needs
+      // the shortfall, not the ratio.
+      if (!canAfford(s.resources, cost)) {
+        const missingStone = Math.max(0, Math.ceil((cost.stone ?? 0) - s.resources.stone));
+        return missingStone > 0
+          ? `Need ${missingStone} more stone. Mine more stone, then hire the Brewer.`
+          : 'Gather the missing resources, then hire the Brewer.';
+      }
+      return `One brewer keeps about ${brewerCoverageHint(s)} dwarves in ale.`;
     },
     showWhen: (s) => s.buildings.brewery >= 1 && s.workers.brewer === 0,
     doneWhen: (s) => s.workers.brewer >= 1,
