@@ -9,7 +9,7 @@ import { useUi } from './uiStore';
 // Mute toggle and ad playback both silence it (CrazyGames: mute during ads).
 // Autoplay policy: browsers block audio until a user gesture, so playback only
 // starts after the player's first interaction.
-const MUSIC_SRC = `${import.meta.env.BASE_URL}audio/music.ogg`;
+const MUSIC_SRC = `${import.meta.env.BASE_URL}audio/deep-hold-music-main.ogg`;
 
 export function MusicPlayer() {
   const muted = useGame((s) => s.muted);
