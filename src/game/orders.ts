@@ -1,5 +1,12 @@
 import type { ActiveOrder, Cost, GameState, ResourceId } from './types';
-import { MAX_ACTIVE_ORDERS, ORDER_MAP, ORDERS, ORDER_TIER_GROWTH, type OrderConfig } from '../config/orders';
+import {
+  MAX_ACTIVE_ORDERS,
+  ORDER_MAP,
+  ORDERS,
+  ORDER_TIER_GROWTH,
+  orderGoalTarget,
+  type OrderConfig,
+} from '../config/orders';
 import { MODIFIERS } from '../config/modifiers';
 import { aleStorage, canAfford, payCost } from './economy';
 
@@ -32,23 +39,33 @@ function scaleCost(cost: Cost, factor: number, round: (n: number) => number): Co
 export function orderStatus(s: GameState, order: ActiveOrder): OrderStatus | null {
   const config = ORDER_MAP[order.templateId];
   if (!config) return null;
-  const base = config.progress(s);
   const factor = isScaling(config) ? ORDER_TIER_GROWTH ** order.tier : 1;
-  const target = Math.ceil(base.target * factor);
+  // Deliver still scales at read time because tier is frozen on the order, so
+  // the result is stable. The TARGET cannot work that way — a state goal's
+  // target is personal to the hold at draw time — so it is stored instead.
   const deliver = config.deliver ? scaleCost(config.deliver, factor, Math.ceil) : undefined;
   const reward = {
     resources: config.reward.resources ? scaleCost(config.reward.resources, factor, Math.round) : undefined,
     modifier: config.reward.modifier,
   };
-  const complete = base.current >= target;
+  // State goals read live state — that is exactly what lets them finish while
+  // the player is away. Everything else reads the counter frozen into the
+  // order, which offline never touches.
+  const current =
+    config.goal.kind === 'state'
+      ? config.goal.metric === 'depth'
+        ? s.depth
+        : s.resources.gold
+      : order.progress;
+  const target = order.target;
+  const complete = current >= target;
   const claimable = complete && (!deliver || canAfford(s.resources, deliver));
-  return { order, config, current: base.current, target, deliver, reward, complete, claimable };
+  return { order, config, current, target, deliver, reward, complete, claimable };
 }
 
 // A template is drawable if it's unlocked by depth, not already active, and its
-// modifier reward (if any) is not already owned. A goal that is ALREADY met is
-// withheld only for non-delivery orders, so "reach 300 m" never spawns
-// already-complete once you're deeper.
+// modifier reward (if any) is not already owned. That is the whole rule now —
+// see the note in the body about why "already met" no longer needs checking.
 // Resource-reward orders are repeatable (the "one more contract" retention
 // hook must never run dry); modifier orders are one-time via permanentBonuses.
 // ordersCompleted is history for UI/records, NOT an offering filter — with a
@@ -59,12 +76,12 @@ export function drawable(s: GameState, active: ActiveOrder[]): OrderConfig[] {
     if (o.minDepth > s.depth) return false;
     if (activeIds.has(o.id)) return false;
     if (o.reward.modifier && s.permanentBonuses.includes(o.reward.modifier)) return false;
-    // "Reach 300 m" must never spawn pre-completed. A delivery order is the
-    // opposite: being able to pay right now is the whole point of a sink, and
-    // withholding it is what empties the board as stockpiles grow.
-    if (o.deliver) return true;
-    const { current, target } = o.progress(s);
-    return current < target;
+    // Nothing is withheld for being "already done" any more, and nothing needs
+    // to be: action goals start at zero by construction, and state goals get a
+    // personal target above the hold's current standing. Neither can spawn
+    // pre-completed. That check was what could strand goldHoard's permanent
+    // modifier once a player banked 200 Gold before the order was ever drawn.
+    return true;
   });
 }
 
@@ -78,7 +95,17 @@ export function refillOrders(s: GameState, rng: () => number): ActiveOrder[] {
     const pool = drawable(s, active);
     if (pool.length === 0) break;
     const pick = pool[Math.floor(rng() * pool.length) % pool.length];
-    active.push({ templateId: pick.id, remainingSec: pick.durationSec, tier: s.orderTiers[pick.id] ?? 0 });
+    const tier = s.orderTiers[pick.id] ?? 0;
+    const factor = isScaling(pick) ? ORDER_TIER_GROWTH ** tier : 1;
+    active.push({
+      templateId: pick.id,
+      remainingSec: pick.durationSec,
+      tier,
+      // Resolved once, here: a state goal's target is personal to the hold's
+      // standing right now, and every target must stay put for this instance.
+      target: orderGoalTarget(pick.goal, s, factor),
+      progress: 0,
+    });
     added = true;
   }
   return added ? active : s.activeOrders;

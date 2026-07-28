@@ -165,7 +165,11 @@ test('a delivery order asks for exactly what its progress goal measures', () => 
     expect(entries).toHaveLength(1);
     const [rid, amount] = entries[0];
     expect(RESOURCE_IDS).toContain(rid);
-    expect(o.progress(s).target).toBe(amount);
+    // Deliver must sit BELOW the production target. They are two axes now: the
+    // goal says how much work the order takes, deliver says what handing it in
+    // costs. Equal numbers would charge the player twice for the same stone.
+    expect(o.goal.kind).toBe('liveDelta');
+    if (o.goal.kind === 'liveDelta') expect(amount).toBeLessThan(o.goal.target);
   }
 });
 
