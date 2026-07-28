@@ -21,9 +21,12 @@ export function AleStatus() {
       <div className="bar">
         <div className="bar-fill" style={{ width: `${Math.min(100, ratio * 100)}%` }} />
       </div>
-      <p>
-        <Icon id="ale" /> {formatNumber(s.resources.ale)}/{formatNumber(f.storage)}
-        <span className="desc"> · Net Ale: {netLabel}</span>
+      <p className="ale-status-line">
+        <span className="ale-stock">
+          <Icon id="ale" />
+          <span>{formatNumber(s.resources.ale)}/{formatNumber(f.storage)}</span>
+        </span>
+        <span className="ale-net">Net Ale: {netLabel}</span>
       </p>
       <p className="desc ale-forecast-line">
         {f.timeToDry !== null && <>Dry in {formatDuration(f.timeToDry)}</>}

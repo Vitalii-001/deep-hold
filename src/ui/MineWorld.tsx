@@ -173,7 +173,14 @@ export function MineWorld() {
         <MineChunks />
 
         <div className="dig-face" style={{ top: depth * PX_PER_M }}>
-          <span className="dig-face-label">{Math.floor(depth)} m</span>
+          <span className="dig-face-label">
+            <svg className="depth-marker-icon" viewBox="0 0 14 24" aria-hidden="true">
+              <path d="M7 3v18" />
+              <path d="M4 4.5h6M4 9h4.5M4 13.5h6M4 18h4.5" />
+              <path d="M7 3 5.1 5M7 3l1.9 2M7 21l-1.9-2M7 21l1.9-2" />
+            </svg>
+            {Math.floor(depth)} m
+          </span>
         </div>
 
         {/* depth ruler: layer boundaries + the scroll shows where you are */}

@@ -6,6 +6,7 @@ export interface UiSettingsState {
   particlesEnabled: boolean;
   highContrast: boolean;
   compactMode: boolean;
+  skipOfflineSummary: boolean;
   masterVolume: number;
   sfxVolume: number;
   musicVolume: number;
@@ -15,6 +16,7 @@ export interface UiSettingsStore extends UiSettingsState {
   setParticlesEnabled: (enabled: boolean) => void;
   setHighContrast: (enabled: boolean) => void;
   setCompactMode: (enabled: boolean) => void;
+  setSkipOfflineSummary: (enabled: boolean) => void;
   setMasterVolume: (value: number) => void;
   setSfxVolume: (value: number) => void;
   setMusicVolume: (value: number) => void;
@@ -24,6 +26,7 @@ const DEFAULT_SETTINGS: UiSettingsState = {
   particlesEnabled: true,
   highContrast: false,
   compactMode: false,
+  skipOfflineSummary: false,
   masterVolume: 1,
   sfxVolume: 1,
   musicVolume: 0.5, // music sits under SFX by default
@@ -68,6 +71,7 @@ function savePatch(set: (fn: (state: UiSettingsStore) => UiSettingsStore) => voi
       particlesEnabled: next.particlesEnabled,
       highContrast: next.highContrast,
       compactMode: next.compactMode,
+      skipOfflineSummary: next.skipOfflineSummary,
       masterVolume: next.masterVolume,
       sfxVolume: next.sfxVolume,
       musicVolume: next.musicVolume,
@@ -82,6 +86,7 @@ export const useUiSettings = create<UiSettingsStore>()((set) => ({
   setParticlesEnabled: (enabled) => savePatch(set, { particlesEnabled: enabled }),
   setHighContrast: (enabled) => savePatch(set, { highContrast: enabled }),
   setCompactMode: (enabled) => savePatch(set, { compactMode: enabled }),
+  setSkipOfflineSummary: (enabled) => savePatch(set, { skipOfflineSummary: enabled }),
   setMasterVolume: (value) => savePatch(set, { masterVolume: clamp01(value) }),
   setSfxVolume: (value) => savePatch(set, { sfxVolume: clamp01(value) }),
   setMusicVolume: (value) => savePatch(set, { musicVolume: clamp01(value) }),

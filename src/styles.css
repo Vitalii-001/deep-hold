@@ -2369,21 +2369,21 @@ button.active {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(circle at 18% 14%, rgba(255, 221, 139, 0.22), transparent 36%),
-    linear-gradient(135deg, rgba(91, 53, 16, 0.98) 0%, rgba(47, 25, 8, 0.98) 54%, rgba(26, 15, 7, 0.98) 100%);
-  border-color: rgba(234, 164, 46, 0.95);
+    radial-gradient(circle at 16% 0%, rgba(255, 208, 102, 0.12), transparent 42%),
+    linear-gradient(180deg, rgba(31, 23, 13, 0.98) 0%, rgba(18, 12, 7, 0.98) 100%);
+  border-color: rgba(210, 150, 60, 0.86);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 226, 149, 0.12),
-    0 0 18px rgba(203, 126, 25, 0.22);
+    inset 0 1px 0 rgba(255, 226, 149, 0.1),
+    0 0 0 1px rgba(71, 42, 14, 0.45);
 }
 .right-panel .panel.ale-status::before {
   content: "";
   position: absolute; inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 8% 78%, rgba(255, 181, 57, 0.16), transparent 32%),
-    linear-gradient(90deg, transparent, rgba(255, 228, 151, 0.08), transparent);
-  opacity: 0.9;
+    radial-gradient(circle at 10% 72%, rgba(255, 181, 57, 0.08), transparent 34%),
+    linear-gradient(180deg, rgba(255, 228, 151, 0.06), transparent 34%);
+  opacity: 0.75;
 }
 .right-panel .panel.ale-status > * {
   position: relative;
@@ -2398,25 +2398,59 @@ button.active {
   background: linear-gradient(90deg, #f8d35f 0%, #d88922 68%, #9a5718 100%);
   box-shadow: 0 0 10px rgba(248, 181, 54, 0.42);
 }
-.right-panel .panel.ale-status p {
-  color: #ffe3a3;
+.right-panel .panel.ale-status .ale-status-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 6px 0 4px;
+  color: #fff2cf;
+  font-weight: 800;
+  line-height: 1;
+}
+.right-panel .panel.ale-status .ale-stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: #fff6df;
+  font-size: 0.96rem;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.42);
+}
+.right-panel .panel.ale-status .ale-stock .icon,
+.right-panel .panel.ale-status .ale-stock .icon svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+.right-panel .panel.ale-status .ale-net {
+  color: #f0cf8a;
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
 }
 .right-panel .panel.ale-status .desc {
-  color: #e2c18e;
+  color: #d2b58a;
 }
 .right-panel .panel.ale-merry {
-  border-color: #f6c760;
+  border-color: #e3aa4d;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 237, 167, 0.18),
-    0 0 0 1px rgba(128, 87, 24, 0.5),
-    0 0 24px rgba(221, 149, 35, 0.34);
+    inset 0 1px 0 rgba(255, 237, 167, 0.16),
+    0 0 0 1px rgba(116, 76, 23, 0.42),
+    0 0 16px rgba(221, 149, 35, 0.2);
 }
 .right-panel .panel.ale-merry .morale {
   color: #a9e36a;
   text-shadow: 0 0 8px rgba(115, 184, 77, 0.35);
 }
+.right-panel .panel.ale-thirsty .bar-fill {
+  background: linear-gradient(90deg, #f8d35f 0%, #d66e26 100%);
+}
 .right-panel .panel.ale-dry {
   border-color: rgba(242, 91, 73, 0.92);
+}
+.right-panel .panel.ale-dry .bar-fill {
+  background: linear-gradient(90deg, #f27a49 0%, #b8322a 100%);
 }
 .right-panel .row {
   border-bottom: 1px solid rgba(201, 164, 91, 0.38);

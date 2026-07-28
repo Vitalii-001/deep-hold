@@ -3,16 +3,22 @@ import { formatDuration, formatNumber } from '../game/format';
 import { AssistantPortrait } from './AssistantPortrait';
 import { Icon } from './Icon';
 import { useUi } from './uiStore';
+import { useUiSettings } from './uiSettings';
 
 export function OfflineModal() {
   const summary = useUi((u) => u.offlineSummary);
   const setOfflineSummary = useUi((u) => u.setOfflineSummary);
   const openKingsHall = useUi((u) => u.openKingsHall);
+  const setSkipOfflineSummary = useUiSettings((s) => s.setSkipOfflineSummary);
 
   if (!summary) return null;
 
   const entries = Object.entries(summary.gained).filter(([, v]) => v >= 1);
   const close = () => setOfflineSummary(null);
+  const skipFuture = () => {
+    setSkipOfflineSummary(true);
+    setOfflineSummary(null);
+  };
   const viewKingsHall = () => {
     setOfflineSummary(null);
     openKingsHall();
@@ -59,6 +65,10 @@ export function OfflineModal() {
             <span>{formatAwardCounts(summary.awards)} await in King's Hall.</span>
           </div>
         )}
+
+        <button className="offline-skip-btn" onClick={skipFuture}>
+          Skip and don't show it next time
+        </button>
 
         {summary.awards.length > 0 ? (
           <div className="modal-actions">

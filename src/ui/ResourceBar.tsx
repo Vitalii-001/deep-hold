@@ -1,24 +1,24 @@
 import { useGame } from '../game/store';
 import { BALANCE } from '../config/balance';
-import { aleStorage, productionRates } from '../game/economy';
+import { productionRates } from '../game/economy';
 import { formatNumber } from '../game/format';
 import { Icon } from './Icon';
 import type { ResourceId } from '../game/types';
 
-const ORDER: ResourceId[] = ['stone', 'ore', 'ingot', 'gold', 'gem', 'ale'];
-const LABELS: Record<ResourceId, string> = {
+type TopbarResourceId = Exclude<ResourceId, 'ale'>;
+
+const ORDER: TopbarResourceId[] = ['stone', 'ore', 'ingot', 'gold', 'gem'];
+const LABELS: Record<TopbarResourceId, string> = {
   stone: 'Stone',
   ore: 'Ore',
   ingot: 'Ingot',
   gold: 'Gold',
   gem: 'Gem',
-  ale: 'Ale',
 };
 
-function resourceRate(id: ResourceId, rates: ReturnType<typeof productionRates>): number {
+function resourceRate(id: TopbarResourceId, rates: ReturnType<typeof productionRates>): number {
   if (id === 'stone') return rates.mining;
   if (id === 'ingot') return rates.smelt;
-  if (id === 'ale') return rates.brew - rates.aleDrink;
   return rates.secondary[id] ?? 0;
 }
 
@@ -30,33 +30,34 @@ function formatRate(rate: number): string {
 export function ResourceBar() {
   const s = useGame();
   const rates = productionRates(s, Date.now());
+  const visibleResources = ORDER.map((id) => {
+    const rate = resourceRate(id, rates);
+    const unlocked = s.depth >= BALANCE.reveal[id] || s.resources[id] > 0 || Math.abs(rate) > 0.001;
+    return { id, rate, unlocked };
+  });
+  const crownsUnlocked = s.buildings.tradingPost >= 1 || s.crowns > 0;
+
   return (
     <div className="resource-bar">
-      {ORDER.filter((id) => s.depth >= BALANCE.reveal[id]).map((id) => (
-        <span key={id} className="resource" title={id}>
+      {visibleResources.map(({ id, rate, unlocked }) => (
+        <span key={id} className={`resource ${unlocked ? '' : 'resource--inactive'}`} title={LABELS[id]}>
           <span className="resource-icon"><Icon id={id} /></span>
           <span className="resource-copy">
             <span className="resource-label">{LABELS[id]}</span>
-            <span className="resource-value">
-              {id === 'ale' ? `${formatNumber(s.resources.ale)}/${formatNumber(aleStorage(s))}` : formatNumber(s.resources[id])}
-            </span>
-            <span className={`resource-rate ${resourceRate(id, rates) < 0 ? 'negative' : ''}`}>
-              {formatRate(resourceRate(id, rates))}
+            <span className="resource-value">{formatNumber(s.resources[id])}</span>
+            <span className={`resource-rate ${rate < 0 ? 'negative' : ''}`}>
+              {formatRate(unlocked ? rate : 0)}
             </span>
           </span>
         </span>
       ))}
-      {/* Crowns appear once the Trading Post is built, or once any are banked
-          (e.g. a Daily Crown Grant reward before the Post exists) */}
-      {(s.buildings.tradingPost >= 1 || s.crowns > 0) && (
-        <span className="resource resource-crown" title="Crowns">
-          <span className="resource-icon"><Icon id="crown" /></span>
-          <span className="resource-copy">
-            <span className="resource-label">Crowns</span>
-            <span className="resource-value">{formatNumber(s.crowns)}</span>
-          </span>
+      <span className={`resource resource-crown ${crownsUnlocked ? '' : 'resource--inactive'}`} title="Crowns">
+        <span className="resource-icon"><Icon id="crown" /></span>
+        <span className="resource-copy">
+          <span className="resource-label">Crowns</span>
+          <span className="resource-value">{formatNumber(s.crowns)}</span>
         </span>
-      )}
+      </span>
     </div>
   );
 }

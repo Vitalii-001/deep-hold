@@ -22,6 +22,7 @@ import type { AwardType, GameState, ResourceId } from '../../game/types';
 import { Icon } from '../Icon';
 import { sfx } from '../sfx';
 import { useUi } from '../uiStore';
+import { useMineCamera } from '../mineCamera';
 
 type HallTab =
   | 'office'
@@ -159,8 +160,11 @@ function OfficeTab() {
         )}
       </div>
 
-      <div className={`hall-card office-card ${newAwards.length > 0 ? 'new' : ''}`}>
-        <p className="eyebrow">Royal Inbox</p>
+      <div className={`hall-card office-card office-inbox-card ${newAwards.length > 0 ? 'new office-inbox-card--new' : ''}`}>
+        <div className="office-card-heading">
+          <p className="eyebrow">Royal Inbox</p>
+          {newAwards.length > 0 && <span className="office-inbox-badge">New</span>}
+        </div>
         {newAwards.length > 0 ? (
           <>
             <strong>Unread Honors</strong>
@@ -511,7 +515,9 @@ function ArtifactsTab() {
 const TROPHY_SPRITE_CLASS_BY_ID: Partial<Record<string, string>> = {
   firstCask: 'trophy-icon--first-cask',
   noDryShift: 'trophy-icon--no-dry-shift',
+  masterBrewer: 'trophy-icon--master-brewer',
   strikebreaker: 'trophy-icon--strikebreaker',
+  cleanHaulage: 'trophy-icon--clean-haulage',
 };
 
 function TrophiesTab() {
@@ -608,6 +614,10 @@ export function KingsHallModal() {
     setRecordHighlights(tab === 'records' ? unreadRecordIds() : []);
   }, []);
 
+  const clearOfficeUnread = useCallback(() => {
+    if (useGame.getState().newAwards.length > 0) clearNewAwards();
+  }, [clearNewAwards]);
+
   // Deep-link from a proclamation: jump to the requested tab and scroll its
   // card into view. Consume the request so it fires exactly once.
   useEffect(() => {
@@ -636,12 +646,22 @@ export function KingsHallModal() {
   if (!open) return null;
 
   const closeHall = () => {
+    if (popupTab === 'office') clearOfficeUnread();
     setPopupTab(null);
     setRecordHighlights([]);
     closeKingsHall();
   };
 
+  const goToSurface = () => {
+    if (popupTab === 'office') clearOfficeUnread();
+    setPopupTab(null);
+    setRecordHighlights([]);
+    closeKingsHall();
+    useMineCamera.getState().jumpToSurface();
+  };
+
   const closeHallPopup = () => {
+    if (popupTab === 'office') clearOfficeUnread();
     setPopupTab(null);
     setRecordHighlights([]);
   };
@@ -666,7 +686,7 @@ export function KingsHallModal() {
   const selectedTab = remainingTabs.find((tab) => tab.id === activeTab) ?? remainingTabs[0];
 
   return (
-    <div className="modal-backdrop" onClick={closeHall}>
+    <div className="modal-backdrop kings-hall-backdrop" onClick={closeHall}>
       <div className="modal kings-hall-modal" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
@@ -679,8 +699,8 @@ export function KingsHallModal() {
             <span className="hall-title-plate-count">{unreadCountForTab('records', newAwards)}</span>
           )}
         </button>
-        <button className="hall-close" onClick={closeHall} aria-label="Close">
-          X
+        <button className="hall-close hall-surface-exit" onClick={goToSurface} aria-label="Go To Surface">
+          Go To Surface
         </button>
 
         <div className="hall-scene">

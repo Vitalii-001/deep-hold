@@ -13,12 +13,14 @@ export function SettingsModal() {
   const particlesEnabled = useUiSettings((s) => s.particlesEnabled);
   const highContrast = useUiSettings((s) => s.highContrast);
   const compactMode = useUiSettings((s) => s.compactMode);
+  const skipOfflineSummary = useUiSettings((s) => s.skipOfflineSummary);
   const masterVolume = useUiSettings((s) => s.masterVolume);
   const sfxVolume = useUiSettings((s) => s.sfxVolume);
   const musicVolume = useUiSettings((s) => s.musicVolume);
   const setParticlesEnabled = useUiSettings((s) => s.setParticlesEnabled);
   const setHighContrast = useUiSettings((s) => s.setHighContrast);
   const setCompactMode = useUiSettings((s) => s.setCompactMode);
+  const setSkipOfflineSummary = useUiSettings((s) => s.setSkipOfflineSummary);
   const setMasterVolume = useUiSettings((s) => s.setMasterVolume);
   const setSfxVolume = useUiSettings((s) => s.setSfxVolume);
   const setMusicVolume = useUiSettings((s) => s.setMusicVolume);
@@ -113,6 +115,17 @@ export function SettingsModal() {
               <small>Tighten spacing for smaller portal frames.</small>
             </span>
             <input type="checkbox" checked={compactMode} onChange={(e) => setCompactMode(e.currentTarget.checked)} />
+          </label>
+          <label className="setting-row">
+            <span>
+              Welcome-back recap
+              <small>Show the offline progress popup when returning.</small>
+            </span>
+            <input
+              type="checkbox"
+              checked={!skipOfflineSummary}
+              onChange={(e) => setSkipOfflineSummary(!e.currentTarget.checked)}
+            />
           </label>
         </section>
 

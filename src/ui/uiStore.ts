@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { OfflineSummary } from '../game/offline';
 import type { EmblemKind, MoodId } from './events/eventPresentation';
+import { useUiSettings } from './uiSettings';
 
 export type ActivePanel =
   | 'overview'
@@ -84,7 +85,11 @@ export const useUi = create<UiStore>()((set) => ({
   adPlaying: false,
   confirmation: null,
   proclamations: [],
-  setOfflineSummary: (s) => set((u) => ({ offlineSummary: s, latestOfflineSummary: s ?? u.latestOfflineSummary })),
+  setOfflineSummary: (s) =>
+    set((u) => ({
+      offlineSummary: s && useUiSettings.getState().skipOfflineSummary ? null : s,
+      latestOfflineSummary: s ?? u.latestOfflineSummary,
+    })),
   // Keep only the most recent few so bursts of events (hire, build, upgrade)
   // never pile into a tall, intrusive column.
   pushToast: (text) => set((u) => ({ toasts: [...u.toasts, { id: ++toastId, text }].slice(-4) })),
