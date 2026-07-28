@@ -178,3 +178,22 @@ test('scaling and modifier rewards are disjoint, one sink per resource', () => {
   const sunk = scaling.map((o) => Object.keys(o.deliver!)[0]).sort();
   expect(sunk).toEqual(['ale', 'gem', 'gold', 'ingot', 'ore', 'stone']);
 });
+
+test('a fresh game has already passed every milestone at or above the start depth', () => {
+  const s = initialState();
+  const behind = MILESTONES.filter((m) => m.depth <= BALANCE.dig.startDepthM);
+  // The mine opens on an abandoned shaft already dug to startDepthM, so these
+  // are history before the player touches anything. Leaving them unseeded makes
+  // the first tick award them, which reads as a reward for doing nothing.
+  expect(behind.length).toBeGreaterThan(0); // guards the test against a config change
+  for (const m of behind) expect(s.milestonesReached).toContain(m.id);
+});
+
+test('a fresh game has not been given any milestone it has not reached', () => {
+  const s = initialState();
+  for (const id of s.milestonesReached) {
+    const m = MILESTONES.find((x) => x.id === id);
+    expect(m).toBeDefined();
+    expect(m!.depth).toBeLessThanOrEqual(BALANCE.dig.startDepthM);
+  }
+});

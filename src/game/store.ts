@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { AwardType, BuildingId, Cost, GameState, ResourceId, WorkerId } from './types';
 import type { MiningMethodId } from '../config/miningMethods';
 import { BALANCE } from '../config/balance';
+import { MILESTONES } from '../config/milestones';
 import { BUILDINGS } from '../config/buildings';
 import { UPGRADES } from '../config/upgrades';
 import { aleStorage, buildingCost, canAfford, payCost, workerCap, workerCost } from './economy';
@@ -42,7 +43,14 @@ export function initialState(): GameState {
     upgrades: [],
     depth: BALANCE.dig.startDepthM, // opens on an abandoned shaft, blocked by rubble
     rubbleProgress: 0,
-    milestonesReached: [],
+    // The mine opens on a shaft already dug to startDepthM, so every milestone
+    // at or above that depth is behind the player before they act. Seeding them
+    // costs nothing: getStatBreakdown derives each bonus from membership in
+    // this array, so the multipliers are identical either way — only the
+    // phantom "reward" toast on the first tick disappears.
+    // Derived, never a literal: with `['m10']` hardcoded, tuning startDepthM
+    // would silently re-break this (or over-grant a milestone).
+    milestonesReached: MILESTONES.filter((m) => m.depth <= BALANCE.dig.startDepthM).map((m) => m.id),
     miningMethod: 'balanced',
     surveyProgress: {},
     surveyBonuses: {},
