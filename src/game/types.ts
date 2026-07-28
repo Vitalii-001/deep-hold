@@ -75,6 +75,7 @@ export interface GameState {
   ordersCompleted: string[]; // capped history of completed Royal Orders
   orderTiers: Record<string, number>; // completions per order template id — drives target/reward scaling
   expeditions: Expedition[]; // scout expeditions / fermenting batches (Phase 3 return timers)
+  expeditionsCompleted: string[]; // template ids of one-off timers already claimed, so they never return
   trophiesEarned: string[]; // King's Hall trophies earned after Phase 4 migration
   artifactsFound: string[]; // discovered artifacts available for display
   displayedArtifacts: string[]; // max 3, only these grant bonuses

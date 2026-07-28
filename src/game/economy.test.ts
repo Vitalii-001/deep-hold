@@ -40,6 +40,7 @@ function baseState(over: Partial<GameState> = {}): GameState {
     ordersCompleted: [],
     orderTiers: {},
     expeditions: [],
+    expeditionsCompleted: [],
     trophiesEarned: [],
     artifactsFound: [],
     displayedArtifacts: [],

@@ -17,9 +17,20 @@ export function expeditionStatuses(s: GameState): ExpeditionStatus[] {
   return s.expeditions.map((expedition) => ({ expedition, ready: expedition.remainingSec <= 0 }));
 }
 
+// A one-off timer is spent for good once claimed. Checked here rather than
+// folded into each config's `unlock` so the rule lives in one place and a new
+// teaching timer only has to set the flag.
+export function isExpeditionSpent(s: GameState, templateId: string): boolean {
+  return (
+    EXPEDITION_MAP[templateId]?.oncePerGame === true &&
+    (s.expeditionsCompleted ?? []).includes(templateId)
+  );
+}
+
 export function startExpedition(s: GameState, templateId: string): GameState {
   const cfg = EXPEDITION_MAP[templateId];
   if (!cfg || activeExpedition(s, templateId)) return s;
+  if (isExpeditionSpent(s, templateId)) return s;
   if (!cfg.unlock(s) || (cfg.canStart && !cfg.canStart(s))) return s;
   if (cfg.cost && !canAfford(s.resources, cfg.cost)) return s;
 
@@ -71,12 +82,16 @@ export function claimExpedition(s: GameState, templateId: string, rng: () => num
   const exp = activeExpedition(s, templateId);
   if (!exp || exp.remainingSec > 0) return s;
 
+  const cfg = EXPEDITION_MAP[templateId];
   let resources = { ...s.resources };
   let surveyProgress = s.surveyProgress;
   let surveyBonuses = s.surveyBonuses;
 
-  if (templateId === 'stoutBatch') {
-    resources.ale = Math.min(aleStorage(s), resources.ale + 80);
+  // Ale payouts come from config so adding a timer is a config edit, not
+  // another branch in here. The survey report below stays special-cased: it
+  // grants a rolled bonus, not a resource.
+  if (cfg?.rewardAle) {
+    resources.ale = Math.min(aleStorage(s), resources.ale + cfg.rewardAle);
   }
 
   if (templateId === 'scoutReport') {
@@ -97,5 +112,8 @@ export function claimExpedition(s: GameState, templateId: string, rng: () => num
     surveyProgress,
     surveyBonuses,
     expeditions: s.expeditions.filter((e) => e.templateId !== templateId),
+    expeditionsCompleted: cfg?.oncePerGame
+      ? [...(s.expeditionsCompleted ?? []), templateId]
+      : (s.expeditionsCompleted ?? []),
   };
 }

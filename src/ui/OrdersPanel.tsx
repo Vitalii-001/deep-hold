@@ -4,7 +4,7 @@ import { MINING_METHOD_LIST } from '../config/miningMethods';
 import { MODIFIERS } from '../config/modifiers';
 import { nextLayer } from '../config/layers';
 import { canAfford } from '../game/economy';
-import { expeditionStatuses } from '../game/expeditions';
+import { expeditionStatuses, isExpeditionSpent } from '../game/expeditions';
 import { formatDuration, formatNumber } from '../game/format';
 import { isScaling, orderStatus, type OrderStatus } from '../game/orders';
 import { useGame } from '../game/store';
@@ -128,7 +128,7 @@ function ExpeditionsSection() {
         <h2>Return Timers</h2>
         <span className="desc">Progress while away</span>
       </div>
-      {EXPEDITIONS.map((cfg) => {
+      {EXPEDITIONS.filter((cfg) => !isExpeditionSpent(s, cfg.id)).map((cfg) => {
         const active = statuses.find((x) => x.expedition.templateId === cfg.id);
         const unlocked = cfg.unlock(s);
         const canStart = unlocked && (!cfg.canStart || cfg.canStart(s));

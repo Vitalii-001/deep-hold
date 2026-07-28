@@ -72,6 +72,7 @@ export function initialState(): GameState {
     ordersCompleted: [],
     orderTiers: {},
     expeditions: [],
+    expeditionsCompleted: [],
     trophiesEarned: [],
     artifactsFound: [],
     displayedArtifacts: [],
