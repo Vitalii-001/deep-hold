@@ -3,6 +3,7 @@ import type { AwardType, BuildingId, Cost, GameState, ResourceId, WorkerId } fro
 import type { MiningMethodId } from '../config/miningMethods';
 import { BALANCE } from '../config/balance';
 import { MILESTONES } from '../config/milestones';
+import { bumpOrderMetric } from './orderProgress';
 import { BUILDINGS } from '../config/buildings';
 import { UPGRADES } from '../config/upgrades';
 import { aleStorage, buildingCost, canAfford, payCost, workerCap, workerCost } from './economy';
@@ -111,6 +112,7 @@ export interface GameStore extends GameState {
   toggleDisplayedArtifact: (id: string) => void;
   clearNewAwards: (type?: AwardType) => void;
   mineChunkClick: (layerId: string, totalClicks: number, rng?: () => number) => Cost;
+  completeChunk: () => void;
   claimChunkFind: (layerId: string, rng?: () => number) => FindConfig | null;
   sellResource: (resource: ResourceId, qty: number) => void;
   buyMarketPerk: (perkId: string) => void;
@@ -218,6 +220,18 @@ export const useGame = create<GameStore>()((set, get) => ({
     });
     return reward;
   },
+
+  // A chunk was mined out. Separate from mineChunkClick, which fires on every
+  // click and has no idea which one is the last, and separate from
+  // claimChunkFind, which returns early when no find drops — neither is a
+  // reliable completion hook. Records the chunk and advances any order counting
+  // them; chunks are a click event, not a tick delta, so they cannot ride the
+  // normal progress pipeline.
+  completeChunk: () =>
+    set((s) => ({
+      records: { ...s.records, chunksCompleted: s.records.chunksCompleted + 1 },
+      activeOrders: bumpOrderMetric(s.activeOrders, 'chunksCompleted'),
+    })),
 
   // A mined-out chunk sometimes yields a collectible find (NEW_FEATURES.md §1).
   // Rolled here via the pure helper — the UI passes only the layer; it can at

@@ -210,6 +210,9 @@ export function MineChunks() {
         useGame.getState().completeTutorialStep(BREWERY_STONE_TUTORIAL_ID);
       }
       sfx.coin();
+      // The chunk is out: record it and advance any Royal Order counting
+      // chunks. Separate from the find roll below, which usually comes up empty.
+      useGame.getState().completeChunk();
       // A mined-out chunk sometimes yields a collectible find (§1). Rolled in
       // the store; if one drops, pop its icon here and toast the player.
       const find = useGame.getState().claimChunkFind(chunk.layerId);

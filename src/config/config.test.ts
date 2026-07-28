@@ -155,13 +155,12 @@ test('order ids are unique and ORDER_MAP round-trips', () => {
   for (const o of ORDERS) expect(ORDER_MAP[o.id]).toBe(o);
 });
 
-test('a delivery order asks for exactly what its progress goal measures', () => {
-  const s = initialState();
+test('a delivery order ships less than the work it asks for', () => {
   for (const o of ORDERS) {
     if (!o.deliver) continue;
     const entries = Object.entries(o.deliver);
-    // One resource only: target and deliver are the same number expressed twice,
-    // and they scale together — a second resource would have no target to track.
+    // One resource only: deliver has to line up with the goal's single metric,
+    // and both scale off the same tier factor.
     expect(entries).toHaveLength(1);
     const [rid, amount] = entries[0];
     expect(RESOURCE_IDS).toContain(rid);

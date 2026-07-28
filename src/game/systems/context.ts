@@ -26,6 +26,7 @@ export interface TickContext {
   stoneMined: number;
   oreMined: number;
   goldMined: number;
+  gemsMined: number;
   ingotsSmelted: number;
   caveInTriggered: boolean;
 }
@@ -53,6 +54,7 @@ export function createTickContext(
     stoneMined: 0,
     oreMined: 0,
     goldMined: 0,
+    gemsMined: 0,
     ingotsSmelted: 0,
     caveInTriggered: false,
   };

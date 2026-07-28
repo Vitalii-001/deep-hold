@@ -27,6 +27,7 @@ export function applyMiningSystem(ctx: TickContext): TickContext {
     res[rid as ResourceId] += gained;
     if (rid === 'ore') ctx.oreMined += gained;
     if (rid === 'gold') ctx.goldMined += gained;
+    if (rid === 'gem') ctx.gemsMined += gained;
   }
 
   return ctx;

@@ -21,7 +21,10 @@ export interface GameRecords {
   totalAleConsumed: number;
   longestMerryShiftSec: number;
   currentMerryShiftSec: number;
+  totalStoneMined: number;
   totalOreMined: number;
+  totalGemsMined: number;
+  chunksCompleted: number;
   totalGoldMined: number;
   totalIngotsSmelted: number;
   caveInsSurvived: number;

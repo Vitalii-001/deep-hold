@@ -5,6 +5,7 @@ import { nextLayer } from '../../config/layers';
 import { applyCharterCompletions } from '../charter';
 import { clearInvalidPendingDiscovery, getNextPendingDiscovery, getNextStrangeDiscovery } from '../discoveries';
 import { refillOrders, tickOrders } from '../orders';
+import { advanceOrders, bumpOrderMetric } from '../orderProgress';
 import { tickExpeditions } from '../expeditions';
 import { surveySpeedMult } from '../economy';
 import { finalize, type TickContext } from './context';
@@ -62,6 +63,9 @@ export function applyProgressionSystem(ctx: TickContext): GameState {
         resources,
         surveyProgress: { ...out.surveyProgress, [target.id]: 100 },
         surveyBonuses: { ...out.surveyBonuses, [target.id]: bonus.id },
+        // A finished survey is an event, not a tick delta, so the order that
+        // asks for one is advanced from here rather than by advanceOrders.
+        activeOrders: bumpOrderMetric(out.activeOrders, 'surveysCompleted'),
       };
     } else {
       out = { ...out, surveyProgress: { ...out.surveyProgress, [target.id]: progress } };
@@ -71,6 +75,10 @@ export function applyProgressionSystem(ctx: TickContext): GameState {
   // Royal Orders (Phase 3.2): game-time countdown + expiry, then top up the
   // board. Offline restores activeOrders wholesale (§6.5), so this is a no-op
   // for the player's away time.
+  // Progress first, then the countdown: an order that meets its goal on the
+  // same tick its window closes still counts as done.
+  const advanced = advanceOrders(out.activeOrders, ctx);
+  if (advanced !== out.activeOrders) out = { ...out, activeOrders: advanced };
   const ticked = tickOrders(out, ctx.dt);
   if (ticked) out = { ...out, activeOrders: ticked };
   const refilled = refillOrders(out, ctx.rng);
