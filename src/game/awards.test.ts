@@ -34,7 +34,11 @@ test('displayed artifacts apply only while slotted', () => {
   s.displayedArtifacts = ['ancientTankard', 'stonebeardCompass', 'firstHammerHead'];
   expect(aleStorage(s)).toBeCloseTo(55);
   expect(surveySpeedMult(s)).toBeCloseTo(1.1);
-  expect(statMult(s, 'smelt', NOW)).toBeCloseTo(1.05);
+  // Measure the hammer head's own contribution rather than the absolute
+  // product: a fresh game already carries the milestones behind its starting
+  // depth, and this test is about the artifact, not about those.
+  const unslotted = { ...s, displayedArtifacts: [] };
+  expect(statMult(s, 'smelt', NOW) / statMult(unslotted, 'smelt', NOW)).toBeCloseTo(1.05);
 });
 
 test('new awards can be cleared by type', () => {

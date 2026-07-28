@@ -17,8 +17,12 @@ test('claimBlessing doubles production for 4 hours', () => {
   useGame.getState().claimBlessing(now);
   const s = useGame.getState();
   expect(s.blessingUntil).toBe(now + BALANCE.blessing.durationHours * 3600 * 1000);
-  expect(statMult(s, 'mining', now)).toBeCloseTo(BALANCE.blessing.mult);
-  expect(statMult(s, 'mining', s.blessingUntil + 1)).toBeCloseTo(1); // expired
+  // The blessing's own contribution, not the absolute product: a fresh game
+  // already carries the milestones behind its starting depth.
+  const during = statMult(s, 'mining', now);
+  const expired = statMult(s, 'mining', s.blessingUntil + 1);
+  expect(during / expired).toBeCloseTo(BALANCE.blessing.mult);
+  expect(expired).toBeLessThan(during); // it really does lapse
 });
 
 test('claimAleBarrel adds ale up to storage cap', () => {

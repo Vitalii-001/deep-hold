@@ -10,7 +10,10 @@ import type { GameState } from './types';
 const NOW = 1_000_000_000;
 
 function state(over: Partial<GameState> = {}): GameState {
-  return { ...initialState(), ...over };
+  // milestonesReached is cleared so each forecast assertion measures one rate
+  // rather than inheriting the depth bonuses a fresh game seeds for the shaft
+  // it opens on.
+  return { ...initialState(), milestonesReached: [], ...over };
 }
 
 test('idle hold: no workers, zero rates, no timers', () => {

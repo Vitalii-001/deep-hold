@@ -10,7 +10,15 @@ const never = () => 1;
 function state(over: Partial<GameState> = {}): GameState {
   // Default to a cleared face so descent/production tests aren't blocked by the
   // starting rubble; the rubble gate has its own dedicated tests.
-  const s = { ...initialState(), rubbleProgress: BALANCE.dig.rubbleClearSec, ...over };
+  // milestonesReached is cleared for the same reason: these tests isolate one
+  // multiplier each, so they must not inherit the depth bonuses a fresh game
+  // seeds for the shaft it opens on. Milestone stacking has its own tests.
+  const s = {
+    ...initialState(),
+    rubbleProgress: BALANCE.dig.rubbleClearSec,
+    milestonesReached: [],
+    ...over,
+  };
   s.resources = { ...s.resources, stone: 0 }; // production tests measure output from zero
   return s;
 }
