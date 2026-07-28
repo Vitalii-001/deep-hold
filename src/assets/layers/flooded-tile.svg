@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+  <!--
+    Seamless tile for .layer-flooded (Flooded Caverns, 300-450 m).
+    Read topsoil-tile.svg's header first: same backdrop rules.
+
+    Vocabulary: wet rock. This is the only layer whose signature runs VERTICALLY
+    — water tracks down a wall, it does not bed sideways — so the strata are
+    held back and seepage streaks do the work. Mineral crust where the water has
+    run for a long time, a few standing drips.
+
+    Nothing animates. Moving water on the backdrop would pull the eye off the
+    crew and off whatever mini-game art lands here later; the wetness has to
+    read from value alone.
+
+    No base fill: .layer-flooded keeps its background-color (#38668a).
+    Tiling: streaks that reach an edge are duplicated on the other side. XML
+    comments cannot contain a double hyphen.
+  -->
+  <g>
+    <!-- Faint bedding, kept quieter than other layers so the verticals win -->
+    <g opacity="0.3">
+      <path d="M0 34 C 58 29, 106 39, 154 34 S 214 29, 240 34 L240 56 C 214 61, 160 51, 112 56 S 46 61, 0 56 Z" fill="#3f7398" />
+      <path d="M0 96 C 54 101, 102 91, 150 96 S 214 101, 240 96 L240 116 C 214 121, 160 111, 112 116 S 46 121, 0 116 Z" fill="#2e5675" />
+    </g>
+
+    <!-- Rock masses -->
+    <g opacity="0.2">
+      <polygon points="12,16 58,13 64,44 16,48" fill="#427a9f" />
+      <polygon points="72,15 118,19 112,46 68,42" fill="#2b5170" />
+      <polygon points="126,14 172,17 176,44 130,48" fill="#427a9f" />
+      <polygon points="184,16 228,13 232,44 188,48" fill="#2d5473" />
+      <polygon points="18,74 64,71 70,104 22,108" fill="#2b5170" />
+      <polygon points="78,73 124,77 118,106 74,102" fill="#427a9f" />
+      <polygon points="132,72 178,75 182,104 136,108" fill="#2d5473" />
+      <polygon points="190,74 230,71 234,104 194,108" fill="#3f7398" />
+    </g>
+
+    <!-- Seepage: the signature. Vertical streaks, darker where wet, running
+         the full height so they tile top to bottom. -->
+    <g opacity="0.26">
+      <path d="M28 0 q4 40 -2 80 q-5 44 2 80 l7 0 q-6 -38 -1 -80 q5 -40 1 -80z" fill="#204a68" />
+      <path d="M86 0 q-4 44 2 84 q5 40 -2 76 l6 0 q6 -38 1 -76 q-5 -42 -1 -84z" fill="#204a68" />
+      <path d="M148 0 q5 38 -1 78 q-6 46 1 82 l7 0 q-6 -38 0 -82 q5 -40 0 -78z" fill="#1d4462" />
+      <path d="M204 0 q-3 42 3 82 q5 40 -3 78 l6 0 q7 -38 2 -78 q-5 -40 -2 -82z" fill="#204a68" />
+    </g>
+    <g stroke="#8fc4e0" fill="none" opacity="0.18" stroke-linecap="round">
+      <path d="M31 0 q4 40 -2 80 q-5 44 2 80" stroke-width="1" />
+      <path d="M89 0 q-4 44 2 84 q5 40 -2 76" stroke-width="0.9" />
+      <path d="M151 0 q5 38 -1 78 q-6 46 1 82" stroke-width="1" />
+      <path d="M207 0 q-3 42 3 82 q5 40 -3 78" stroke-width="0.9" />
+    </g>
+
+    <!-- Mineral crust where the water has run longest -->
+    <g fill="#b6d8e8" opacity="0.14">
+      <path d="M24 52 q10 -6 18 2 q6 8 -4 14 q-12 6 -18 -3 q-4 -8 4 -13z" />
+      <path d="M144 110 q10 -6 18 2 q6 8 -4 13 q-12 6 -18 -3 q-4 -7 4 -12z" />
+      <path d="M198 40 q9 -5 16 2 q6 7 -3 12 q-11 6 -16 -3 q-4 -7 3 -11z" />
+    </g>
+
+    <!-- Drips and bubbles -->
+    <g fill="#a8d2e8" opacity="0.28">
+      <ellipse cx="52" cy="42" rx="1.3" ry="2.1" />
+      <ellipse cx="118" cy="88" rx="1.2" ry="2" />
+      <ellipse cx="174" cy="60" rx="1.3" ry="2.2" />
+      <ellipse cx="66" cy="132" rx="1.2" ry="1.9" />
+      <ellipse cx="228" cy="104" rx="1.2" ry="2" />
+      <circle cx="100" cy="34" r="1.2" /><circle cx="162" cy="140" r="1.1" />
+      <circle cx="14" cy="118" r="1.1" /><circle cx="192" cy="20" r="1.2" />
+    </g>
+    <g fill="#1c405c" opacity="0.32">
+      <circle cx="42" cy="98" r="1.1" /><circle cx="108" cy="66" r="1" />
+      <circle cx="176" cy="98" r="1.1" /><circle cx="220" cy="66" r="1" />
+      <circle cx="70" cy="24" r="1" /><circle cx="132" cy="128" r="1.1" />
+      <circle cx="18" cy="146" r="1" /><circle cx="198" cy="148" r="1.1" />
+    </g>
+  </g>
+</svg>

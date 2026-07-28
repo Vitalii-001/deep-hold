@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+  <!--
+    Seamless tile for .layer-coal (Coal Seams, 120-200 m).
+    Read topsoil-tile.svg's header first: same backdrop rules.
+
+    Vocabulary: flat-lying coal seams in shale. Coal beds are the flattest
+    thing in the mine, so the strata here are nearly level — the wave that
+    reads as bedding in soil would read as wrong here. Between them, blocky
+    shale, and the one thing coal has that no other layer does: a dull sheen
+    on the cleat faces where the seam splits.
+
+    This is the darkest layer so far and the trap is contrast: on a #4a443e
+    base, a light stroke that would be invisible over brown turns into a
+    scratch. Every highlight here is under 0.2 opacity.
+
+    No base fill: .layer-coal keeps its background-color (#4a443e).
+    Tiling: seams share y at both edges. XML comments cannot contain a double
+    hyphen.
+  -->
+  <g>
+    <!-- Coal seams: near-level bands, darker than the shale around them -->
+    <g opacity="0.55">
+      <path d="M0 30 C 60 27, 120 33, 180 30 S 228 27, 240 30 L240 48 C 228 51, 180 45, 120 48 S 60 51, 0 48 Z" fill="#26231f" />
+      <path d="M0 74 C 60 77, 120 71, 180 74 S 230 77, 240 74 L240 96 C 230 99, 180 93, 120 96 S 60 99, 0 96 Z" fill="#211e1b" />
+      <path d="M0 120 C 60 117, 120 123, 180 120 S 228 117, 240 120 L240 136 C 228 139, 180 133, 120 136 S 60 139, 0 136 Z" fill="#26231f" />
+    </g>
+
+    <!-- Shale between the seams: blocky, slightly lighter -->
+    <g opacity="0.22">
+      <polygon points="10,52 58,50 62,72 14,74" fill="#5c554c" />
+      <polygon points="68,50 116,53 112,73 66,70" fill="#3e3934" />
+      <polygon points="122,51 170,49 174,71 126,74" fill="#5a534a" />
+      <polygon points="180,52 226,50 230,72 184,74" fill="#403b35" />
+      <polygon points="14,100 62,98 66,118 18,120" fill="#3e3934" />
+      <polygon points="72,99 120,102 116,120 70,117" fill="#5c554c" />
+      <polygon points="126,98 174,100 178,119 130,121" fill="#403b35" />
+      <polygon points="184,100 228,98 232,119 188,121" fill="#585148" />
+      <polygon points="20,8 68,6 72,26 24,28" fill="#544d45" />
+      <polygon points="80,7 128,10 124,27 78,24" fill="#3e3934" />
+      <polygon points="136,6 184,9 188,26 140,28" fill="#544d45" />
+      <!-- edge pair -->
+      <polygon points="-14,100 16,98 20,119 -10,121" fill="#4c463f" />
+      <polygon points="226,100 256,98 260,119 230,121" fill="#4c463f" />
+    </g>
+
+    <!-- Cleat: the vertical splitting planes that only coal has -->
+    <g stroke="#181614" fill="none" opacity="0.4" stroke-linecap="round">
+      <path d="M0 39 C 60 36, 120 42, 180 39 S 230 36, 240 39" stroke-width="1.1" />
+      <path d="M0 85 C 60 88, 120 82, 180 85 S 232 88, 240 85" stroke-width="1.2" />
+      <path d="M0 128 C 60 125, 120 131, 180 128 S 228 125, 240 128" stroke-width="1" />
+      <path d="M34 30 L32 48" stroke-width="0.8" /><path d="M78 31 L80 48" stroke-width="0.8" />
+      <path d="M124 30 L122 48" stroke-width="0.8" /><path d="M168 31 L170 48" stroke-width="0.8" />
+      <path d="M212 30 L210 48" stroke-width="0.8" />
+      <path d="M52 74 L50 96" stroke-width="0.8" /><path d="M98 75 L100 96" stroke-width="0.8" />
+      <path d="M146 74 L144 96" stroke-width="0.8" /><path d="M192 75 L194 96" stroke-width="0.8" />
+      <path d="M40 120 L38 136" stroke-width="0.8" /><path d="M110 121 L112 136" stroke-width="0.8" />
+      <path d="M180 120 L178 136" stroke-width="0.8" />
+    </g>
+
+    <!-- Dull sheen on the cleat faces. Coal's one highlight, kept faint. -->
+    <g stroke="#9a9288" fill="none" opacity="0.14" stroke-linecap="round">
+      <path d="M20 36 C 56 33, 92 39, 128 36" stroke-width="1" />
+      <path d="M64 82 C 100 85, 140 79, 176 82" stroke-width="1" />
+      <path d="M96 125 C 132 122, 168 128, 204 125" stroke-width="0.9" />
+    </g>
+
+    <!-- Coal dust -->
+    <g fill="#14120f" opacity="0.42">
+      <circle cx="28" cy="62" r="1.2" /><circle cx="94" cy="58" r="1.1" />
+      <circle cx="160" cy="64" r="1.2" /><circle cx="218" cy="60" r="1" />
+      <circle cx="40" cy="110" r="1.1" /><circle cx="106" cy="108" r="1.2" />
+      <circle cx="172" cy="112" r="1.1" /><circle cx="16" cy="18" r="1" />
+      <circle cx="150" cy="18" r="1.1" /><circle cx="200" cy="146" r="1.2" />
+      <circle cx="70" cy="148" r="1" /><circle cx="130" cy="150" r="1.1" />
+    </g>
+    <g fill="#8c847a" opacity="0.13">
+      <circle cx="56" cy="66" r="1" /><circle cx="126" cy="60" r="0.9" />
+      <circle cx="190" cy="66" r="1" /><circle cx="76" cy="114" r="0.9" />
+      <circle cx="142" cy="106" r="1" /><circle cx="208" cy="114" r="0.9" />
+    </g>
+  </g>
+</svg>

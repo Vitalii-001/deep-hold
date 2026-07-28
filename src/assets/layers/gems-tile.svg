@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+  <!--
+    Seamless tile for .layer-gems (Gem Hollows, 450-700 m).
+    Read topsoil-tile.svg's header first: same backdrop rules.
+
+    Vocabulary: crystal-lined vugs. Gems grow in cavities, so the structure is
+    pockets in the host rock with crystal linings, joined by thin pegmatite
+    veins — not gems sprinkled evenly across a wall.
+
+    Hardest layer to keep quiet, and the most important one to get right. Gems
+    are the top-tier resource; the Gem Hollows wall must not out-sparkle the
+    gem chunks the player clicks or the artefacts in the King's Hall. So the
+    crystals here are drawn as flat dark facets with only the faintest edge
+    light — the crystal SHAPE carries the read, not brightness.
+
+    No base fill: .layer-gems keeps its background-color (#7b4fa0).
+    Tiling: veins share y at both edges; vug at the left edge is paired on the
+    right. XML comments cannot contain a double hyphen.
+  -->
+  <g>
+    <!-- Host rock -->
+    <g opacity="0.34">
+      <path d="M0 26 C 56 21, 104 31, 152 26 S 212 21, 240 26 L240 52 C 212 57, 158 47, 110 52 S 44 57, 0 52 Z" fill="#69428a" />
+      <path d="M0 64 C 54 69, 102 59, 150 64 S 214 69, 240 64 L240 84 C 214 89, 160 79, 112 84 S 46 89, 0 84 Z" fill="#8a5cb2" />
+      <path d="M0 96 C 50 91, 98 101, 146 96 S 208 91, 240 96 L240 122 C 208 127, 154 117, 106 122 S 42 127, 0 122 Z" fill="#663f86" />
+      <path d="M0 132 C 60 137, 108 127, 158 132 S 212 137, 240 132 L240 148 C 212 153, 162 143, 114 148 S 50 153, 0 148 Z" fill="#87599f" />
+    </g>
+
+    <!-- Vugs: dark cavities where crystals grow.
+
+         First attempt made these large, evenly spaced and high-contrast. Tiled
+         across the mine they became a wallpaper of repeating dark ovals — the
+         same failure the iron seams had, a motif turned into a pattern by the
+         repeat. They are now roughly a third the area, irregular rather than
+         symmetrical, spread at uneven intervals and much closer in value to
+         the host rock, so they read as pockets in the wall instead of as
+         printed shapes. -->
+    <g opacity="0.26">
+      <path d="M38 30 q13 -8 22 0 q8 8 -2 15 q-13 8 -21 -1 q-6 -8 1 -14z" fill="#523067" />
+      <path d="M148 40 q11 -7 19 1 q7 8 -3 14 q-12 7 -18 -2 q-5 -7 2 -13z" fill="#4e2d63" />
+      <path d="M72 104 q12 -8 21 0 q8 8 -3 15 q-13 8 -19 -2 q-5 -7 1 -13z" fill="#523067" />
+      <path d="M190 114 q10 -6 17 1 q6 7 -3 12 q-11 6 -16 -2 q-4 -6 2 -11z" fill="#4c2c60" />
+      <path d="M108 66 q10 -6 17 1 q6 7 -3 12 q-11 6 -16 -2 q-4 -6 2 -11z" fill="#4e2d63" />
+      <!-- edge pair -->
+      <path d="M-10 88 q12 -7 20 0 q7 8 -2 14 q-12 7 -19 -1 q-5 -8 1 -13z" fill="#4e2d63" />
+      <path d="M230 88 q12 -7 20 0 q7 8 -2 14 q-12 7 -19 -1 q-5 -8 1 -13z" fill="#4e2d63" />
+    </g>
+
+    <!-- Crystal linings. Small, few, flat facets and no glow: the shape does
+         the work, never brightness. The gems the player clicks and the ones in
+         the King's Hall must always out-sparkle the wall. -->
+    <g opacity="0.3">
+      <polygon points="45,40 48,32 51,40 48,45" fill="#8d60b8" />
+      <polygon points="52,42 55,33 58,42 55,47" fill="#7d51a8" />
+      <polygon points="154,50 157,42 160,50 157,55" fill="#7d51a8" />
+      <polygon points="161,52 164,44 167,52 164,57" fill="#8d60b8" />
+      <polygon points="79,114 82,106 85,114 82,119" fill="#8d60b8" />
+      <polygon points="86,116 89,108 92,116 89,121" fill="#7d51a8" />
+      <polygon points="195,122 198,115 201,122 198,127" fill="#7d51a8" />
+      <polygon points="114,76 117,69 120,76 117,81" fill="#8d60b8" />
+    </g>
+    <g stroke="#b791d8" fill="none" opacity="0.14" stroke-linecap="round">
+      <path d="M48 32 L51 40" stroke-width="0.7" /><path d="M164 44 L167 52" stroke-width="0.7" />
+      <path d="M82 106 L85 114" stroke-width="0.7" /><path d="M117 69 L120 76" stroke-width="0.6" />
+    </g>
+
+    <!-- Pegmatite veins joining the vugs -->
+    <g stroke="#a982cc" fill="none" opacity="0.22" stroke-linecap="round">
+      <path d="M0 60 C 44 50, 88 70, 132 60 S 206 48, 240 60" stroke-width="1.5" />
+      <path d="M0 128 C 46 118, 90 138, 136 128 S 208 116, 240 128" stroke-width="1.3" />
+      <path d="M96 52 L104 78 L96 100" stroke-width="1" />
+      <path d="M204 62 L212 88 L204 108" stroke-width="0.9" />
+      <path d="M30 62 L22 86 L30 106" stroke-width="0.9" />
+    </g>
+
+    <!-- Sparse mineral specks -->
+    <g fill="#c9a6e8" opacity="0.24">
+      <circle cx="26" cy="42" r="1.2" /><circle cx="112" cy="36" r="1.1" />
+      <circle cx="206" cy="44" r="1.2" /><circle cx="48" cy="86" r="1.1" />
+      <circle cx="130" cy="90" r="1.2" /><circle cx="222" cy="94" r="1" />
+      <circle cx="60" cy="146" r="1.1" /><circle cx="146" cy="142" r="1.2" />
+    </g>
+    <g fill="#3f2555" opacity="0.34">
+      <circle cx="18" cy="66" r="1.1" /><circle cx="92" cy="70" r="1" />
+      <circle cx="164" cy="66" r="1.1" /><circle cx="230" cy="70" r="1" />
+      <circle cx="38" cy="126" r="1" /><circle cx="120" cy="150" r="1.1" />
+      <circle cx="212" cy="18" r="1" /><circle cx="82" cy="16" r="1.1" />
+    </g>
+  </g>
+</svg>

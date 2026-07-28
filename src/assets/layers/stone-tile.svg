@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+  <!--
+    Seamless tile for .layer-stone (25-50 m). Companion to topsoil-tile.svg;
+    read that file's header first, the same rules apply.
+
+    Same treatment, different geology. Soil is uneven tone plus soft bedding;
+    rock is BLOCKS AND JOINTS. So the vocabulary changes:
+
+      - strata run flatter and straighter than the soil's, because rock beds
+        do not slump
+      - the mottling is blocky and quadrilateral, not lobed: masses of stone
+        separated by joints, each catching slightly different light
+      - thin dark fracture lines run between and through the blocks. These are
+        what actually say "stone" rather than "grey soil"
+      - grit is sparser, because rock sheds less of it
+
+    Still backdrop art: caves and mini-game props get placed on top, so no
+    bright facets and low contrast throughout. Grey is unforgiving here — the
+    same opacity that reads as subtle over brown reads as dirty over grey, so
+    every value sits closer to the base than in the topsoil tile.
+
+    No base fill: .layer-stone keeps its background-color (#8a8a8a) underneath.
+
+    Tiling: strata and fracture lines start and end at the same y at x=0 and
+    x=240. The top and bottom 12 px stay plain, which hides the horizontal
+    join.
+
+    Note for editors: XML comments cannot contain a double hyphen.
+  -->
+
+  <g>
+
+    <!-- Bedding planes. Flatter than the topsoil's waves: shallow control
+         points, so the rock reads as laid down under pressure. -->
+    <g opacity="0.42">
+      <path d="M0 26 C 60 21, 100 31, 150 26 S 210 21, 240 26 L240 50 C 210 55, 160 45, 110 50 S 40 55, 0 50 Z" fill="#9a9a9a" />
+      <path d="M0 58 C 55 63, 105 53, 155 58 S 215 63, 240 58 L240 74 C 215 79, 165 69, 115 74 S 45 79, 0 74 Z" fill="#787878" />
+      <path d="M0 88 C 50 83, 95 93, 145 88 S 205 83, 240 88 L240 112 C 205 117, 155 107, 105 112 S 40 117, 0 112 Z" fill="#949494" />
+      <path d="M0 122 C 60 127, 110 117, 160 122 S 210 127, 240 122 L240 140 C 210 145, 165 135, 115 140 S 50 145, 0 140 Z" fill="#7c7c7c" />
+    </g>
+
+    <!-- Jointed blocks: straight-edged quadrilaterals, sized unevenly, packed
+         with visible gaps between them. Quadrilaterals on purpose — a lobed
+         blob would read as soil again. -->
+    <g opacity="0.26">
+      <polygon points="14,16 62,13 66,38 18,41" fill="#a0a0a0" />
+      <polygon points="72,14 118,17 114,40 68,37" fill="#727272" />
+      <polygon points="124,12 172,15 176,36 128,39" fill="#9a9a9a" />
+      <polygon points="182,16 226,12 230,38 186,40" fill="#767676" />
+
+      <polygon points="8,54 48,50 54,76 12,79" fill="#787878" />
+      <polygon points="58,52 106,55 102,78 54,74" fill="#a0a0a0" />
+      <polygon points="112,50 158,53 162,77 116,80" fill="#747474" />
+      <polygon points="168,54 214,50 218,76 172,79" fill="#9c9c9c" />
+
+      <polygon points="20,92 66,89 70,116 24,118" fill="#9a9a9a" />
+      <polygon points="76,90 124,93 120,117 72,114" fill="#767676" />
+      <polygon points="130,88 176,91 180,115 134,118" fill="#a0a0a0" />
+      <polygon points="186,92 228,89 232,116 190,118" fill="#787878" />
+
+      <polygon points="30,128 78,125 82,148 34,150" fill="#7a7a7a" />
+      <polygon points="88,126 136,129 132,150 84,147" fill="#9c9c9c" />
+      <polygon points="142,124 190,127 194,149 146,151" fill="#767676" />
+
+      <!-- edge pair: a block straddling the left/right join -->
+      <polygon points="-16,92 14,90 18,117 -12,119" fill="#9a9a9a" />
+      <polygon points="224,92 254,90 258,117 228,119" fill="#9a9a9a" />
+    </g>
+
+    <!-- Joints and fractures. The load-bearing detail of this tile: thin, dark,
+         mostly following the block edges, a few cutting across. -->
+    <g stroke="#4f4f4f" fill="none" stroke-linecap="round" opacity="0.34">
+      <path d="M0 45 C 60 41, 120 49, 180 45 S 230 41, 240 45" stroke-width="1.1" />
+      <path d="M0 84 C 55 88, 115 80, 170 84 S 225 88, 240 84" stroke-width="1.2" />
+      <path d="M0 120 C 65 116, 125 124, 185 120 S 232 116, 240 120" stroke-width="1" />
+      <path d="M68 14 L64 40 L70 52" stroke-width="0.9" />
+      <path d="M124 12 L128 38 L120 50" stroke-width="0.9" />
+      <path d="M180 16 L184 38 L176 54" stroke-width="0.8" />
+      <path d="M50 52 L56 76 L48 90" stroke-width="0.9" />
+      <path d="M110 54 L114 78 L106 92" stroke-width="0.8" />
+      <path d="M168 52 L164 76 L172 90" stroke-width="0.9" />
+      <path d="M74 92 L70 114 L78 126" stroke-width="0.8" />
+      <path d="M132 90 L136 116 L128 128" stroke-width="0.9" />
+      <path d="M188 92 L184 116 L192 126" stroke-width="0.8" />
+    </g>
+
+    <!-- A little chalky highlight along a few joint faces, kept very low so it
+         suggests a cut edge without becoming a facet. -->
+    <g stroke="#b4b4b4" fill="none" stroke-linecap="round" opacity="0.2">
+      <path d="M18 42 C 60 38, 110 46, 160 42" stroke-width="1" />
+      <path d="M24 116 C 70 112, 120 120, 170 116" stroke-width="1" />
+      <path d="M58 76 C 92 79, 130 73, 160 76" stroke-width="0.9" />
+    </g>
+
+    <!-- Grit. Sparser than the topsoil's: rock sheds less loose material. -->
+    <g fill="#5c5c5c" opacity="0.3">
+      <circle cx="34" cy="30" r="1.1" /><circle cx="96" cy="24" r="1" />
+      <circle cx="158" cy="30" r="1.1" /><circle cx="212" cy="26" r="1" />
+      <circle cx="26" cy="66" r="1" /><circle cx="88" cy="70" r="1.1" />
+      <circle cx="146" cy="64" r="1" /><circle cx="202" cy="68" r="1.1" />
+      <circle cx="42" cy="104" r="1.1" /><circle cx="104" cy="100" r="1" />
+      <circle cx="164" cy="106" r="1.1" /><circle cx="220" cy="102" r="1" />
+      <circle cx="56" cy="138" r="1" /><circle cx="118" cy="142" r="1.1" />
+      <circle cx="178" cy="138" r="1" />
+    </g>
+    <g fill="#b8b8b8" opacity="0.22">
+      <circle cx="62" cy="34" r="1" /><circle cx="126" cy="28" r="0.9" />
+      <circle cx="188" cy="34" r="1" /><circle cx="14" cy="72" r="0.9" />
+      <circle cx="120" cy="68" r="1" /><circle cx="176" cy="72" r="0.9" />
+      <circle cx="70" cy="108" r="1" /><circle cx="196" cy="110" r="0.9" />
+      <circle cx="90" cy="146" r="1" /><circle cx="150" cy="134" r="0.9" />
+    </g>
+
+  </g>
+</svg>

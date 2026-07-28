@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+  <!--
+    Seamless tile for .layer-iron (Iron Veins, 75-120 m).
+    Read topsoil-tile.svg's header first: same backdrop rules.
+
+    Vocabulary: banded ironstone. Ore does not sit in blobs, it runs in seams,
+    so this tile is built around diagonal veins cutting the bedding, with rust
+    bleeding out either side of them. Blocky masses between the veins, the way
+    the stone tile does it, because this is still rock.
+
+    The ore itself is the warmest value here but stays muted. A bright ore
+    streak would fight the Smelter and chunk icons that sit in front.
+
+    No base fill: .layer-iron keeps its background-color (#9c6b4f).
+    Tiling: veins enter and leave at matching y. XML comments cannot contain a
+    double hyphen.
+  -->
+  <g>
+    <!-- Bedding -->
+    <g opacity="0.38">
+      <path d="M0 26 C 58 21, 104 31, 152 26 S 212 21, 240 26 L240 50 C 212 55, 158 45, 110 50 S 44 55, 0 50 Z" fill="#ac7a5b" />
+      <path d="M0 60 C 54 65, 102 55, 150 60 S 214 65, 240 60 L240 78 C 214 83, 160 73, 112 78 S 46 83, 0 78 Z" fill="#855841" />
+      <path d="M0 92 C 50 87, 98 97, 146 92 S 208 87, 240 92 L240 116 C 208 121, 154 111, 106 116 S 42 121, 0 116 Z" fill="#a87657" />
+      <path d="M0 126 C 60 131, 108 121, 158 126 S 212 131, 240 126 L240 142 C 212 147, 162 137, 114 142 S 50 147, 0 142 Z" fill="#82553e" />
+    </g>
+
+    <!-- Rock masses between the seams -->
+    <g opacity="0.22">
+      <polygon points="12,18 56,14 62,40 16,44" fill="#b07f60" />
+      <polygon points="70,16 116,20 110,42 66,38" fill="#7d5139" />
+      <polygon points="126,14 172,18 176,38 130,42" fill="#ab7a5b" />
+      <polygon points="184,18 228,14 232,40 188,42" fill="#7f533b" />
+      <polygon points="18,86 64,82 70,110 22,114" fill="#7d5139" />
+      <polygon points="78,84 124,88 118,112 74,108" fill="#b07f60" />
+      <polygon points="132,82 178,86 182,110 136,114" fill="#7f533b" />
+      <polygon points="190,86 230,82 234,110 194,114" fill="#a87657" />
+    </g>
+
+    <!-- Ore seams: the signature.
+
+         First attempt drew these as a wide filled zigzag with even spacing and
+         a constant angle. Tiled across the mine it stopped reading as ore and
+         became a chevron border — the repeat turned a motif into decoration.
+         The fix is irregularity: the seams wander, change thickness along
+         their length, branch at uneven intervals, and never hold one angle for
+         long. They are also much thinner and fainter, because a seam wide
+         enough to notice at a glance is a seam that competes with the ore
+         chunks the player actually clicks. -->
+    <g stroke="#a83f24" fill="none" opacity="0.22" stroke-linecap="round">
+      <path d="M0 72 C 22 62, 34 76, 58 66 C 78 58, 88 72, 110 64 C 134 55, 148 70, 172 60 C 194 51, 214 66, 240 56" stroke-width="2.4" />
+      <path d="M0 130 C 26 122, 38 136, 64 126 C 86 118, 98 132, 122 122 C 146 113, 158 128, 184 118 C 206 110, 222 124, 240 116" stroke-width="2" />
+      <path d="M0 34 C 30 28, 46 40, 76 32 C 104 25, 118 38, 146 30 C 176 22, 200 34, 240 26" stroke-width="1.5" />
+    </g>
+    <g stroke="#c2542f" fill="none" opacity="0.18" stroke-linecap="round">
+      <path d="M34 70 C 42 82, 38 94, 46 104" stroke-width="1.1" />
+      <path d="M112 64 C 118 78, 112 88, 120 100" stroke-width="0.9" />
+      <path d="M186 58 C 194 70, 188 82, 196 94" stroke-width="1" />
+      <path d="M64 126 C 70 138, 64 146, 70 156" stroke-width="0.9" />
+      <path d="M148 30 C 154 42, 148 50, 156 60" stroke-width="0.8" />
+      <path d="M212 120 C 218 132, 212 142, 220 152" stroke-width="0.9" />
+    </g>
+
+    <!-- Rust bleed following the seams, very soft and offset from them so the
+         two do not read as one thick stripe -->
+    <g stroke="#d4633a" fill="none" opacity="0.1" stroke-linecap="round">
+      <path d="M0 66 C 22 56, 34 70, 58 60 C 78 52, 88 66, 110 58 C 134 49, 148 64, 172 54 C 194 45, 214 60, 240 50" stroke-width="7" />
+      <path d="M0 136 C 26 128, 38 142, 64 132 C 86 124, 98 138, 122 128 C 146 119, 158 134, 184 124 C 206 116, 222 130, 240 122" stroke-width="6" />
+    </g>
+
+    <!-- Ore specks and grit -->
+    <g fill="#c2542f" opacity="0.3">
+      <circle cx="38" cy="58" r="1.3" /><circle cx="104" cy="52" r="1.1" />
+      <circle cx="172" cy="60" r="1.2" /><circle cx="76" cy="122" r="1.2" />
+      <circle cx="148" cy="118" r="1.1" /><circle cx="214" cy="126" r="1.3" />
+    </g>
+    <g fill="#5e3a26" opacity="0.34">
+      <circle cx="24" cy="32" r="1.1" /><circle cx="88" cy="28" r="1" />
+      <circle cx="156" cy="34" r="1.1" /><circle cx="220" cy="30" r="1" />
+      <circle cx="34" cy="100" r="1" /><circle cx="110" cy="96" r="1.1" />
+      <circle cx="182" cy="102" r="1" /><circle cx="58" cy="148" r="1.1" />
+      <circle cx="130" cy="144" r="1" /><circle cx="200" cy="150" r="1.1" />
+    </g>
+  </g>
+</svg>

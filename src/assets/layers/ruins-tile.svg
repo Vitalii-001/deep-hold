@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+  <!--
+    Seamless tile for .layer-ruins (Ancient Ruins, 1000 m and below).
+    Read topsoil-tile.svg's header first: same backdrop rules.
+
+    Vocabulary: the only MADE layer. Everything above this is geology; here the
+    wall is cut masonry, so the structure is coursed blocks with mortar joints,
+    running-bond offset course to course. A few blocks have slipped or cracked,
+    and faint carved marks survive on two of them.
+
+    This is the last layer in v1 and the payoff of the whole descent, so it
+    earns one thing no other tile gets: a trace of teal rune-light in the
+    joints. It stays very low — the wall should whisper that something built
+    this, and leave the actual reveal to the Sealed Gate discovery and to
+    whatever mini-game art is placed here later.
+
+    No base fill: .layer-ruins keeps its background-color (#3f4f5f).
+    Tiling: courses run edge to edge and the bond offset is consistent, so
+    blocks continue across the vertical join. XML comments cannot contain a
+    double hyphen.
+  -->
+  <g>
+    <!-- Coursed masonry: four courses, running bond. Blocks are drawn as flat
+         fills with no highlight, then separated by mortar lines below. -->
+    <g opacity="0.24">
+      <rect x="0" y="8" width="56" height="30" fill="#4a5c6e" />
+      <rect x="60" y="8" width="52" height="30" fill="#374654" />
+      <rect x="116" y="8" width="58" height="30" fill="#4a5c6e" />
+      <rect x="178" y="8" width="62" height="30" fill="#39485a" />
+
+      <rect x="0" y="42" width="30" height="32" fill="#374654" />
+      <rect x="34" y="42" width="58" height="32" fill="#4a5c6e" />
+      <rect x="96" y="42" width="54" height="32" fill="#39485a" />
+      <rect x="154" y="42" width="56" height="32" fill="#4a5c6e" />
+      <rect x="214" y="42" width="26" height="32" fill="#374654" />
+
+      <rect x="0" y="78" width="60" height="30" fill="#39485a" />
+      <rect x="64" y="78" width="54" height="30" fill="#4a5c6e" />
+      <rect x="122" y="78" width="56" height="30" fill="#374654" />
+      <rect x="182" y="78" width="58" height="30" fill="#4a5c6e" />
+
+      <rect x="0" y="112" width="34" height="34" fill="#4a5c6e" />
+      <rect x="38" y="112" width="56" height="34" fill="#374654" />
+      <rect x="98" y="112" width="52" height="34" fill="#4a5c6e" />
+      <rect x="154" y="112" width="58" height="34" fill="#39485a" />
+      <rect x="216" y="112" width="24" height="34" fill="#374654" />
+    </g>
+
+    <!-- Mortar joints -->
+    <g stroke="#222c36" fill="none" opacity="0.42">
+      <path d="M0 40 H240" stroke-width="1.6" />
+      <path d="M0 76 H240" stroke-width="1.6" />
+      <path d="M0 110 H240" stroke-width="1.6" />
+      <path d="M0 148 H240" stroke-width="1.4" />
+      <path d="M0 6 H240" stroke-width="1.4" />
+      <path d="M58 8 V38 M114 8 V38 M176 8 V38" stroke-width="1.3" />
+      <path d="M32 42 V74 M94 42 V74 M152 42 V74 M212 42 V74" stroke-width="1.3" />
+      <path d="M62 78 V108 M120 78 V108 M180 78 V108" stroke-width="1.3" />
+      <path d="M36 112 V146 M96 112 V146 M152 112 V146 M214 112 V146" stroke-width="1.3" />
+    </g>
+
+    <!-- Age: cracks across a few blocks, one slipped stone -->
+    <g stroke="#1c242c" fill="none" opacity="0.34" stroke-linecap="round">
+      <path d="M20 12 L28 24 L22 36" stroke-width="0.9" />
+      <path d="M130 44 L138 58 L132 72" stroke-width="0.9" />
+      <path d="M196 82 L204 94 L198 106" stroke-width="0.8" />
+      <path d="M70 116 L78 130 L72 144" stroke-width="0.9" />
+      <path d="M162 14 L172 26" stroke-width="0.8" />
+    </g>
+    <g opacity="0.16">
+      <polygon points="96,44 150,44 150,50 96,52" fill="#202932" />
+      <polygon points="38,112 94,112 94,118 38,120" fill="#202932" />
+    </g>
+
+    <!-- Carved marks, barely legible. Two only. -->
+    <g stroke="#5d7386" fill="none" opacity="0.2" stroke-linecap="round">
+      <path d="M46 52 L46 64 M40 58 L52 58 M43 68 L49 68" stroke-width="1.2" />
+      <path d="M136 88 L142 96 L136 104 M132 96 L146 96" stroke-width="1.1" />
+    </g>
+
+    <!-- Rune-light in the joints. The one hint that this place is not dead. -->
+    <g stroke="#40c8be" fill="none" opacity="0.13" stroke-linecap="round">
+      <path d="M34 42 V74" stroke-width="1.4" />
+      <path d="M120 78 V108" stroke-width="1.2" />
+      <path d="M0 110 H62" stroke-width="1.1" />
+      <path d="M176 8 V38" stroke-width="1.2" />
+    </g>
+    <g fill="#40c8be" opacity="0.2">
+      <circle cx="34" cy="58" r="1.2" /><circle cx="120" cy="94" r="1.1" />
+      <circle cx="176" cy="24" r="1.2" /><circle cx="48" cy="110" r="1" />
+      <circle cx="212" cy="130" r="1.1" />
+    </g>
+
+    <!-- Dust in the joints -->
+    <g fill="#1a222a" opacity="0.3">
+      <circle cx="80" cy="40" r="1.1" /><circle cx="168" cy="76" r="1" />
+      <circle cx="24" cy="76" r="1.1" /><circle cx="200" cy="110" r="1" />
+      <circle cx="108" cy="148" r="1.1" /><circle cx="146" cy="6" r="1" />
+    </g>
+  </g>
+</svg>

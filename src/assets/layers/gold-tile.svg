@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+  <!--
+    Seamless tile for .layer-gold (Gold Seams, 200-300 m).
+    Read topsoil-tile.svg's header first: same backdrop rules.
+
+    Vocabulary: gold in a quartz matrix. The signature is a network of pale
+    quartz stringers branching through darker host rock, with gold sitting in
+    the stringers, not scattered loose through the wall.
+
+    Restraint matters most on this layer. Gold is the reward colour — it is the
+    Crown icon, the resource chip and the proclamation border — so a wall that
+    glitters competes with the UI telling the player they earned something. The
+    flecks here are small, few, and duller than any gold in the interface.
+
+    No base fill: .layer-gold keeps its background-color (#b8933f).
+    Tiling: stringers enter and leave at matching y. XML comments cannot
+    contain a double hyphen.
+  -->
+  <g>
+    <!-- Host rock: darker, blockier than the base -->
+    <g opacity="0.36">
+      <path d="M0 24 C 56 19, 104 29, 152 24 S 212 19, 240 24 L240 52 C 212 57, 158 47, 110 52 S 44 57, 0 52 Z" fill="#8f7130" />
+      <path d="M0 62 C 54 67, 102 57, 150 62 S 214 67, 240 62 L240 82 C 214 87, 160 77, 112 82 S 46 87, 0 82 Z" fill="#a5843a" />
+      <path d="M0 94 C 50 89, 98 99, 146 94 S 208 89, 240 94 L240 120 C 208 125, 154 115, 106 120 S 42 125, 0 120 Z" fill="#8b6d2e" />
+      <path d="M0 128 C 60 133, 108 123, 158 128 S 212 133, 240 128 L240 144 C 212 149, 162 139, 114 144 S 50 149, 0 144 Z" fill="#a3823a" />
+    </g>
+    <g opacity="0.2">
+      <polygon points="14,14 60,11 66,38 18,42" fill="#7e6329" />
+      <polygon points="74,13 120,17 114,40 70,36" fill="#ab8a3e" />
+      <polygon points="128,12 174,15 178,38 132,42" fill="#7e6329" />
+      <polygon points="186,14 230,11 234,38 190,42" fill="#a8873c" />
+      <polygon points="20,88 66,85 72,114 24,118" fill="#ab8a3e" />
+      <polygon points="80,87 126,90 120,116 76,112" fill="#7e6329" />
+      <polygon points="134,86 180,89 184,114 138,118" fill="#a8873c" />
+      <polygon points="192,88 232,85 236,114 196,118" fill="#7e6329" />
+    </g>
+
+    <!-- Quartz stringers: pale, branching, the thing gold actually lives in -->
+    <g stroke="#dcc98e" fill="none" opacity="0.3" stroke-linecap="round">
+      <path d="M0 56 C 40 44, 76 66, 118 54 S 196 42, 240 56" stroke-width="2.2" />
+      <path d="M0 124 C 44 112, 84 132, 128 120 S 202 110, 240 124" stroke-width="2" />
+      <path d="M46 50 L60 28 L54 12" stroke-width="1.4" />
+      <path d="M132 52 L146 30 L140 14" stroke-width="1.3" />
+      <path d="M206 48 L218 28" stroke-width="1.2" />
+      <path d="M74 60 L84 84 L78 106" stroke-width="1.3" />
+      <path d="M162 58 L172 82 L166 104" stroke-width="1.2" />
+      <path d="M28 130 L38 148" stroke-width="1.1" />
+      <path d="M180 126 L192 146" stroke-width="1.1" />
+    </g>
+    <g stroke="#f0e2b4" fill="none" opacity="0.16" stroke-linecap="round">
+      <path d="M0 54 C 40 42, 76 64, 118 52 S 196 40, 240 54" stroke-width="0.9" />
+      <path d="M0 122 C 44 110, 84 130, 128 118 S 202 108, 240 122" stroke-width="0.8" />
+    </g>
+
+    <!-- Gold, only in the stringers. Small, few, duller than the UI's gold. -->
+    <g fill="#d9ac36" opacity="0.42">
+      <circle cx="38" cy="49" r="1.6" /><circle cx="92" cy="58" r="1.3" />
+      <circle cx="150" cy="49" r="1.5" /><circle cx="212" cy="51" r="1.2" />
+      <circle cx="60" cy="127" r="1.4" /><circle cx="116" cy="121" r="1.6" />
+      <circle cx="172" cy="115" r="1.3" /><circle cx="222" cy="121" r="1.4" />
+      <circle cx="58" cy="30" r="1.1" /><circle cx="144" cy="32" r="1.2" />
+      <circle cx="82" cy="86" r="1.2" /><circle cx="170" cy="84" r="1.1" />
+    </g>
+
+    <!-- Grit -->
+    <g fill="#6a5220" opacity="0.32">
+      <circle cx="24" cy="72" r="1.1" /><circle cx="98" cy="76" r="1" />
+      <circle cx="166" cy="70" r="1.1" /><circle cx="226" cy="76" r="1" />
+      <circle cx="44" cy="104" r="1" /><circle cx="126" cy="100" r="1.1" />
+      <circle cx="200" cy="104" r="1" /><circle cx="70" cy="152" r="1.1" />
+      <circle cx="148" cy="150" r="1" /><circle cx="16" cy="34" r="1" />
+    </g>
+  </g>
+</svg>
