@@ -66,11 +66,45 @@ test('mining method keeps working offline but cave-ins never fire', () => {
 
 test('royal order timers pause offline', () => {
   const s = miners(2);
-  s.activeOrders = [{ templateId: 'wallStone', remainingSec: 120, tier: 0 }];
+  s.activeOrders = [{ templateId: 'wallStone', remainingSec: 120, tier: 0, target: 800, progress: 0 }];
   const { state, summary } = simulateOffline(s, 3600, NOW);
-  expect(state.activeOrders).toEqual([{ templateId: 'wallStone', remainingSec: 120, tier: 0 }]);
+  expect(state.activeOrders).toEqual([
+    { templateId: 'wallStone', remainingSec: 120, tier: 0, target: 800, progress: 0 },
+  ]);
   expect(summary.ordersPaused).toBe(1);
   expect(summary.events.some((e) => e.includes('Royal Orders'))).toBe(true);
+});
+
+test('an action order is frozen across an absence: same progress, same timer', () => {
+  // The player left at 70/200 with 3:42 on the clock and must find exactly that
+  // on return. Freezing is not implemented anywhere — it falls out of
+  // simulateOffline restoring activeOrders after the simulation, which is why
+  // progress lives on the order rather than as a diff against a record. This
+  // test exists to make that structural dependency impossible to break quietly.
+  const s = miners(4);
+  s.workers.brewer = 2;
+  s.activeOrders = [{ templateId: 'feastAle', remainingSec: 222, tier: 0, target: 200, progress: 70 }];
+
+  const { state } = simulateOffline(s, 6 * 3600, NOW);
+
+  const order = state.activeOrders.find((o) => o.templateId === 'feastAle')!;
+  expect(order.progress).toBe(70); // six hours of brewing count for nothing here
+  expect(order.remainingSec).toBe(222); // and the window did not burn down
+  // ...while the ale itself was very much brewed.
+  expect(state.records.totalAleBrewed).toBeGreaterThan(s.records.totalAleBrewed);
+});
+
+test('a state order may finish while the player is away', () => {
+  // The other half of the split, and the reason it exists: the player comes
+  // back to one big thing already done plus live work still to do.
+  const s = miners(8);
+  s.depth = 100;
+  s.activeOrders = [{ templateId: 'pushDeep', remainingSec: 600, tier: 0, target: 105, progress: 0 }];
+
+  const { state } = simulateOffline(s, 6 * 3600, NOW);
+
+  expect(state.depth).toBeGreaterThan(105); // depth is read live, so the goal is met
+  expect(state.activeOrders[0].remainingSec).toBe(600); // the timer still paused
 });
 
 test('return timers mature by wall-clock while offline', () => {
