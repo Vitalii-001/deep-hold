@@ -242,3 +242,11 @@ test('v9 orders are migrated with a target and zeroed progress', () => {
   // not against a fresh game: 300 m rounds up to 375, not to 75.
   expect(loaded.activeOrders[1].target).toBe(375);
 });
+
+test('v10 saves gain an empty trade board and no caravan', () => {
+  mem.set(SAVE_KEY, JSON.stringify({ version: 10, savedAt: 1, state: { depth: 200, crowns: 40 } }));
+  const loaded = loadGame()!.state;
+  expect(loaded.tradeOffers).toEqual([]);
+  expect(loaded.caravan).toBeNull();
+  expect(loaded.crowns).toBe(40); // Crowns already banked are not taken away
+});

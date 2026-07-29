@@ -78,6 +78,8 @@ export function initialState(): GameState {
     artifactsFound: [],
     displayedArtifacts: [],
     findsCollected: [],
+    tradeOffers: [],
+    caravan: null,
     crowns: 0,
     marketPerks: [],
     lastDailyClaimMs: 0,

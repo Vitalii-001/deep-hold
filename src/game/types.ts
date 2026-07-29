@@ -53,6 +53,33 @@ export interface ActiveOrder {
   progress: number;
 }
 
+// A trade offer on the board. `demand` and `rewardCrowns` are resolved once,
+// when the offer is generated, and never move afterwards — a later upgrade
+// makes the contract easier, which is intended rather than a leak to patch.
+export interface TradeOffer {
+  id: string; // unique per generated offer, so a redraw cannot collide
+  templateId: string;
+  demand: Cost;
+  rewardCrowns: number;
+  travelSec: number;
+}
+
+// The single caravan; null when it is at the post. Contract runs and surplus
+// runs share it, so sending one is always a choice about what it should carry.
+//
+// Unlike a Royal Order this keeps counting down while the player is away: the
+// goods are already gone and only time is left to spend. offline.ts restores
+// activeOrders after its simulation for exactly the opposite reason.
+export interface Caravan {
+  kind: 'contract' | 'surplus';
+  templateId?: string; // contract runs only — collect redraws that slot
+  offerId?: string;
+  label: string; // frozen at send time so the card still reads right on return
+  cargo: Cost;
+  rewardCrowns: number;
+  remainingSec: number;
+}
+
 export interface Expedition {
   templateId: string;
   remainingSec: number; // return timer; progresses live and while offline
@@ -93,6 +120,8 @@ export interface GameState {
   artifactsFound: string[]; // discovered artifacts available for display
   displayedArtifacts: string[]; // max 3, only these grant bonuses
   findsCollected: string[]; // collectible finds dug up (Collection tab; full layer set = bonus)
+  tradeOffers: TradeOffer[]; // Trading Post board; offers do not expire, only the collected slot redraws
+  caravan: Caravan | null; // the one caravan — contract runs and surplus runs share it
   crowns: number; // Trading Post currency (§3) — earned by selling surplus, never a ResourceId
   marketPerks: string[]; // purchased Market perk ids (§3); their modifier effect also lands in permanentBonuses
   lastDailyClaimMs: number; // wall-clock ms of the last Daily Crown Grant claim (§4); 0 = never
