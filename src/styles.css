@@ -265,6 +265,48 @@ button.active {
 /* Mine Shaft headframe ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â tall tower just right of the entrance. */
 .mine-shaft-building { left: 70%; transform: translateX(-50%);     bottom: calc(-5% - 1px); }
 .mine-shaft-building img { height: 100px; }
+/* Smelter anchors the left of the strip, opposite the brewery. Sized between
+   the shaft and the brewery so the skyline steps down toward both edges. */
+/* 16%, not 12%: further left the bellows and anvil land behind a tree trunk in
+   the surface backdrop and stop reading. */
+.smelter-building { left: 16%; transform: translateX(-50%); bottom: -7px; z-index: 1; }
+.smelter-building img { height: 84px; }
+.smelter-building .build-burst { bottom: 34px; }
+/* Chimney steam, mounted over the sprite rather than inside it: it has to stop
+   when nothing is being smelted, and app CSS cannot reach into an <img>.
+   Percentages are the chimney mouths in the sprite's own viewBox — the note in
+   smelter-animated_v1.svg names them and must move with them. */
+.smelter-steam { position: absolute; inset: 0; pointer-events: none; }
+/* Each puff is a three-lobed cloud, not a bare circle: a lone filled dot read
+   as a bubble rather than smoke. Cream fill + warm grey outline is the same
+   language as the brewery's chimney smoke, so the two roofs match. The
+   overlapping outlines inside a cloud are deliberate — the brewery does it too
+   and it is what makes them read as drawn rather than blurred. */
+.smelter-puff {
+  position: absolute; width: 13px; height: 13px; border-radius: 50%;
+  background: #fff8e8; border: 2px solid #b7a995;
+  opacity: 0; animation: smelterPuff 3.6s ease-out infinite;
+}
+.smelter-puff::before,
+.smelter-puff::after {
+  content: ''; position: absolute; border-radius: 50%;
+  background: #fff8e8; border: 2px solid #b7a995;
+}
+.smelter-puff::before { width: 10px; height: 10px; left: -8px; top: 2px; }
+.smelter-puff::after { width: 8px; height: 8px; left: 10px; top: 1px; }
+.puff-l1 { left: 30.5%; top: 12.5%; }
+.puff-l2 { left: 30.5%; top: 12.5%; animation-delay: -1.8s; }
+.puff-r1 { left: 53.5%; top: 19%; animation-delay: -0.9s; }
+.puff-r2 { left: 53.5%; top: 19%; animation-delay: -2.7s; }
+@keyframes smelterPuff {
+  0% { transform: translate(-50%, 6px) scale(0.45); opacity: 0; }
+  20% { opacity: 0.8; }
+  62% { opacity: 0.5; }
+  100% { transform: translate(-24%, -34px) scale(1.35); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .smelter-puff { animation: none; opacity: 0.4; transform: translate(-50%, -10px); }
+}
 /* Brewery sits farther back on the surface line: right side, smaller than the shaft. */
 .brewery-building { left: 91%; transform: translateX(-50%); bottom: -9px; z-index: 1; }
 .brewery-building img { height: 75px; }
@@ -2314,6 +2356,8 @@ button.active {
   .mine-shaft-building img { height: 50px; }
   .brewery-building { bottom: 8px; }
   .brewery-building img { height: 37px; }
+  .smelter-building img { height: 42px; }
+  .smelter-puff { width: 7px; height: 7px; }
   .mine-dwarf .dwarf { height: 30px; }
   .miner-sprite { --fw: 46px; }
   .mine-dwarf { bottom: -30px; }

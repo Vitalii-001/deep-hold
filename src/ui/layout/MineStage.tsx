@@ -13,6 +13,7 @@ import { ProclamationBanner } from '../events/ProclamationBanner';
 import mineEntranceSprite from '../../assets/buildings/main-entrance_v1.svg';
 import mineShaftSprite from '../../assets/buildings/deep-hold-mine-shaft-animated.svg';
 import brewerySprite from '../../assets/buildings/brewery-animated_v1.svg';
+import smelterSprite from '../../assets/buildings/smelter-animated_v1.svg';
 import noAleSprite from '../../assets/characters/no_ale_sprite.webp';
 
 // Strike picketers: three miners leave the shaft and sit by the entrance.
@@ -41,6 +42,12 @@ export function MineStage() {
   const striking = useGame(isStriking); // re-renders only when the strike state flips
   const mineShaft = useGame((s) => s.buildings.mineShaft);
   const brewery = useGame((s) => s.buildings.brewery);
+  const smelter = useGame((s) => s.buildings.smelter);
+  // Steam only while metal is genuinely being smelted. applyProcessingSystem
+  // converts nothing without a smith or without ore, so a cold furnace with a
+  // full stockpile of ingots correctly sits quiet. Coarse boolean so the strip
+  // does not re-render on every tick's fractional ore change.
+  const smelting = useGame((s) => s.buildings.smelter >= 1 && s.workers.smith >= 1 && s.resources.ore >= 2);
   const pushToast = useUi((u) => u.pushToast);
   const followDepth = useMineCamera((c) => c.followDepth);
   const follow = useMineCamera((c) => c.follow);
@@ -49,8 +56,10 @@ export function MineStage() {
   // Fire the construction burst on an in-session build (not on a loaded save).
   const [buildKey, setBuildKey] = useState(0);
   const [breweryBuildKey, setBreweryBuildKey] = useState(0);
+  const [smelterBuildKey, setSmelterBuildKey] = useState(0);
   const prevShaft = useRef<number | null>(null);
   const prevBrewery = useRef<number | null>(null);
+  const prevSmelter = useRef<number | null>(null);
   useEffect(() => {
     if (prevShaft.current === null) {
       prevShaft.current = mineShaft;
@@ -80,6 +89,17 @@ export function MineStage() {
     }
     prevBrewery.current = brewery;
   }, [brewery]);
+
+  useEffect(() => {
+    if (prevSmelter.current === null) {
+      prevSmelter.current = smelter;
+      return;
+    }
+    if (smelter > prevSmelter.current) {
+      setSmelterBuildKey((k) => k + 1);
+    }
+    prevSmelter.current = smelter;
+  }, [smelter]);
 
   return (
     <section className="mine-stage">
@@ -132,6 +152,43 @@ export function MineStage() {
             />
             {breweryBuildKey > 0 && (
               <div className="build-burst" key={breweryBuildKey} aria-hidden="true">
+                {DEBRIS.map((d, i) => (
+                  <span
+                    key={i}
+                    className={`debris ${d.kind}`}
+                    style={{ '--dx': `${d.dx}px`, '--dy': `${d.dy}px`, '--rot': `${d.rot}deg` } as unknown as CSSProperties}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Smelter takes the left of the strip — the entrance, shaft and brewery
+            all sit centre-right, so the surface reads as a settlement spreading
+            out from the mine rather than a row pushed to one side. */}
+        {smelter >= 1 && (
+          <div className="surface-building smelter-building" title="Smelter">
+            <img
+              src={smelterSprite}
+              alt="Smelter"
+              draggable={false}
+              className={smelterBuildKey > 0 ? 'built-pop' : ''}
+            />
+            {/* Steam is a DOM layer rather than part of the sprite: it must stop
+                when nothing is being smelted, and app CSS cannot reach inside an
+                <img>. Percentages track the chimney mouths — see the note in
+                smelter-animated_v1.svg. */}
+            {smelting && (
+              <div className="smelter-steam" aria-hidden="true">
+                <span className="smelter-puff puff-l1" />
+                <span className="smelter-puff puff-l2" />
+                <span className="smelter-puff puff-r1" />
+                <span className="smelter-puff puff-r2" />
+              </div>
+            )}
+            {smelterBuildKey > 0 && (
+              <div className="build-burst" key={smelterBuildKey} aria-hidden="true">
                 {DEBRIS.map((d, i) => (
                   <span
                     key={i}

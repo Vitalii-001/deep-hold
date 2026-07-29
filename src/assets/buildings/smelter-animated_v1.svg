@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Deep Hold Smelter</title>
+  <desc id="desc">Simplified light-cartoon dwarf smelter with a stone blast furnace, twin brick chimneys, a glowing forge mouth, a copper crucible pouring molten metal, a bellows and a stack of ingots.</desc>
+
+  <!--
+    Companion to brewery-animated_v1.svg and deep-hold-mine-shaft-animated.svg:
+    same 512 viewBox, same #3F2818 outline at stroke-width 8, same shared
+    gradient names, same ground-shadow ellipse and gold rivets.
+
+    Unlike the brewery, the chimney steam is NOT in this file. It only rises
+    while metal is actually being smelted, and a sprite mounted as <img> cannot
+    be reached by the app's CSS — so the steam is a DOM layer over the sprite
+    (.smelter-steam in styles.css), positioned on the two chimney mouths below.
+    Chimney mouth centres, as a fraction of this viewBox, for that layer:
+      left  chimney  x 30.5%  y 12.5%
+      right chimney  x 53.5%  y 19.0%
+    Move a chimney here and those two numbers move with it.
+  -->
+
+  <defs>
+    <style>
+      /* The furnace burns whenever the smelter stands — a built forge is a lit
+         forge. Only the chimney steam is conditional, and that lives in the app
+         (see the note above), because app CSS cannot reach in here.
+         Two rates on purpose: the flame licks quickly, the glow it throws on
+         the surrounding stone breathes slowly. One rate for both reads as a
+         blinking light rather than as fire. */
+      .forge-flame {
+        transform-box: fill-box;
+        transform-origin: center bottom;
+        animation: deep-hold-forge-flame 0.85s ease-in-out infinite alternate;
+        will-change: transform, opacity;
+      }
+      .forge-flame-b {
+        animation-duration: 1.15s;
+        animation-delay: -0.4s;
+      }
+      .forge-glow {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: deep-hold-forge-glow 1.9s ease-in-out infinite alternate;
+      }
+      .forge-ember {
+        transform-box: fill-box;
+        animation: deep-hold-forge-ember 2.6s ease-out infinite;
+      }
+      .forge-ember-2 { animation-delay: -1.3s; }
+
+      @keyframes deep-hold-forge-flame {
+        0%   { transform: scaleY(0.86) scaleX(1.04) translateY(3px); opacity: 0.86; }
+        100% { transform: scaleY(1.1) scaleX(0.95) translateY(-2px); opacity: 1; }
+      }
+      @keyframes deep-hold-forge-glow {
+        0%   { opacity: 0.72; transform: scale(0.97); }
+        100% { opacity: 1; transform: scale(1.03); }
+      }
+      @keyframes deep-hold-forge-ember {
+        0%   { transform: translate(0, 0) scale(0.9); opacity: 0; }
+        20%  { opacity: 0.9; }
+        100% { transform: translate(6px, -46px) scale(0.3); opacity: 0; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .forge-flame, .forge-glow, .forge-ember { animation: none; }
+        .forge-ember { opacity: 0; }
+      }
+    </style>
+
+    <linearGradient id="smWoodPanel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9B6033"/>
+      <stop offset="1" stop-color="#55301C"/>
+    </linearGradient>
+    <linearGradient id="smWoodBeam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D58C3B"/>
+      <stop offset="0.55" stop-color="#A8642E"/>
+      <stop offset="1" stop-color="#70401F"/>
+    </linearGradient>
+    <linearGradient id="smGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE07A"/>
+      <stop offset="0.55" stop-color="#F3B72B"/>
+      <stop offset="1" stop-color="#B86F16"/>
+    </linearGradient>
+    <linearGradient id="smStone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F1DFC0"/>
+      <stop offset="1" stop-color="#B79F7C"/>
+    </linearGradient>
+    <linearGradient id="smBrick" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C98A5B"/>
+      <stop offset="1" stop-color="#8A4F2C"/>
+    </linearGradient>
+    <linearGradient id="smCopper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFD36B"/>
+      <stop offset="0.36" stop-color="#D98225"/>
+      <stop offset="0.72" stop-color="#A94B1C"/>
+      <stop offset="1" stop-color="#6E2E18"/>
+    </linearGradient>
+    <radialGradient id="smForge" cx="0.5" cy="0.62" r="0.62">
+      <stop offset="0" stop-color="#FFF3B0"/>
+      <stop offset="0.4" stop-color="#FFB13B"/>
+      <stop offset="0.78" stop-color="#E8541B"/>
+      <stop offset="1" stop-color="#8A2A0E"/>
+    </radialGradient>
+    <linearGradient id="smMolten" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF0A0"/>
+      <stop offset="0.5" stop-color="#FFAE33"/>
+      <stop offset="1" stop-color="#E0561A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="256" cy="462" rx="212" ry="24" fill="#3F2818" opacity="0.22"/>
+
+  <!-- warm glow thrown on the ground by the open furnace -->
+  <ellipse cx="212" cy="440" rx="118" ry="26" fill="#FFAE33" opacity="0.2"/>
+
+  <g stroke="#3F2818" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- left chimney: taller, brick with timber bands -->
+    <path d="M132 78H188L182 214H138Z" fill="url(#smBrick)"/>
+    <path d="M124 62H196V90H124Z" fill="url(#smWoodBeam)"/>
+    <path d="M137 118H183M139 156H181M141 190H179" fill="none" stroke="#6E3E22" stroke-width="5"/>
+
+    <!-- right chimney: shorter, stone -->
+    <path d="M248 116H298L293 216H253Z" fill="url(#smStone)"/>
+    <path d="M241 100H305V126H241Z" fill="url(#smWoodBeam)"/>
+    <path d="M252 152H294M254 186H292" fill="none" stroke="#8B775D" stroke-width="5"/>
+
+    <!-- furnace stack shoulder tying the chimneys into the body -->
+    <path d="M112 214H322L332 268H104Z" fill="url(#smStone)"/>
+
+    <!-- main furnace body -->
+    <path d="M96 268H340L352 438H86Z" fill="url(#smStone)"/>
+    <!-- banded stonework -->
+    <path d="M100 316H346M96 372H350" fill="none" stroke="#3F2818" stroke-width="18"/>
+    <path d="M100 316H346M96 372H350" fill="none" stroke="#A9A39A" stroke-width="9"/>
+
+    <!-- forge mouth: the arch, its glow, and the fire inside -->
+    <path d="M150 438V366Q150 320 214 320Q278 320 278 366V438Z" fill="#4A2B18"/>
+    <path class="forge-glow" d="M162 438V370Q162 332 214 332Q266 332 266 370V438Z" fill="url(#smForge)" stroke="none"/>
+    <g stroke="none">
+      <!-- two flames at different rates so the fire never pulses as one block -->
+      <path class="forge-flame" d="M190 438Q178 404 198 380Q194 408 212 392Q206 418 222 402Q218 428 232 438Z" fill="#FFE07A" opacity="0.95"/>
+      <path class="forge-flame forge-flame-b" d="M214 438Q206 412 222 394Q220 414 234 402Q230 422 242 438Z" fill="#FFF3B0" opacity="0.85"/>
+    </g>
+    <!-- embers drifting up out of the mouth -->
+    <g stroke="none" fill="#FFC04A">
+      <circle class="forge-ember" cx="206" cy="366" r="4"/>
+      <circle class="forge-ember forge-ember-2" cx="230" cy="372" r="3"/>
+    </g>
+    <!-- fire bars -->
+    <path d="M168 424H262M180 402H250" fill="none" stroke="#6B3A1C" stroke-width="7" opacity="0.85"/>
+
+    <!-- molten runoff channel into a mould -->
+    <path d="M278 396H326L332 418H284Z" fill="url(#smMolten)"/>
+    <path d="M320 418 356 440" fill="none" stroke="url(#smMolten)" stroke-width="11"/>
+
+    <!-- copper crucible on a timber frame, right side -->
+    <path d="M352 300Q358 266 392 256Q426 266 432 300Z" fill="url(#smCopper)"/>
+    <path d="M340 296H444V324H340Z" fill="url(#smWoodPanel)"/>
+    <path d="M348 320H436L444 424H340Z" fill="url(#smWoodPanel)"/>
+    <path d="M344 358H440M341 400H443" fill="none" stroke="#3F2818" stroke-width="16"/>
+    <path d="M344 358H440M341 400H443" fill="none" stroke="#A9A39A" stroke-width="8"/>
+    <!-- pour spout with a molten trickle -->
+    <path d="M352 286 322 300" fill="none" stroke="url(#smCopper)" stroke-width="14"/>
+    <path d="M330 300Q322 320 328 338" fill="none" stroke="url(#smMolten)" stroke-width="9"/>
+
+    <!-- bellows on the left, feeding the furnace -->
+    <path d="M28 340 84 318 92 380 34 398Z" fill="url(#smWoodPanel)"/>
+    <path d="M32 352 88 334M32 372 90 356" fill="none" stroke="#6A3B1F" stroke-width="6"/>
+    <path d="M92 350H120V368H92Z" fill="url(#smCopper)"/>
+    <path d="M40 316 62 296" fill="none" stroke="#7A4B2A" stroke-width="9"/>
+
+    <!-- anvil -->
+    <path d="M62 438V420H52L74 402H128L120 420H110V438Z" fill="#8A8279"/>
+    <path d="M52 418H128" fill="none" stroke="#5C554D" stroke-width="5"/>
+
+    <!-- stack of finished ingots -->
+    <g fill="url(#smGold)">
+      <path d="M366 438 380 420H438L450 438Z"/>
+      <path d="M376 418 388 402H430L442 418Z"/>
+      <path d="M386 400 396 386H424L434 400Z"/>
+    </g>
+
+    <!-- ground stones -->
+    <g fill="url(#smStone)">
+      <path d="M56 444 80 424 106 432 118 452H50Z"/>
+      <path d="M140 448 166 428 192 436 200 454H134Z"/>
+      <path d="M282 450 306 430 330 438 338 455H276Z"/>
+    </g>
+  </g>
+
+  <!-- gold rivets on the furnace bands, matching the brewery's -->
+  <g fill="url(#smGold)" stroke="#8A531A" stroke-width="3">
+    <circle cx="120" cy="316" r="6"/><circle cx="223" cy="316" r="6"/><circle cx="326" cy="316" r="6"/>
+    <circle cx="116" cy="372" r="6"/><circle cx="223" cy="372" r="6"/><circle cx="330" cy="372" r="6"/>
+    <circle cx="358" cy="358" r="5"/><circle cx="426" cy="358" r="5"/>
+  </g>
+</svg>
