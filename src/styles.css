@@ -269,12 +269,12 @@ button.active {
    the shaft and the brewery so the skyline steps down toward both edges. */
 /* 16%, not 12%: further left the bellows and anvil land behind a tree trunk in
    the surface backdrop and stop reading. */
-.smelter-building { left: 11%; transform: translateX(-42%); bottom: -10px; z-index: 1; }
+.smelter-building { left: 21%; transform: translateX(-42%); bottom: -10px; z-index: 1; }
 .smelter-building img { height: 97px; }
 .smelter-building .build-burst { bottom: 34px; }
 /* Trading Post fills the gap between the smelter (16%) and the entrance (40%).
    Slightly shorter than the smelter so the two do not read as twin blocks. */
-.trading-post-building { left: 28%; transform: translateX(-50%); bottom: -6px; z-index: 1; }
+.trading-post-building { left: 12%; transform: translateX(-50%); bottom: -6px; z-index: 1; }
 .trading-post-building img { height: 76px; }
 .trading-post-building .build-burst { bottom: 30px; }
 /* Brewery sits farther back on the surface line: right side, smaller than the shaft. */
@@ -2502,5 +2502,46 @@ button.active {
 }
 
 
-
-
+/* ---------- Trading Post modal (2026-07-29) ----------
+   Opened from the Trading Post sprite on the surface, not from the King's Hall:
+   the building exists, so the market belongs in it. */
+.trading-post-modal { max-width: 560px; width: min(94vw, 560px); }
+.trading-post-building { cursor: pointer; }
+/* The global button:active transform would replace the centring translate and
+   shove the sprite sideways — same guard the mine entrance needs. */
+.trading-post-building:active:not(:disabled) { transform: translateX(-50%); }
+.tp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.tp-head h2 { display: flex; align-items: center; gap: 6px; }
+.tp-tabs { display: flex; gap: 6px; margin: 10px 0 12px; flex-wrap: wrap; }
+.tp-tabs button { position: relative; padding: 5px 12px; font-size: 0.82rem; }
+.tp-tabs button.active { background: linear-gradient(180deg, var(--gold-light), var(--gold)); color: var(--wood-dark); }
+/* A returned caravan is the one thing worth a dot: it is the retention beat the
+   whole feature is built around. */
+.tp-tab-dot {
+  position: absolute; top: 3px; right: 4px; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--danger); border: 1px solid var(--gold-light);
+}
+.tp-tab-body { display: flex; flex-direction: column; gap: 10px; max-height: 58vh; overflow: auto; }
+.tp-contract h3, .tp-caravan h3 { font-size: 0.95rem; margin: 2px 0 4px; }
+.tp-busy { color: var(--gold-dark); font-weight: 700; }
+.tp-warn { color: var(--warning); font-weight: 700; }
+.tp-caravan.ready { border-color: var(--success); }
+.tp-surplus { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.tp-surplus-row {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 7px 9px; border-radius: 9px;
+  background: var(--panel-strong); border: 1px solid var(--wood);
+}
+.tp-surplus-res { display: flex; align-items: center; gap: 5px; font-weight: 700; }
+.tp-surplus-row .mini-action { margin-left: auto; }
+@media (max-width: 760px) {
+  .tp-tab-body { max-height: none; }
+  .tp-surplus-row .mini-action { margin-left: 0; width: 100%; }
+}
+/* `.modal button { width: 100% }` is the house rule for stacked modal actions,
+   which is right for a confirm dialog and wrong for a tab strip — it stacked the
+   three tabs into full-width blocks and stretched the close ✕ across the header.
+   Overridden only where the layout is horizontal. */
+.trading-post-modal .tp-tabs button { width: auto; margin-top: 0; flex: 1 1 0; }
+.trading-post-modal .tp-head button { width: auto; margin-top: 0; padding: 4px 11px; }
+.trading-post-modal .tp-surplus-row button { width: auto; margin-top: 0; }

@@ -48,6 +48,8 @@ export interface UiStore {
   creditsOpen: boolean;
   settingsOpen: boolean;
   kingsHallOpen: boolean;
+  tradingPostOpen: boolean;
+  tradingPostTab: 'contracts' | 'caravan' | 'merchant';
   kingsHallTab: string | null; // pending tab to open at (consumed by the modal)
   kingsHallAnchor: string | null; // pending element id to scroll to
   adPlaying: boolean; // rewarded ad in flight: sim paused, audio muted, UI blocked
@@ -60,6 +62,8 @@ export interface UiStore {
   dismissProclamation: (id: number) => void;
   setActivePanel: (p: ActivePanel) => void;
   setCreditsOpen: (v: boolean) => void;
+  openTradingPost: (tab?: 'contracts' | 'caravan' | 'merchant') => void;
+  closeTradingPost: () => void;
   setSettingsOpen: (v: boolean) => void;
   openKingsHall: (tab?: string, anchorId?: string) => void;
   consumeKingsHallNav: () => void; // modal calls this after honoring tab/anchor
@@ -80,6 +84,8 @@ export const useUi = create<UiStore>()((set) => ({
   creditsOpen: false,
   settingsOpen: false,
   kingsHallOpen: false,
+  tradingPostOpen: false,
+  tradingPostTab: 'contracts',
   kingsHallTab: null,
   kingsHallAnchor: null,
   adPlaying: false,
@@ -110,6 +116,11 @@ export const useUi = create<UiStore>()((set) => ({
     }),
   consumeKingsHallNav: () => set({ kingsHallTab: null, kingsHallAnchor: null }),
   closeKingsHall: () => set({ kingsHallOpen: false, kingsHallTab: null, kingsHallAnchor: null }),
+  // Guarded like openKingsHall: onClick={openTradingPost} would otherwise
+  // hand a DOM event straight into the tab.
+  openTradingPost: (tab) =>
+    set({ tradingPostOpen: true, tradingPostTab: typeof tab === 'string' ? tab : 'contracts' }),
+  closeTradingPost: () => set({ tradingPostOpen: false }),
   setAdPlaying: (v) => set({ adPlaying: v }),
   openConfirmation: (request) => set({ confirmation: request }),
   closeConfirmation: () => set({ confirmation: null }),

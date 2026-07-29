@@ -46,6 +46,7 @@ export function MineStage() {
   const smelter = useGame((s) => s.buildings.smelter);
   const tradingPost = useGame((s) => s.buildings.tradingPost);
   const pushToast = useUi((u) => u.pushToast);
+  const openTradingPost = useUi((u) => u.openTradingPost);
   const followDepth = useMineCamera((c) => c.followDepth);
   const follow = useMineCamera((c) => c.follow);
   const jumpToSurface = useMineCamera((c) => c.jumpToSurface);
@@ -202,7 +203,12 @@ export function MineStage() {
         {/* Trading Post sits between the smelter and the mine entrance: the
             market belongs where the ore comes out and the ingots are made. */}
         {tradingPost >= 1 && (
-          <div className="surface-building trading-post-building" title="Trading Post">
+          <button
+            type="button"
+            className="surface-building trading-post-building"
+            title="Trading Post — contracts and caravans"
+            onClick={() => openTradingPost()}
+          >
             <img
               src={tradingPostSprite}
               alt="Trading Post"
@@ -220,7 +226,7 @@ export function MineStage() {
                 ))}
               </div>
             )}
-          </div>
+          </button>
         )}
 
         {/* Future surface buildings will occupy these slots (see ART_CONTRACT.md). */}

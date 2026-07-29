@@ -136,13 +136,24 @@ export function collectCaravan(s: GameState, rng: () => number): GameState {
 // Ship Surplus: same caravan, shorter trip, worse rate. Only stone and ore ship
 // in bulk — gold and gems are never liquidated by a single button, because they
 // gate late goals and a mis-click there is expensive.
+// How much would actually leave on the next surplus run: the free surplus,
+// capped by the wagon. Exported so the panel can show the figure before the
+// player commits, rather than re-deriving the capacity formula in the UI.
+export function surplusShipment(s: GameState, resource: ResourceId): number {
+  if (!SURPLUS.shippable.includes(resource)) return 0;
+  const capacity = Math.max(
+    SURPLUS.cargoMinUnits,
+    Math.floor(rateFor(s, resource) * SURPLUS.cargoSec),
+  );
+  return Math.min(surplusOf(s, resource), capacity);
+}
+
 export function shipSurplus(s: GameState, resource: ResourceId): GameState {
   if (s.caravan) return s;
   if (!SURPLUS.shippable.includes(resource)) return s;
 
   const rate = rateFor(s, resource);
-  const capacity = Math.max(SURPLUS.cargoMinUnits, Math.floor(rate * SURPLUS.cargoSec));
-  const units = Math.min(surplusOf(s, resource), capacity);
+  const units = surplusShipment(s, resource);
   if (units <= 0) return s;
 
   // How long the hold would take to mine this cargo, priced at the same
