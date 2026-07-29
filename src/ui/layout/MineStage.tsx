@@ -14,6 +14,7 @@ import mineEntranceSprite from '../../assets/buildings/main-entrance_v1.svg';
 import mineShaftSprite from '../../assets/buildings/deep-hold-mine-shaft-animated.svg';
 import brewerySprite from '../../assets/buildings/brewery-animated_v1.svg';
 import smelterSprite from '../../assets/buildings/smelter-animated_v1.svg';
+import tradingPostSprite from '../../assets/buildings/trading-post-animated_v1.svg';
 import noAleSprite from '../../assets/characters/no_ale_sprite.webp';
 
 // Strike picketers: three miners leave the shaft and sit by the entrance.
@@ -43,11 +44,7 @@ export function MineStage() {
   const mineShaft = useGame((s) => s.buildings.mineShaft);
   const brewery = useGame((s) => s.buildings.brewery);
   const smelter = useGame((s) => s.buildings.smelter);
-  // Steam only while metal is genuinely being smelted. applyProcessingSystem
-  // converts nothing without a smith or without ore, so a cold furnace with a
-  // full stockpile of ingots correctly sits quiet. Coarse boolean so the strip
-  // does not re-render on every tick's fractional ore change.
-  const smelting = useGame((s) => s.buildings.smelter >= 1 && s.workers.smith >= 1 && s.resources.ore >= 2);
+  const tradingPost = useGame((s) => s.buildings.tradingPost);
   const pushToast = useUi((u) => u.pushToast);
   const followDepth = useMineCamera((c) => c.followDepth);
   const follow = useMineCamera((c) => c.follow);
@@ -57,9 +54,11 @@ export function MineStage() {
   const [buildKey, setBuildKey] = useState(0);
   const [breweryBuildKey, setBreweryBuildKey] = useState(0);
   const [smelterBuildKey, setSmelterBuildKey] = useState(0);
+  const [tradingPostBuildKey, setTradingPostBuildKey] = useState(0);
   const prevShaft = useRef<number | null>(null);
   const prevBrewery = useRef<number | null>(null);
   const prevSmelter = useRef<number | null>(null);
+  const prevTradingPost = useRef<number | null>(null);
   useEffect(() => {
     if (prevShaft.current === null) {
       prevShaft.current = mineShaft;
@@ -100,6 +99,17 @@ export function MineStage() {
     }
     prevSmelter.current = smelter;
   }, [smelter]);
+
+  useEffect(() => {
+    if (prevTradingPost.current === null) {
+      prevTradingPost.current = tradingPost;
+      return;
+    }
+    if (tradingPost > prevTradingPost.current) {
+      setTradingPostBuildKey((k) => k + 1);
+    }
+    prevTradingPost.current = tradingPost;
+  }, [tradingPost]);
 
   return (
     <section className="mine-stage">
@@ -175,20 +185,32 @@ export function MineStage() {
               draggable={false}
               className={smelterBuildKey > 0 ? 'built-pop' : ''}
             />
-            {/* Steam is a DOM layer rather than part of the sprite: it must stop
-                when nothing is being smelted, and app CSS cannot reach inside an
-                <img>. Percentages track the chimney mouths — see the note in
-                smelter-animated_v1.svg. */}
-            {smelting && (
-              <div className="smelter-steam" aria-hidden="true">
-                <span className="smelter-puff puff-l1" />
-                <span className="smelter-puff puff-l2" />
-                <span className="smelter-puff puff-r1" />
-                <span className="smelter-puff puff-r2" />
-              </div>
-            )}
             {smelterBuildKey > 0 && (
               <div className="build-burst" key={smelterBuildKey} aria-hidden="true">
+                {DEBRIS.map((d, i) => (
+                  <span
+                    key={i}
+                    className={`debris ${d.kind}`}
+                    style={{ '--dx': `${d.dx}px`, '--dy': `${d.dy}px`, '--rot': `${d.rot}deg` } as unknown as CSSProperties}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Trading Post sits between the smelter and the mine entrance: the
+            market belongs where the ore comes out and the ingots are made. */}
+        {tradingPost >= 1 && (
+          <div className="surface-building trading-post-building" title="Trading Post">
+            <img
+              src={tradingPostSprite}
+              alt="Trading Post"
+              draggable={false}
+              className={tradingPostBuildKey > 0 ? 'built-pop' : ''}
+            />
+            {tradingPostBuildKey > 0 && (
+              <div className="build-burst" key={tradingPostBuildKey} aria-hidden="true">
                 {DEBRIS.map((d, i) => (
                   <span
                     key={i}

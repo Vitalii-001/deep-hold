@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Deep Hold Trading Post</title>
+  <desc id="desc">Simplified light-cartoon dwarf trading post with a striped awning, a laden counter, balance scales, an open chest of crowns, crates and barrels, and a pennant on a pole.</desc>
+
+  <!--
+    Companion to smelter-animated_v1.svg, brewery-animated_v1.svg and
+    deep-hold-mine-shaft-animated.svg: same 512 viewBox, same #3F2818 outline at
+    stroke-width 8, same shared gradient palette, ground-shadow ellipse and gold
+    rivets.
+
+    Everything animated lives in this file, as it does in the smelter: the asset
+    stays complete when mounted as an <img>, which app CSS cannot reach into.
+
+    Motion here is cloth and coin rather than fire and smoke — the awning
+    breathes, the pennant snaps, and the crowns glint. All of it is slow: this
+    building sits next to a furnace that flickers quickly, and two fast rhythms
+    side by side read as flicker rather than as life.
+  -->
+
+  <defs>
+    <style>
+      .tp-awning {
+        transform-box: fill-box;
+        transform-origin: center top;
+        animation: deep-hold-tp-awning 3.6s ease-in-out infinite alternate;
+        will-change: transform;
+      }
+      .tp-pennant {
+        transform-box: fill-box;
+        transform-origin: left center;
+        animation: deep-hold-tp-pennant 1.9s ease-in-out infinite alternate;
+        will-change: transform;
+      }
+      .tp-sign {
+        transform-box: fill-box;
+        transform-origin: center top;
+        animation: deep-hold-tp-sign 4.2s ease-in-out infinite alternate;
+      }
+      .tp-glint {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: deep-hold-tp-glint 2.8s ease-in-out infinite;
+      }
+      .tp-glint-2 { animation-delay: -0.9s; }
+      .tp-glint-3 { animation-delay: -1.8s; }
+
+      @keyframes deep-hold-tp-awning {
+        0%   { transform: scaleY(0.985) skewX(-0.6deg); }
+        100% { transform: scaleY(1.015) skewX(0.6deg); }
+      }
+      @keyframes deep-hold-tp-pennant {
+        0%   { transform: skewY(-5deg) scaleX(0.96); }
+        100% { transform: skewY(5deg) scaleX(1.02); }
+      }
+      @keyframes deep-hold-tp-sign {
+        0%   { transform: rotate(-2.4deg); }
+        100% { transform: rotate(2.4deg); }
+      }
+      @keyframes deep-hold-tp-glint {
+        0%, 62%, 100% { opacity: 0; transform: scale(0.5); }
+        76%           { opacity: 1; transform: scale(1); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .tp-awning, .tp-pennant, .tp-sign, .tp-glint { animation: none; }
+        .tp-glint { opacity: 0.85; }
+      }
+    </style>
+
+    <linearGradient id="tpWoodPanel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9B6033"/>
+      <stop offset="1" stop-color="#55301C"/>
+    </linearGradient>
+    <linearGradient id="tpWoodBeam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D58C3B"/>
+      <stop offset="0.55" stop-color="#A8642E"/>
+      <stop offset="1" stop-color="#70401F"/>
+    </linearGradient>
+    <linearGradient id="tpGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE07A"/>
+      <stop offset="0.55" stop-color="#F3B72B"/>
+      <stop offset="1" stop-color="#B86F16"/>
+    </linearGradient>
+    <linearGradient id="tpStone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F1DFC0"/>
+      <stop offset="1" stop-color="#B79F7C"/>
+    </linearGradient>
+    <linearGradient id="tpCanvas" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF8E8"/>
+      <stop offset="1" stop-color="#D9C6A4"/>
+    </linearGradient>
+    <linearGradient id="tpCloth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8E4BB8"/>
+      <stop offset="1" stop-color="#5B2C7D"/>
+    </linearGradient>
+    <linearGradient id="tpSack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D8C08C"/>
+      <stop offset="1" stop-color="#A38650"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="256" cy="462" rx="206" ry="24" fill="#3F2818" opacity="0.22"/>
+
+  <g stroke="#3F2818" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- pennant pole, right side, behind the stall -->
+    <path d="M446 132V440" fill="none" stroke="#7A4B2A" stroke-width="12"/>
+    <g class="tp-pennant">
+      <path d="M446 142H366L392 172L366 202H446Z" fill="url(#tpCloth)"/>
+      <path d="M400 158H430M398 186H428" fill="none" stroke="#C79BE8" stroke-width="6" opacity="0.7"/>
+    </g>
+    <circle cx="446" cy="126" r="11" fill="url(#tpGold)"/>
+
+    <!-- back wall of the stall -->
+    <path d="M104 214H396V440H104Z" fill="url(#tpWoodPanel)"/>
+    <path d="M132 222V434M196 222V434M260 222V434M324 222V434" fill="none" stroke="#6A3B1F" stroke-width="6" opacity="0.7"/>
+
+    <!-- shelf of stock against the back wall -->
+    <path d="M120 300H380" fill="none" stroke="#3F2818" stroke-width="18"/>
+    <path d="M120 300H380" fill="none" stroke="url(#tpWoodBeam)" stroke-width="9"/>
+    <g>
+      <path d="M138 298V262H172V298Z" fill="url(#tpSack)"/>
+      <path d="M186 298V254H214V298Z" fill="url(#tpStone)"/>
+      <path d="M228 298V266H258V298Z" fill="url(#tpSack)"/>
+      <path d="M272 298V250H300V298Z" fill="url(#tpCloth)"/>
+      <path d="M314 298V268H346V298Z" fill="url(#tpStone)"/>
+    </g>
+
+    <!-- awning: striped canvas with a scalloped edge -->
+    <g class="tp-awning">
+      <path d="M74 210 118 146H382L426 210Z" fill="url(#tpCanvas)"/>
+      <g fill="url(#tpCloth)" opacity="0.9" stroke="none">
+        <path d="M148 146H190L154 210H100Z"/>
+        <path d="M232 146H274L256 210H202Z"/>
+        <path d="M316 146H358L358 210H304Z"/>
+      </g>
+      <path d="M74 210 118 146H382L426 210Z" fill="none"/>
+      <!-- scalloped hem -->
+      <path d="M74 210Q88 232 102 210Q116 232 130 210Q144 232 158 210Q172 232 186 210Q200 232 214 210Q228 232 242 210Q256 232 270 210Q284 232 298 210Q312 232 326 210Q340 232 354 210Q368 232 382 210Q396 232 410 210Q418 224 426 210" fill="url(#tpCanvas)"/>
+    </g>
+
+    <!-- awning support posts -->
+    <path d="M96 210V444M404 210V444" fill="none" stroke="#3F2818" stroke-width="20"/>
+    <path d="M96 210V444M404 210V444" fill="none" stroke="url(#tpWoodBeam)" stroke-width="10"/>
+
+    <!-- hanging trade sign -->
+    <g class="tp-sign">
+      <path d="M256 214V236" fill="none" stroke="#7A4B2A" stroke-width="7"/>
+      <path d="M212 236H300V292H212Z" fill="url(#tpWoodPanel)"/>
+      <circle cx="256" cy="264" r="20" fill="url(#tpGold)" stroke="#8A531A" stroke-width="5"/>
+      <path d="M246 258 256 250 266 258 262 274H250Z" fill="#7A4B2A" stroke="none"/>
+    </g>
+
+    <!-- counter -->
+    <path d="M84 350H420V392H84Z" fill="url(#tpWoodBeam)"/>
+    <path d="M84 392H420L408 440H96Z" fill="url(#tpWoodPanel)"/>
+    <path d="M150 394V438M256 394V438M356 394V438" fill="none" stroke="#6A3B1F" stroke-width="6" opacity="0.72"/>
+
+    <!-- balance scales on the counter -->
+    <path d="M188 350V314" fill="none" stroke="#A9A39A" stroke-width="8"/>
+    <path d="M146 314H230" fill="none" stroke="#A9A39A" stroke-width="8"/>
+    <path d="M146 314V330M230 314V330" fill="none" stroke="#A9A39A" stroke-width="5"/>
+    <path d="M130 330H162L154 348H138Z" fill="url(#tpGold)"/>
+    <path d="M214 330H246L238 348H222Z" fill="url(#tpGold)"/>
+
+    <!-- open chest of crowns on the counter -->
+    <path d="M286 350V322H372V350Z" fill="url(#tpWoodPanel)"/>
+    <path d="M282 318 300 296H360L378 318Z" fill="url(#tpWoodBeam)"/>
+    <g fill="url(#tpGold)" stroke="#8A531A" stroke-width="4">
+      <circle cx="304" cy="338" r="11"/>
+      <circle cx="328" cy="332" r="12"/>
+      <circle cx="352" cy="338" r="10"/>
+    </g>
+
+    <!-- crates and barrel at the foot of the stall -->
+    <path d="M40 380H112V444H40Z" fill="url(#tpWoodPanel)"/>
+    <path d="M40 380 112 444M112 380 40 444" fill="none" stroke="url(#tpWoodBeam)" stroke-width="9"/>
+    <path d="M416 388Q450 378 482 388L476 442Q448 454 422 442Z" fill="url(#tpWoodPanel)"/>
+    <path d="M418 402H480M418 428H478" fill="none" stroke="#A9A39A" stroke-width="9"/>
+
+    <!-- ground stones -->
+    <g fill="url(#tpStone)">
+      <path d="M118 446 142 428 168 436 178 454H112Z"/>
+      <path d="M330 448 354 430 380 438 388 455H324Z"/>
+    </g>
+  </g>
+
+  <!-- gold rivets along the counter, matching the other buildings -->
+  <g fill="url(#tpGold)" stroke="#8A531A" stroke-width="3">
+    <circle cx="112" cy="371" r="6"/><circle cx="252" cy="371" r="6"/><circle cx="392" cy="371" r="6"/>
+  </g>
+
+  <!-- coin glints: the one place this building sparkles -->
+  <g fill="#FFF8E8" stroke="none">
+    <path class="tp-glint" d="M328 306 334 320 348 326 334 332 328 346 322 332 308 326 322 320Z"/>
+    <path class="tp-glint tp-glint-2" d="M144 322 148 332 158 336 148 340 144 350 140 340 130 336 140 332Z"/>
+    <path class="tp-glint tp-glint-3" d="M446 118 450 128 460 132 450 136 446 146 442 136 432 132 442 128Z"/>
+  </g>
+</svg>
