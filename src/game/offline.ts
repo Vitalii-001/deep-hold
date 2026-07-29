@@ -3,6 +3,7 @@ import { BALANCE } from '../config/balance';
 import { simulateTick } from './tick';
 import { OFFLINE_BONUSES } from '../config/offlineBonuses';
 import { tickExpeditions } from './expeditions';
+import { tickCaravan } from './trade';
 import { EXPEDITION_MAP } from '../config/expeditions';
 import { recordOfflineBest } from './awards';
 import { awardKey } from './awardLabels';
@@ -51,6 +52,12 @@ export function simulateOffline(
   // Return timers are wall-clock retention hooks, so top them up to the full
   // absence. Royal Orders remain paused by restoring activeOrders below.
   cur = tickExpeditions(cur, Math.max(0, capped * (1 - rate)));
+  // The caravan is wall-clock too, for the same reason: the goods are already
+  // gone and only the road is left. simulateTick above only advanced it by
+  // `elapsed * rate`, so top it up to the full absence. Note it is deliberately
+  // absent from the restore line below — unlike a Royal Order, a caravan SHOULD
+  // arrive while the player is away.
+  cur = tickCaravan(cur, Math.max(0, capped * (1 - rate)));
   // playedSec is a game-time clock (orders/feasts pause offline) — restore it.
   // The player's mining method keeps working offline (cave-ins are already
   // suppressed by the noCaveIn rng), so Bulk keeps its yields and thirst.

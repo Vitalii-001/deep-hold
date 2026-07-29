@@ -6,6 +6,7 @@ import { applyCharterCompletions } from '../charter';
 import { clearInvalidPendingDiscovery, getNextPendingDiscovery, getNextStrangeDiscovery } from '../discoveries';
 import { refillOrders, tickOrders } from '../orders';
 import { advanceOrders, bumpOrderMetric } from '../orderProgress';
+import { refillOffers, tickCaravan } from '../trade';
 import { tickExpeditions } from '../expeditions';
 import { surveySpeedMult } from '../economy';
 import { finalize, type TickContext } from './context';
@@ -83,6 +84,18 @@ export function applyProgressionSystem(ctx: TickContext): GameState {
   if (ticked) out = { ...out, activeOrders: ticked };
   const refilled = refillOrders(out, ctx.rng);
   if (refilled !== out.activeOrders) out = { ...out, activeOrders: refilled }; // stable ref when unchanged
+
+  // Trading Post (2026-07-29): the caravan counts down and the offer board is
+  // topped up. Gated on the building, so neither runs before it is built.
+  //
+  // The caravan is NOT restored by simulateOffline the way activeOrders are: a
+  // Royal Order is work still owed and must freeze, a caravan is time already
+  // bought and should arrive while the player is away.
+  if (out.buildings.tradingPost >= 1) {
+    out = tickCaravan(out, ctx.dt);
+    const offers = refillOffers(out, ctx.rng);
+    if (offers !== out.tradeOffers) out = { ...out, tradeOffers: offers };
+  }
 
   // Return timers (Phase 3.4): live ticks reduce timers; offline applies an
   // extra wall-clock top-up in simulateOffline because these are retention

@@ -179,3 +179,42 @@ test('the summary reports the rate the run actually used', () => {
   ).summary;
   expect(kitted.rate).toBeCloseTo(0.75);
 });
+
+test('the caravan comes home while the player is away; orders do not move', () => {
+  // The contrast is the point: one absence advances the caravan and freezes the
+  // order, because a caravan is time already bought and an order is work owed.
+  const s = miners(2);
+  s.buildings = { ...s.buildings, tradingPost: 1 };
+  s.caravan = {
+    kind: 'contract',
+    templateId: 'masonsGuild',
+    offerId: 'masonsGuild-1',
+    label: "Masons' Guild",
+    cargo: { stone: 600 },
+    rewardCrowns: 9,
+    remainingSec: 270,
+  };
+  s.activeOrders = [
+    { templateId: 'wallStone', remainingSec: 120, tier: 0, target: 800, progress: 40 },
+  ];
+
+  const { state } = simulateOffline(s, 3600, NOW);
+
+  expect(state.caravan?.remainingSec).toBe(0); // arrived
+  expect(state.caravan?.rewardCrowns).toBe(9); // still waiting to be collected
+  expect(state.activeOrders[0].progress).toBe(40); // frozen
+  expect(state.activeOrders[0].remainingSec).toBe(120);
+});
+
+test('a short absence advances the caravan by the full wall clock, not half', () => {
+  // Offline production runs at offlineRate, but the road does not care how hard
+  // the dwarves were working — the trip takes the time it takes.
+  const s = miners(2);
+  s.buildings = { ...s.buildings, tradingPost: 1 };
+  s.caravan = {
+    kind: 'surplus', label: 'Surplus Shipment',
+    cargo: { stone: 1000 }, rewardCrowns: 3, remainingSec: 120,
+  };
+  const { state } = simulateOffline(s, 60, NOW);
+  expect(state.caravan?.remainingSec).toBeCloseTo(60, 1);
+});
