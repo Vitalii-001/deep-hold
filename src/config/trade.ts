@@ -113,8 +113,31 @@ export const TRADE = {
 // stockpile that has outgrown its uses, not the main way to earn Crowns.
 export const SURPLUS = {
   travelSec: 120,
-  cargoCapacity: 1000, // units per shipment
-  // Crowns per unit. Only stone and ore ship in bulk; gold and gems never do,
-  // so the player cannot quietly liquidate the resources that gate late goals.
-  ratePerUnit: { stone: 0.007, ore: 0.05 } as Partial<Record<ResourceId, number>>,
+  // How much the wagon takes, in SECONDS OF PRODUCTION rather than units.
+  //
+  // A fixed unit capacity is the same trap as a fixed unit price, one step
+  // removed: at 40 miners a 1000-stone hold is barely 30 seconds of output, the
+  // payout collapses onto the 1-Crown floor, and that floor then makes surplus
+  // look generous per unit again. Sizing the wagon in production-seconds keeps
+  // a shipment a meaningful slice at every scale — and keeps surplus a fixed
+  // fraction of contract value forever, which is the property that matters.
+  cargoSec: 180,
+  cargoMinUnits: 1000, // a floor for slow holds, so an early hoard still ships
+  // Only stone and ore ship in bulk; gold and gems never do, so the player
+  // cannot liquidate the resources that gate late goals with one button.
+  shippable: ['stone', 'ore'] as ResourceId[],
+  // Paid per SECOND OF PRODUCTION the cargo represents, NOT per unit.
+  //
+  // A flat per-unit rate is the exact mistake the old exchange made, and it
+  // reappeared here on the first attempt: a contract's demand grows with the
+  // hold's output while its reward band stays fixed, so contract value per unit
+  // falls as the hold grows — and a fixed surplus rate quietly overtakes it.
+  // The first draft paid 0.007/stone against a contract worth 0.0038/stone,
+  // making the pressure valve the better deal.
+  //
+  // Pricing both sides in seconds of production keeps the ratio fixed forever:
+  // a Bulk contract pays ~9 Crowns for 300 s of mining, so ~0.03 Crowns per
+  // production-second, and surplus pays a deliberate fraction of that.
+  crownsPerProductionSec: 0.03,
+  penalty: 0.55,
 } as const;
