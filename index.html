@@ -7,6 +7,66 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛏️</text></svg>" />
   </head>
   <body>
+    <!--
+      Boot splash. Inline on purpose: styles.css only arrives with the bundle,
+      so until then the browser paints its default white — a hard flash before a
+      game about a dark mine. This markup costs no extra request and is painted
+      on the first frame.
+
+      It is NOT the portal's loading screen. CrazyGames draws its own (cover
+      art, title, progress bar) while the bundle downloads; this covers the
+      shorter gap after that, between the HTML parsing and React mounting.
+
+      Removed in main.tsx once the app has rendered.
+    -->
+    <div id="boot-splash">
+      <div class="boot-pick">⛏</div>
+      <p class="boot-title">Deep Hold</p>
+      <p class="boot-sub">Waking the hold…</p>
+    </div>
+    <style>
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        /* matches --cave-bg so handing over to the app is not a colour jump */
+        background: #251912;
+        color: #ffd66b;
+        font-family: system-ui, 'Segoe UI', sans-serif;
+        z-index: 999;
+      }
+      #boot-splash.done {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease-out;
+      }
+      .boot-pick {
+        font-size: 2.6rem;
+        animation: bootSwing 1.1s ease-in-out infinite;
+      }
+      .boot-title {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+      .boot-sub {
+        margin: 0;
+        font-size: 0.8rem;
+        color: #c6985f;
+      }
+      @keyframes bootSwing {
+        0%, 100% { transform: rotate(-18deg); }
+        50% { transform: rotate(18deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-pick { animation: none; }
+      }
+    </style>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

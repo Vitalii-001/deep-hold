@@ -35,4 +35,15 @@ if (!initPortal()) {
       <App />
     </StrictMode>,
   );
+
+  // Retire the inline boot splash (index.html) now that the app owns the
+  // screen. Faded rather than yanked, and removed only after the fade so it
+  // cannot swallow the player's first click.
+  const splash = document.getElementById('boot-splash');
+  if (splash) {
+    requestAnimationFrame(() => {
+      splash.classList.add('done');
+      setTimeout(() => splash.remove(), 300);
+    });
+  }
 }
