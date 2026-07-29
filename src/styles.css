@@ -278,19 +278,33 @@ button.active {
    smelter-animated_v1.svg names them and must move with them. */
 .smelter-steam { position: absolute; inset: 0; pointer-events: none; }
 /* Each puff is a three-lobed cloud, not a bare circle: a lone filled dot read
-   as a bubble rather than smoke. Cream fill + warm grey outline is the same
-   language as the brewery's chimney smoke, so the two roofs match. The
-   overlapping outlines inside a cloud are deliberate — the brewery does it too
-   and it is what makes them read as drawn rather than blurred. */
+   as a bubble rather than smoke. The overlapping outlines inside a cloud are
+   deliberate — the brewery's smoke does it too, and it is what makes them read
+   as drawn rather than blurred.
+   Colour is where this parts from the brewery. A brewery vents steam, so cream
+   is right there; a smelter burns coke, so this is sooty grey-brown. The fill
+   lightens as the puff climbs (see the keyframes) because fresh smoke leaving
+   the stack is dense and thins as it disperses — holding one flat tone the
+   whole way up is what makes CSS smoke look like floating stickers. */
+/* Registered so the keyframes can INTERPOLATE it. An unregistered custom
+   property is not animatable — it would jump between keyframes instead of
+   fading. `inherits: true` is what lets the two ::before/::after lobes pick up
+   the animated value from the span they belong to. */
+@property --puff-fill {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #6b6259;
+}
 .smelter-puff {
+  --puff-fill: #6b6259;
   position: absolute; width: 13px; height: 13px; border-radius: 50%;
-  background: #fff8e8; border: 2px solid #b7a995;
+  background: var(--puff-fill); border: 2px solid #453e37;
   opacity: 0; animation: smelterPuff 3.6s ease-out infinite;
 }
 .smelter-puff::before,
 .smelter-puff::after {
   content: ''; position: absolute; border-radius: 50%;
-  background: #fff8e8; border: 2px solid #b7a995;
+  background: var(--puff-fill); border: 2px solid #453e37;
 }
 .smelter-puff::before { width: 10px; height: 10px; left: -8px; top: 2px; }
 .smelter-puff::after { width: 8px; height: 8px; left: 10px; top: 1px; }
@@ -299,13 +313,13 @@ button.active {
 .puff-r1 { left: 53.5%; top: 19%; animation-delay: -0.9s; }
 .puff-r2 { left: 53.5%; top: 19%; animation-delay: -2.7s; }
 @keyframes smelterPuff {
-  0% { transform: translate(-50%, 6px) scale(0.45); opacity: 0; }
-  20% { opacity: 0.8; }
-  62% { opacity: 0.5; }
-  100% { transform: translate(-24%, -34px) scale(1.35); opacity: 0; }
+  0% { transform: translate(-50%, 6px) scale(0.45); opacity: 0; --puff-fill: #574f47; }
+  20% { opacity: 0.92; }
+  62% { opacity: 0.6; --puff-fill: #8a8074; }
+  100% { transform: translate(-24%, -40px) scale(1.5); opacity: 0; --puff-fill: #a89e92; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .smelter-puff { animation: none; opacity: 0.4; transform: translate(-50%, -10px); }
+  .smelter-puff { animation: none; opacity: 0.5; transform: translate(-50%, -10px); }
 }
 /* Brewery sits farther back on the surface line: right side, smaller than the shaft. */
 .brewery-building { left: 91%; transform: translateX(-50%); bottom: -9px; z-index: 1; }
