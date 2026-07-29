@@ -6,8 +6,6 @@ import { LAYERS, layerAtDepth, nextLayer } from '../../config/layers';
 import { FINDS, LAYER_SET_BONUSES } from '../../config/finds';
 import { completedLayerSetBonuses, findsOfLayer } from '../../game/finds';
 import { FindIcon } from '../mine/FindIcon';
-import { MARKET_PERKS, SELLABLES } from '../../config/market';
-import { sellPrice } from '../../game/market';
 import { MINING_METHODS } from '../../config/miningMethods';
 import { SURVEY_BONUSES } from '../../config/survey';
 import { TROPHIES } from '../../config/trophies';
@@ -30,7 +28,6 @@ type HallTab =
   | 'ledger'
   | 'discoveries'
   | 'collection'
-  | 'market'
   | 'artifacts'
   | 'trophies'
   | 'records';
@@ -42,7 +39,6 @@ const TABS: { id: HallTab; label: string; clears?: AwardType; available?: (s: Ga
   { id: 'ledger', label: 'Ledger' },
   { id: 'discoveries', label: 'Discoveries' },
   { id: 'collection', label: 'Collection', clears: 'find' },
-  { id: 'market', label: 'Market', available: (s) => s.buildings.tradingPost >= 1 },
   { id: 'artifacts', label: 'Artifacts', clears: 'artifact' },
   { id: 'trophies', label: 'Trophies', clears: 'trophy' },
   { id: 'records', label: 'Records', clears: 'record' },
@@ -75,7 +71,6 @@ function HallTabContent({ tab, recordHighlights = [] }: { tab: HallTab; recordHi
       {tab === 'ledger' && <LedgerTab />}
       {tab === 'discoveries' && <DiscoveriesTab />}
       {tab === 'collection' && <CollectionTab />}
-      {tab === 'market' && <MarketTab />}
       {tab === 'artifacts' && <ArtifactsTab />}
       {tab === 'trophies' && <TrophiesTab />}
       {tab === 'records' && <RecordsTab highlightIds={recordHighlights} />}
@@ -363,66 +358,6 @@ function DiscoveriesTab() {
   );
 }
 
-function MarketTab() {
-  const s = useGame();
-  const sell = useGame((st) => st.sellResource);
-  const buy = useGame((st) => st.buyMarketPerk);
-
-  return (
-    <div className="hall-tab-body">
-      <div className="hall-section-title">
-        <strong>Trading Post</strong>
-        <span className="desc"><Icon id="crown" /> {formatNumber(s.crowns)} Crowns</span>
-      </div>
-
-      <p className="eyebrow">Sell Surplus</p>
-      <div className="market-sell">
-        {SELLABLES.map((sc) => {
-          const have = s.resources[sc.resource];
-          const price = sellPrice(s, sc.resource);
-          return (
-            <div key={sc.resource} className="market-row">
-              <span className="market-row-res">
-                <Icon id={sc.resource} /> {formatNumber(have)}
-              </span>
-              <span className="desc">@ {price.toFixed(2)} <Icon id="crown" /></span>
-              <span className="market-row-actions">
-                <button type="button" className="mini-action" disabled={have < 10} onClick={() => sell(sc.resource, 10)}>
-                  Sell 10
-                </button>
-                <button type="button" className="mini-action" disabled={have < 1} onClick={() => sell(sc.resource, have)}>
-                  Sell all
-                </button>
-              </span>
-            </div>
-          );
-        })}
-      </div>
-
-      <p className="eyebrow">Royal Perks</p>
-      <div className="artifact-shelf">
-        {MARKET_PERKS.map((perk) => {
-          const owned = s.marketPerks.includes(perk.id);
-          const affordable = s.crowns >= perk.costCrowns;
-          return (
-            <div key={perk.id} className={`hall-card ${owned ? 'displayed' : ''}`}>
-              <strong>{perk.name}</strong>
-              <span className="desc">{perk.description}</span>
-              {owned ? (
-                <span className="desc">Owned</span>
-              ) : (
-                <button type="button" className="mini-action" disabled={!affordable} onClick={() => buy(perk.id)}>
-                  {perk.costCrowns} <Icon id="crown" />
-                </button>
-              )}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 function CollectionTab() {
   const findsCollected = useGame((s) => s.findsCollected);
   const collected = new Set(findsCollected);
@@ -605,7 +540,7 @@ export function KingsHallModal() {
   const newAwardsCount = newAwards.length;
   const displayedArtifactCount = useGame((s) => s.displayedArtifacts.length);
   const dailyReady = useGame((s) => dailyStatus(s, Date.now()).claimable && s.onboarding.introSeen);
-  const [activeTab, setActiveTab] = useState<HallTab>('market');
+  const [activeTab, setActiveTab] = useState<HallTab>('office');
   const [popupTab, setPopupTab] = useState<HallTab | null>(null);
   const [recordHighlights, setRecordHighlights] = useState<string[]>([]);
   const popupConfig = popupTab ? TABS.find((t) => t.id === popupTab) : null;

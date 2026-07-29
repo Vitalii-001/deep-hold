@@ -1,30 +1,10 @@
-import type { GameState, ResourceId } from './types';
-import { MARKET_PERK_MAP, SELLABLE_MAP } from '../config/market';
+import type { GameState } from './types';
+import { MARKET_PERK_MAP } from '../config/market';
 
-// Pure Market logic (NEW_FEATURES.md §3). The store wraps these; components
-// never touch crowns/resources directly.
-
-// Crowns paid per unit of a resource, scaled by how deep the hold has reached.
-// Non-sellable resources (ale, ingot) return 0.
-export function sellPrice(s: GameState, resource: ResourceId): number {
-  const cfg = SELLABLE_MAP[resource];
-  if (!cfg) return 0;
-  return cfg.basePrice * (1 + cfg.depthPriceMult * s.depth);
-}
-
-// Sell up to `qty` of a resource (clamped to what's on hand), banking Crowns.
-// No-op for non-sellables or when there is nothing to sell.
-export function sellResource(s: GameState, resource: ResourceId, qty: number): GameState {
-  if (!SELLABLE_MAP[resource]) return s;
-  const have = s.resources[resource];
-  const sold = Math.min(qty, have);
-  if (sold <= 0) return s;
-  return {
-    ...s,
-    resources: { ...s.resources, [resource]: have - sold },
-    crowns: s.crowns + sold * sellPrice(s, resource),
-  };
-}
+// Market perks (NEW_FEATURES.md §3). The per-unit exchange that used to live
+// here is gone: sellPrice scaled with depth while production scaled far faster,
+// so one stone pile bought most of a perk. Crowns are now earned by shipping a
+// caravan — see game/trade.ts. Perk purchasing is unchanged.
 
 // Buy a one-time perk: pays Crowns, records it in marketPerks, and lands its
 // modifier in permanentBonuses so economy.ts applies the effect. Idempotent;

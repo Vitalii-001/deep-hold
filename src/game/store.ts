@@ -28,7 +28,12 @@ import { initialRecords } from './records';
 import { rollChunkClickReward } from './mineInteractions';
 import { rollFind } from './finds';
 import { appendNewAwards } from './awards';
-import { buyMarketPerk as applyBuyMarketPerk, sellResource as applySellResource } from './market';
+import { buyMarketPerk as applyBuyMarketPerk } from './market';
+import {
+  acceptOffer as applyAcceptOffer,
+  collectCaravan as applyCollectCaravan,
+  shipSurplus as applyShipSurplus,
+} from './trade';
 import { claimDaily as applyClaimDaily, dailyStatus } from './daily';
 import type { FindConfig } from '../config/finds';
 import { LAYERS, layerAtDepth } from '../config/layers';
@@ -116,7 +121,9 @@ export interface GameStore extends GameState {
   mineChunkClick: (layerId: string, totalClicks: number, rng?: () => number) => Cost;
   completeChunk: () => void;
   claimChunkFind: (layerId: string, rng?: () => number) => FindConfig | null;
-  sellResource: (resource: ResourceId, qty: number) => void;
+  acceptTradeOffer: (offerId: string) => void;
+  collectCaravan: (rng?: () => number) => void;
+  shipSurplus: (resource: ResourceId) => void;
   buyMarketPerk: (perkId: string) => void;
   manualMine: (rng?: () => number) => number;
   claimDaily: (now?: number) => number;
@@ -257,7 +264,9 @@ export const useGame = create<GameStore>()((set, get) => ({
 
   // Market (§3): thin wrappers over the pure helpers. Selling/buying is rolled
   // in game/market.ts so the UI never touches crowns/resources directly.
-  sellResource: (resource, qty) => set((s) => applySellResource(s, resource, qty)),
+  acceptTradeOffer: (offerId) => set((s) => applyAcceptOffer(s, offerId, Math.random)),
+  collectCaravan: (rng = Math.random) => set((s) => applyCollectCaravan(s, rng)),
+  shipSurplus: (resource) => set((s) => applyShipSurplus(s, resource)),
   buyMarketPerk: (perkId) => set((s) => applyBuyMarketPerk(s, perkId)),
 
   // Early Mine button: manual click-mining that bridges the opening. Self-gated

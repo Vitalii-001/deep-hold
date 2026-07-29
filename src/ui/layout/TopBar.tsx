@@ -115,8 +115,15 @@ export function TopBar() {
           <ResourceBar />
           <div className="topbar-actions">
             <FeastButton />
-            <button className="shop-btn" onClick={() => setActivePanel('adBoosts')}>
-              🛒 Shop
+            {/* "Boosts", not "Shop": this opens the Ad Boosts panel, and with a
+                real Trading Post now standing on the surface, two things called
+                a shop is a trap. */}
+            <button
+              className="shop-btn"
+              title="Ad Boosts — watch an ad for a temporary boost"
+              onClick={() => setActivePanel('adBoosts')}
+            >
+              📺 Boosts
             </button>
             <button className="credits-link" onClick={() => setCreditsOpen(true)}>
               Credits

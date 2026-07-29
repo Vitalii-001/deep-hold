@@ -173,20 +173,34 @@ test('manualMine grants a random [min..max] stone early and stops after a Mine S
   expect(useGame.getState().resources.stone).toBe(0);
 });
 
-test('sellResource banks crowns and buyMarketPerk spends them via the store', () => {
+test('a caravan round trip banks crowns and buyMarketPerk spends them via the store', () => {
+  // Replaces the old sellResource test: Crowns are no longer minted by dumping
+  // a stockpile at a per-unit price, they come home with the caravan.
   useGame.getState().hydrate({
     ...initialState(),
-    depth: 100,
-    resources: { ...initialState().resources, gem: 10 },
+    depth: 200,
+    workers: { miner: 10, smith: 0, brewer: 0, scout: 0 },
+    buildings: { ...initialState().buildings, mineShaft: 4, tradingPost: 1 },
+    resources: { ...initialState().resources, stone: 50_000 },
   });
-  useGame.getState().sellResource('gem', 10);
-  expect(useGame.getState().resources.gem).toBe(0);
+
+  useGame.getState().shipSurplus('stone');
+  const caravan = useGame.getState().caravan!;
+  expect(caravan.kind).toBe('surplus');
+  expect(useGame.getState().resources.stone).toBeLessThan(50_000);
+
+  // arrive, then collect
+  useGame.getState().tick(caravan.remainingSec);
+  useGame.getState().collectCaravan(() => 0.5);
   const earned = useGame.getState().crowns;
   expect(earned).toBeGreaterThan(0);
+  expect(Number.isInteger(earned)).toBe(true);
+  expect(useGame.getState().caravan).toBeNull();
 
+  useGame.getState().hydrate({ ...useGame.getState(), crowns: 500 });
   useGame.getState().buyMarketPerk('deepCellar');
   expect(useGame.getState().marketPerks).toContain('deepCellar');
-  expect(useGame.getState().crowns).toBeLessThan(earned);
+  expect(useGame.getState().crowns).toBeLessThan(500);
   expect(useGame.getState().permanentBonuses).toContain('deepCellar');
 });
 
