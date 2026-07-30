@@ -1,6 +1,6 @@
 # Collection Screen Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Design reference:** `collections_design.png` in the repo root.
 
@@ -72,7 +72,7 @@
 **Interfaces:**
 - Produces: `LAYER_SET_BONUSES` covering all ten layers that hold finds.
 
-- [ ] **Step 1: Write the failing invariant test**
+- [x] **Step 1: Write the failing invariant test**
 
 Append to `src/config/config.test.ts`:
 
@@ -108,12 +108,12 @@ test('every set bonus pulls one of the three levers economy.ts reads', () => {
 
 Add `FINDS` and `LAYER_SET_BONUSES` to the imports from `./finds` if absent.
 
-- [ ] **Step 2: Run it to verify it fails**
+- [x] **Step 2: Run it to verify it fails**
 
 Run: `npx vitest run src/config/config.test.ts -t "set bonus"`
 Expected: FAIL — six layers (dirt, stone, mushroom, flooded, obsidian, ruins) have no bonus.
 
-- [ ] **Step 3: Add the six rows**
+- [x] **Step 3: Add the six rows**
 
 Replace `LAYER_SET_BONUSES` in `src/config/finds.ts` with all ten, in layer order. Use these exact values:
 
@@ -148,12 +148,12 @@ Add this comment above the array:
 // touching economy.ts; pick a different bonus instead.
 ```
 
-- [ ] **Step 4: Run the config tests**
+- [x] **Step 4: Run the config tests**
 
 Run: `npx vitest run src/config/config.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/config/finds.ts src/config/config.test.ts
@@ -176,7 +176,7 @@ git commit -m "feat(balance): every layer with finds now has a set bonus"
   - `export function mostRecentFind(s: GameState): FindConfig | null`
 - Consumes: `LAYERS` from `config/layers`, `FINDS`/`LAYER_SET_BONUSES`/`FIND_MAP` from `config/finds`, `findsOfLayer` from `game/finds`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `src/game/collection.test.ts`:
 
@@ -255,12 +255,12 @@ test('an unknown id in findsCollected is ignored rather than crashing', () => {
 
 Replace the placeholder ordering assertion in the second test with the real expectation once `LAYERS` order is read: the rows must follow `LAYERS` order (shallowest first), so assert `rows.map((r) => r.layerId)` equals the layer ids of `LAYERS` filtered to those holding finds.
 
-- [ ] **Step 2: Run to verify it fails**
+- [x] **Step 2: Run to verify it fails**
 
 Run: `npx vitest run src/game/collection.test.ts`
 Expected: FAIL — cannot resolve `./collection`.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Create `src/game/collection.ts`. Key points:
 
@@ -271,12 +271,12 @@ Create `src/game/collection.ts`. Key points:
 - `lockedTotals` sums the totals of locked rows.
 - `mostRecentFind` reads the last `findsCollected` entry through `FIND_MAP`, returning `null` when unknown.
 
-- [ ] **Step 4: Run to verify it passes**
+- [x] **Step 4: Run to verify it passes**
 
 Run: `npx vitest run src/game/collection.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/game/collection.ts src/game/collection.test.ts
@@ -290,20 +290,20 @@ git commit -m "feat: collection selectors for per-layer progress and locked stat
 **Files:**
 - Modify: `src/ui/uiStore.ts`, `src/ui/layout/ModalLayer.tsx`
 
-- [ ] **Step 1: Add the state**
+- [x] **Step 1: Add the state**
 
 `collectionOpen: boolean`, `openCollection: () => void`, `closeCollection: () => void`. Follow `openTradingPost`'s shape, including its guard note — `onClick={openCollection}` would otherwise pass a DOM event.
 
-- [ ] **Step 2: Mount it**
+- [x] **Step 2: Mount it**
 
 Add `<CollectionModal />` to `ModalLayer`'s blocking chain, after `<TradingPostModal />`.
 
-- [ ] **Step 3: Typecheck**
+- [x] **Step 3: Typecheck**
 
 Run: `npx tsc --noEmit`
 Expected: one error — `CollectionModal` does not exist yet. That is Task 4; do not stub it.
 
-- [ ] **Step 4: Commit together with Task 4.** Nothing to commit alone here.
+- [x] **Step 4: Commit together with Task 4.** Nothing to commit alone here.
 
 ---
 
@@ -317,7 +317,7 @@ Expected: one error — `CollectionModal` does not exist yet. That is Task 4; do
 - Consumes: `layerCollections`, `collectionProgress` (Task 2); `FindIcon`; `Icon`; `useUi`.
 - Produces: `CollectionModal`, with component-local `selected: string` (`'all'` or a layerId) and `featuredId: string | null`.
 
-- [ ] **Step 1: Build the shell**
+- [x] **Step 1: Build the shell**
 
 A `.modal-backdrop` wrapper and a `.collection-modal` panel holding a header (title with a placeholder icon, plus a close button), a three-column body, and a footer. The panel is wide: `width: min(96vw, 1100px)`.
 
@@ -329,7 +329,7 @@ On mount, clear the find badges — the Hall tab used to do this and the behavio
   }, []);
 ```
 
-- [ ] **Step 2: Build the left rail**
+- [x] **Step 2: Build the left rail**
 
 An `All Finds` entry first, then one per row from `layerCollections`.
 
@@ -345,15 +345,15 @@ An `All Finds` entry first, then one per row from `layerCollections`.
 
 Clicking an entry sets `selected`. A locked entry is not clickable.
 
-- [ ] **Step 3: CSS for the shell and rail**
+- [x] **Step 3: CSS for the shell and rail**
 
 `.collection-body` is a three-column grid, `220px minmax(0, 1fr) 240px`, gap 12px. Under 900px it collapses to one column with the rail turning into a horizontal scroller. The rail entries are `.collection-rail-item`, with `.active` and `.locked` variants.
 
-- [ ] **Step 4: Typecheck and look at it**
+- [x] **Step 4: Typecheck and look at it**
 
 Run: `npx tsc --noEmit`, then open the screen in the dev server with a seeded save deep enough to unlock several layers.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/ui/modals/CollectionModal.tsx src/ui/uiStore.ts src/ui/layout/ModalLayer.tsx src/styles.css
@@ -367,14 +367,14 @@ git commit -m "feat(ui): Collection becomes its own screen with a layer rail"
 **Files:**
 - Modify: `src/ui/modals/CollectionModal.tsx`, `src/styles.css`
 
-- [ ] **Step 1: The header card**
+- [x] **Step 1: The header card**
 
 Above the sections, a card that reflects `selected`:
 
 - `all` → title `All Finds`, blurb `Finds are dug up from rock chunks in the shaft. Complete a layer's set for a permanent bonus.`, a progress bar, and `n / m finds unearthed`.
 - a layer → that layer's name, its flavour text from `LAYERS`, its own bar and count.
 
-- [ ] **Step 2: The layer sections**
+- [x] **Step 2: The layer sections**
 
 For each row in scope (all unlocked rows when `selected === 'all'`, otherwise the one selected):
 
@@ -383,15 +383,15 @@ For each row in scope (all unlocked rows when `selected === 'all'`, otherwise th
 - Clicking a **collected** card sets `featuredId`.
 - A Set Bonus panel: `Set Bonus (n / total)`, the bonus `description`, and `✓ Bonus Active` when the set is complete.
 
-- [ ] **Step 3: CSS**
+- [x] **Step 3: CSS**
 
 `.collection-find-grid` is `repeat(auto-fill, minmax(200px, 1fr))`. `.collection-find.collected` gets the gold frame, `.collection-find.unknown` is dimmed and non-interactive. `.collection-bonus.active` gets the green treatment from the mockup.
 
-- [ ] **Step 4: Typecheck and look at it**
+- [x] **Step 4: Typecheck and look at it**
 
 Run: `npx tsc --noEmit`. Check a complete layer, a partial layer and a locked layer in one screenshot.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/ui/modals/CollectionModal.tsx src/styles.css
@@ -405,7 +405,7 @@ git commit -m "feat(ui): Collection find cards and per-layer set bonus panels"
 **Files:**
 - Modify: `src/ui/modals/CollectionModal.tsx`, `src/styles.css`
 
-- [ ] **Step 1: The progress ring**
+- [x] **Step 1: The progress ring**
 
 `Collection Progress`, a ring showing the percentage with `n / m` inside it. Pure CSS:
 
@@ -423,21 +423,21 @@ git commit -m "feat(ui): Collection find cards and per-layer set bonus panels"
 
 The component passes `--pct`. No chart library — it is one gradient.
 
-- [ ] **Step 2: Featured Find**
+- [x] **Step 2: Featured Find**
 
 Shows `featuredId` if set, else `mostRecentFind(s)`, else an empty state (`Dig a rock chunk to unearth your first find.`). Renders the `FindIcon` large, the name, and `Layer • Rarity`.
 
 **No `View Details` button** — see the owner decisions. The panel already shows what a detail view would.
 
-- [ ] **Step 3: Totals**
+- [x] **Step 3: Totals**
 
 One row per unlocked layer (`glyph · name · n / total`), then a single `Other Layers` row from `lockedTotals` when its total is above zero.
 
-- [ ] **Step 4: Footer**
+- [x] **Step 4: Footer**
 
 The tip copy from the mockup, and a `Go To Surface` button that calls `useMineCamera.getState().jumpToSurface()` and then `closeCollection()` — scrolling the mine to the surface is pointless while a full-screen modal covers it.
 
-- [ ] **Step 5: Typecheck, look at it, commit**
+- [x] **Step 5: Typecheck, look at it, commit**
 
 ```bash
 git add src/ui/modals/CollectionModal.tsx src/styles.css
@@ -451,15 +451,15 @@ git commit -m "feat(ui): Collection progress ring, featured find and totals"
 **Files:**
 - Modify: `src/ui/modals/KingsHallModal.tsx`
 
-- [ ] **Step 1: Remove the tab**
+- [x] **Step 1: Remove the tab**
 
 Delete `CollectionTab`, its entry in the tab list (`{ id: 'collection', label: 'Collection', clears: 'find' }`), the `'collection'` member of the tab union, and its render line. Follow the pattern the Market removal already set in this file.
 
-- [ ] **Step 2: Repoint the room icon**
+- [x] **Step 2: Repoint the room icon**
 
 The Hall's Collection room icon currently opens the tab. It now calls `openCollection()` instead. Keep its unread-badge count — that still reads `newAwards`, and the new screen still clears `'find'` on open.
 
-- [ ] **Step 3: Typecheck and commit**
+- [x] **Step 3: Typecheck and commit**
 
 Run: `npx tsc --noEmit`
 Expected: no errors — this is the last consumer of `CollectionTab`.
@@ -473,9 +473,9 @@ git commit -m "refactor(ui): the Hall's Collection room opens the new screen"
 
 ## Task 8: Verification checkpoint
 
-- [ ] **Step 1: Full suite** — `npm run test`
-- [ ] **Step 2: Build** — `npm run build`
-- [ ] **Step 3: Look at it in the game.** Seed a save around 130 m with a handful of finds collected, then confirm:
+- [x] **Step 1: Full suite** — `npm run test`
+- [x] **Step 2: Build** — `npm run build`
+- [x] **Step 3: Look at it in the game.** Seed a save around 130 m with a handful of finds collected, then confirm:
   1. The rail shows counts for reached layers and `Locked` with no count for the rest.
   2. `All Finds` lists every unlocked layer; picking one narrows to it.
   3. A complete layer shows `✓ Complete!` and `Bonus Active`; a partial one shows neither.
@@ -483,8 +483,8 @@ git commit -m "refactor(ui): the Hall's Collection room opens the new screen"
   5. The ring percentage matches `n / 22`.
   6. `Other Layers` accounts for exactly the locked layers.
   7. Opening the screen clears the `New` badge on the Hall's Collection room.
-- [ ] **Step 4: Responsive.** 800×450 and 390 px wide: three columns stack, no horizontal page scroll.
-- [ ] **Step 5: Commit any fixes.**
+- [x] **Step 4: Responsive.** 800×450 and 390 px wide: three columns stack, no horizontal page scroll.
+- [x] **Step 5: Commit any fixes.**
 
 ---
 
