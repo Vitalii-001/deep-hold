@@ -49,6 +49,7 @@ export interface UiStore {
   settingsOpen: boolean;
   kingsHallOpen: boolean;
   tradingPostOpen: boolean;
+  collectionOpen: boolean;
   tradingPostTab: 'contracts' | 'caravan' | 'merchant';
   kingsHallTab: string | null; // pending tab to open at (consumed by the modal)
   kingsHallAnchor: string | null; // pending element id to scroll to
@@ -64,6 +65,8 @@ export interface UiStore {
   setCreditsOpen: (v: boolean) => void;
   openTradingPost: (tab?: 'contracts' | 'caravan' | 'merchant') => void;
   closeTradingPost: () => void;
+  openCollection: () => void;
+  closeCollection: () => void;
   setSettingsOpen: (v: boolean) => void;
   openKingsHall: (tab?: string, anchorId?: string) => void;
   consumeKingsHallNav: () => void; // modal calls this after honoring tab/anchor
@@ -85,6 +88,7 @@ export const useUi = create<UiStore>()((set) => ({
   settingsOpen: false,
   kingsHallOpen: false,
   tradingPostOpen: false,
+  collectionOpen: false,
   tradingPostTab: 'contracts',
   kingsHallTab: null,
   kingsHallAnchor: null,
@@ -121,6 +125,8 @@ export const useUi = create<UiStore>()((set) => ({
   openTradingPost: (tab) =>
     set({ tradingPostOpen: true, tradingPostTab: typeof tab === 'string' ? tab : 'contracts' }),
   closeTradingPost: () => set({ tradingPostOpen: false }),
+  openCollection: () => set({ collectionOpen: true }),
+  closeCollection: () => set({ collectionOpen: false }),
   setAdPlaying: (v) => set({ adPlaying: v }),
   openConfirmation: (request) => set({ confirmation: request }),
   closeConfirmation: () => set({ confirmation: null }),

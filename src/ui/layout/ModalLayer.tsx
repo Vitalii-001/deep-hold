@@ -6,6 +6,7 @@ import { ConfirmationModal } from '../ConfirmationModal';
 import { DiscoveryModal } from '../modals/DiscoveryModal';
 import { KingsHallModal } from '../modals/KingsHallModal';
 import { TradingPostModal } from '../modals/TradingPostModal';
+import { CollectionModal } from '../modals/CollectionModal';
 import { IntroOverlay } from '../modals/IntroOverlay';
 import { AwardCelebration } from '../AwardCelebration';
 import { AdOverlay } from '../AdOverlay';
@@ -22,6 +23,7 @@ export function ModalLayer() {
   const creditsOpen = useUi((u) => u.creditsOpen);
   const kingsHallOpen = useUi((u) => u.kingsHallOpen);
   const tradingPostOpen = useUi((u) => u.tradingPostOpen);
+  const collectionOpen = useUi((u) => u.collectionOpen);
 
   const blockingModal = adPlaying ? (
     <AdOverlay />
@@ -41,6 +43,8 @@ export function ModalLayer() {
     <KingsHallModal />
   ) : tradingPostOpen ? (
     <TradingPostModal />
+  ) : collectionOpen ? (
+    <CollectionModal />
   ) : null;
 
   return (

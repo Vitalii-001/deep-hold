@@ -2,10 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ARTIFACTS, DISPLAYED_ARTIFACT_LIMIT } from '../../config/artifacts';
 import { BREW_MODE_LIST } from '../../config/brewModes';
 import { DISCOVERIES } from '../../config/discoveries';
-import { LAYERS, layerAtDepth, nextLayer } from '../../config/layers';
-import { FINDS, LAYER_SET_BONUSES } from '../../config/finds';
-import { completedLayerSetBonuses, findsOfLayer } from '../../game/finds';
-import { FindIcon } from '../mine/FindIcon';
+import { layerAtDepth, nextLayer } from '../../config/layers';
 import { MINING_METHODS } from '../../config/miningMethods';
 import { SURVEY_BONUSES } from '../../config/survey';
 import { TROPHIES } from '../../config/trophies';
@@ -27,7 +24,6 @@ type HallTab =
   | 'cellar'
   | 'ledger'
   | 'discoveries'
-  | 'collection'
   | 'artifacts'
   | 'trophies'
   | 'records';
@@ -38,7 +34,6 @@ const TABS: { id: HallTab; label: string; clears?: AwardType; available?: (s: Ga
   { id: 'cellar', label: 'Cellar' },
   { id: 'ledger', label: 'Ledger' },
   { id: 'discoveries', label: 'Discoveries' },
-  { id: 'collection', label: 'Collection', clears: 'find' },
   { id: 'artifacts', label: 'Artifacts', clears: 'artifact' },
   { id: 'trophies', label: 'Trophies', clears: 'trophy' },
   { id: 'records', label: 'Records', clears: 'record' },
@@ -49,7 +44,6 @@ const ROOM_ICON_TABS: HallTab[] = [
   'cellar',
   'ledger',
   'discoveries',
-  'collection',
   'artifacts',
   'trophies',
   'records',
@@ -63,14 +57,21 @@ function unreadRecordIds() {
   return useGame.getState().newAwards.filter((award) => award.type === 'record').map((award) => award.id);
 }
 
-function HallTabContent({ tab, recordHighlights = [] }: { tab: HallTab; recordHighlights?: string[] }) {
+function HallTabContent({
+  tab,
+  recordHighlights = [],
+  onOpenDocument,
+}: {
+  tab: HallTab;
+  recordHighlights?: string[];
+  onOpenDocument?: (tab: 'ledger' | 'records') => void;
+}) {
   return (
     <>
-      {tab === 'office' && <OfficeTab />}
+      {tab === 'office' && <OfficeTab onOpenDocument={onOpenDocument} />}
       {tab === 'cellar' && <CellarTab />}
       {tab === 'ledger' && <LedgerTab />}
       {tab === 'discoveries' && <DiscoveriesTab />}
-      {tab === 'collection' && <CollectionTab />}
       {tab === 'artifacts' && <ArtifactsTab />}
       {tab === 'trophies' && <TrophiesTab />}
       {tab === 'records' && <RecordsTab highlightIds={recordHighlights} />}
@@ -80,7 +81,6 @@ function HallTabContent({ tab, recordHighlights = [] }: { tab: HallTab; recordHi
 
 function unreadCountForTab(tab: HallTab, awards: GameState['newAwards']) {
   const awardTypeByTab: Partial<Record<HallTab, AwardType>> = {
-    collection: 'find',
     artifacts: 'artifact',
     trophies: 'trophy',
     records: 'record',
@@ -97,7 +97,7 @@ function resourceReport(gained: Partial<Record<ResourceId, number>>): string {
   return entries.length > 0 ? entries.join(', ') : 'No major resource gain.';
 }
 
-function OfficeTab() {
+function OfficeTab({ onOpenDocument }: { onOpenDocument?: (tab: 'ledger' | 'records') => void }) {
   const s = useGame();
   const latestOfflineSummary = useUi((u) => u.latestOfflineSummary);
   const pushToast = useUi((u) => u.pushToast);
@@ -109,6 +109,7 @@ function OfficeTab() {
   const latestAward = awardsNewestFirst[0];
   const latestTrophy = awardsNewestFirst.find((a) => a.type === 'trophy');
   const latestRecord = awardsNewestFirst.find((a) => a.type === 'record');
+  const unreadRecords = unreadCountForTab('records', newAwards);
   const daily = dailyStatus(s, Date.now());
 
   const claimDaily = () => {
@@ -207,6 +208,21 @@ function OfficeTab() {
         >
           {daily.claimable ? 'Claim' : `Next in ${formatDuration(daily.nextClaimInMs / 1000)}`}
         </button>
+      </div>
+
+      <div className="hall-card office-card office-documents-card">
+        <p className="eyebrow">Royal Orders / Reports</p>
+        <strong>Steward's Desk</strong>
+        <p className="desc">Ledger pages and record books stay with the steward's paperwork.</p>
+        <div className="office-doc-actions">
+          <button type="button" className="mini-action" onClick={() => onOpenDocument?.('ledger')}>
+            Open Ledger
+          </button>
+          <button type="button" className="mini-action office-doc-action" onClick={() => onOpenDocument?.('records')}>
+            Records
+            {unreadRecords > 0 && <span className="office-doc-badge">{unreadRecords}</span>}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -358,62 +374,6 @@ function DiscoveriesTab() {
   );
 }
 
-function CollectionTab() {
-  const findsCollected = useGame((s) => s.findsCollected);
-  const collected = new Set(findsCollected);
-  const completedSets = new Set(completedLayerSetBonuses(findsCollected).map((b) => b.layerId));
-  const layersWithFinds = LAYERS.filter((l) => findsOfLayer(l.id).length > 0);
-
-  return (
-    <div className="hall-tab-body">
-      <div className="hall-section-title">
-        <strong>Collection</strong>
-        <span className="desc">{collected.size}/{FINDS.length} finds unearthed</span>
-      </div>
-      <p className="desc">Finds are dug up from rock chunks in the shaft. Complete a layer's set for a permanent bonus.</p>
-
-      {layersWithFinds.map((layer) => {
-        const items = findsOfLayer(layer.id);
-        const got = items.filter((f) => collected.has(f.id)).length;
-        const bonus = LAYER_SET_BONUSES.find((b) => b.layerId === layer.id);
-        const setDone = completedSets.has(layer.id);
-        return (
-          <div key={layer.id} className="find-layer-group">
-            <div className="find-layer-head">
-              <strong style={{ color: layer.color }}>{layer.name}</strong>
-              <span className="desc">{got}/{items.length}</span>
-              {bonus && (
-                <span className={`find-set-badge ${setDone ? 'done' : ''}`} title={bonus.description}>
-                  {setDone ? `✓ ${bonus.name} · ${bonus.description}` : `Set: ${bonus.description}`}
-                </span>
-              )}
-            </div>
-            <div className="find-shelf">
-              {items.map((f) => {
-                const has = collected.has(f.id);
-                return (
-                  <div key={f.id} className={`hall-card find-card rarity-${f.rarity} ${has ? '' : 'locked'}`}>
-                    <span className="find-card-icon" aria-hidden="true">
-                      {has ? (
-                        <FindIcon category={f.category} rarity={f.rarity} />
-                      ) : (
-                        <span className="find-locked">?</span>
-                      )}
-                    </span>
-                    <strong>{has ? f.name : '???'}</strong>
-                    <span className="desc">{has ? f.description : 'Undiscovered — dig this layer.'}</span>
-                    {has && <span className="find-flavor">{f.flavor}</span>}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 function ArtifactsTab() {
   const artifactsFound = useGame((s) => s.artifactsFound);
   const displayedArtifacts = useGame((s) => s.displayedArtifacts);
@@ -535,6 +495,7 @@ export function KingsHallModal() {
   const requestedTab = useUi((u) => u.kingsHallTab);
   const requestedAnchor = useUi((u) => u.kingsHallAnchor);
   const consumeKingsHallNav = useUi((u) => u.consumeKingsHallNav);
+  const openCollection = useUi((u) => u.openCollection);
   const clearNewAwards = useGame((s) => s.clearNewAwards);
   const newAwards = useGame((s) => s.newAwards);
   const newAwardsCount = newAwards.length;
@@ -616,6 +577,19 @@ export function KingsHallModal() {
     if (clears) clearNewAwards(clears);
   };
 
+  const openOfficeDocument = (nextTab: 'ledger' | 'records') => {
+    openHallPopup(nextTab);
+  };
+
+  // The Collection is a screen of its own now, and the Hall's modal wins the
+  // blocking chain in ModalLayer — so walking into that room means leaving the
+  // Hall, not stacking a panel on top of it.
+  const newFindCount = newAwards.filter((award) => award.type === 'find').length;
+  const openCollectionScreen = () => {
+    closeHall();
+    openCollection();
+  };
+
   const availableTabs = TABS.filter((tab) => !tab.available || tab.available(useGame.getState()));
   const remainingTabs = availableTabs.filter((tab) => !isRoomIconTab(tab.id));
   const selectedTab = remainingTabs.find((tab) => tab.id === activeTab) ?? remainingTabs[0];
@@ -623,17 +597,6 @@ export function KingsHallModal() {
   return (
     <div className="modal-backdrop kings-hall-backdrop" onClick={closeHall}>
       <div className="modal kings-hall-modal" onClick={(e) => e.stopPropagation()}>
-        <button
-          type="button"
-          className="hall-title-plate hall-title-plate--records"
-          onClick={() => openHallPopup('records')}
-          aria-label={`Open Records${unreadCountForTab('records', newAwards) > 0 ? `, ${unreadCountForTab('records', newAwards)} new records` : ''}`}
-        >
-          Records
-          {unreadCountForTab('records', newAwards) > 0 && (
-            <span className="hall-title-plate-count">{unreadCountForTab('records', newAwards)}</span>
-          )}
-        </button>
         <button className="hall-close hall-surface-exit" onClick={goToSurface} aria-label="Go To Surface">
           Go To Surface
         </button>
@@ -667,18 +630,6 @@ export function KingsHallModal() {
 
           <button
             type="button"
-            className={`hall-room-icon hall-room-icon--ledger ${popupTab === 'ledger' ? 'active' : ''}`}
-            onClick={() => openHallPopup('ledger')}
-            aria-label="Open Ledger"
-          >
-            <span className="hall-room-icon-frame">
-              <span className="hall-room-icon-art hall-room-icon-art--ledger" aria-hidden="true" />
-            </span>
-            <span className="hall-room-icon-label">Ledger</span>
-          </button>
-
-          <button
-            type="button"
             className={`hall-room-icon hall-room-icon--discoveries ${popupTab === 'discoveries' ? 'active' : ''}`}
             onClick={() => openHallPopup('discoveries')}
             aria-label="Open Discoveries"
@@ -689,17 +640,18 @@ export function KingsHallModal() {
             <span className="hall-room-icon-label">Discoveries</span>
           </button>
 
+          {/* The one room that leaves the Hall: the Collection outgrew a popup
+              tab and became its own screen (2026-07-30). It clears the 'find'
+              badges itself on mount, so this button only has to hand over. */}
           <button
             type="button"
-            className={`hall-room-icon hall-room-icon--collection ${popupTab === 'collection' ? 'active' : ''}`}
-            onClick={() => openHallPopup('collection')}
-            aria-label={`Open Collection${unreadCountForTab('collection', newAwards) > 0 ? `, ${unreadCountForTab('collection', newAwards)} new finds` : ''}`}
+            className="hall-room-icon hall-room-icon--collection"
+            onClick={openCollectionScreen}
+            aria-label={`Open Collection${newFindCount > 0 ? `, ${newFindCount} new finds` : ''}`}
           >
             <span className="hall-room-icon-frame">
               <span className="hall-room-icon-art hall-room-icon-art--collection" aria-hidden="true" />
-              {unreadCountForTab('collection', newAwards) > 0 && (
-                <span className="hall-room-icon-count">{unreadCountForTab('collection', newAwards)}</span>
-              )}
+              {newFindCount > 0 && <span className="hall-room-icon-count">{newFindCount}</span>}
             </span>
             <span className="hall-room-icon-label">Collection</span>
           </button>
@@ -756,7 +708,11 @@ export function KingsHallModal() {
               })}
             </div>
             <div className="kings-hall-content" role="tabpanel">
-              <HallTabContent tab={selectedTab.id} recordHighlights={recordHighlights} />
+              <HallTabContent
+                tab={selectedTab.id}
+                recordHighlights={recordHighlights}
+                onOpenDocument={openOfficeDocument}
+              />
             </div>
           </div>
         )}
@@ -778,7 +734,7 @@ export function KingsHallModal() {
                 </button>
               </div>
               <div className="kings-hall-content hall-room-popup-content">
-                <HallTabContent tab={popupTab} recordHighlights={recordHighlights} />
+                <HallTabContent tab={popupTab} recordHighlights={recordHighlights} onOpenDocument={openOfficeDocument} />
               </div>
             </div>
           </div>
