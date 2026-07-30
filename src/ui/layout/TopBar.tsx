@@ -6,6 +6,8 @@ import { TopNav } from './TopNav';
 import { LAYERS, layerAtDepth } from '../../config/layers';
 import { BALANCE } from '../../config/balance';
 import { dailyNudgeReady } from '../../game/daily';
+import { getMiningForecast } from '../../game/forecast';
+import { layerFeatureConfig } from '../../game/layerFeatures';
 import { formatDuration } from '../../game/format';
 import { sfx } from '../sfx';
 import kingsHallSprite from '../../assets/buildings/kings-hall_v1.svg';
@@ -52,6 +54,7 @@ function FeastButton() {
 export function TopBar() {
   const depth = useGame((s) => s.depth);
   const introSeen = useGame((s) => s.onboarding.introSeen);
+  const miningMethod = useGame((s) => s.miningMethod);
   const newAwardsCount = useGame((s) => s.newAwards.length);
   const lastDailyClaimMs = useGame((s) => s.lastDailyClaimMs);
   const setActivePanel = useUi((u) => u.setActivePanel);
@@ -60,6 +63,11 @@ export function TopBar() {
   const openKingsHall = useUi((u) => u.openKingsHall);
   const layer = layerAtDepth(depth);
   const next = LAYERS.find((l) => l.depth > depth);
+  // Labels only, read off the current state — this component already re-renders
+  // on every depth change, so a fresh read costs nothing extra here.
+  const forecast = getMiningForecast(useGame.getState());
+  const layerFeature = layerFeatureConfig(layer.id);
+  const methodLabel = miningMethod === 'bulk' ? 'Bulk Rush' : forecast.method.name;
   // dailyNudgeReady, not dailyStatus().claimable: the grant is claimable from
   // the first frame of a new game, but badging it there fights the tutorial.
   // See the note in game/daily.ts.
@@ -104,6 +112,18 @@ export function TopBar() {
             <span className="depth-progress-label">
               {Math.floor(depth)} m · {layer.name}
             </span>
+            {/* Absorbed from the old mine-frame chip. That chip repeated the
+                layer name and the next-layer bar this block already showed;
+                only the method, the hardness and the layer's signature tag were
+                unique to it, so only those moved. */}
+            <span className="depth-face-meta">
+              {methodLabel} · Hardness: {forecast.hardnessLabel}
+            </span>
+            {layerFeature && (
+              <span className="depth-face-feature" title={layerFeature.tagLabel}>
+                {layerFeature.tagIcon} {layerFeature.tagLabel}
+              </span>
+            )}
             <span className="depth-progress-track">
               <span className="depth-progress-fill" style={{ width: `${progress}%` }} />
             </span>

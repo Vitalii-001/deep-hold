@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MineWorld } from '../MineWorld';
 import { MineControls } from '../MineControls';
 import { MineButton } from '../MineButton';
-import { MineFaceHud } from '../mine/MineFaceHud';
 import { useGame } from '../../game/store';
 import { isStriking } from '../../game/economy';
 import { isGoalComplete } from '../../game/charter';
@@ -254,7 +253,6 @@ export function MineStage() {
 
       <div className="mine-frame">
         <MineWorld />
-        <MineFaceHud />
         <MineButton />
         <div className="camera-controls">
           <button className={!followDepth ? '' : 'active'} onClick={follow} title="Follow the dig face">

@@ -141,8 +141,11 @@ button.active {
 .topbar-brand:active:not(:disabled) { transform: none; box-shadow: none; }
 .topbar-brand-copy { position: relative; min-width: 0; padding-right: 60px; }
 .topbar-brand-title {
+  margin-bottom: 2px;
   display: block;
-  font-size: 1rem; line-height: 1; letter-spacing: 0.03em;
+  /* 1.15, not 1: at line-height 1 the descender of "King's" collides with the
+     depth line now sitting directly under it. */
+  font-size: 1rem; line-height: 1.15; letter-spacing: 0.03em;
   color: var(--gold-light); text-shadow: 0 2px 0 #000;
 }
 .king-portrait {
@@ -170,7 +173,7 @@ button.active {
   0%, 100% { transform: translate(-50%, -50%) scale(0.74); opacity: 0.38; }
   50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.74; }
 }
-.depth-progress { min-width: 0; margin-top: 5px; }
+.depth-progress { display: block; min-width: 0; margin-top: 2px; }
 .depth-progress-label { display: block; font-size: 0.58rem; color: #e6b64f; font-weight: 800; line-height: 1; }
 .depth-progress-track {
   display: block;
@@ -633,26 +636,6 @@ button.active {
   75% { transform: translate(calc(var(--mine-shake) * -1), 0); }
 }
 
-/* Active-face HUD chip ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â pinned to the top-left of the mine frame (relocated
-   from the shaft centre where it overlapped the crew/rubble). */
-.mine-face-hud {
-  position: absolute; top: 8px; left: 8px; z-index: 2;
-  display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
-  background: rgba(37, 25, 18, 0.82); border: 1px solid var(--gold-dark);
-  border-radius: 8px; padding: 4px 10px; white-space: nowrap; max-width: 46%;
-}
-.mine-face-hud .face-title { font-size: 0.7rem; font-weight: 800; color: var(--gold-light); }
-.mine-face-hud .face-meta { font-size: 0.62rem; font-weight: 600; color: rgba(255, 248, 232, 0.85); }
-.mine-face-hud .face-feature {
-  align-self: flex-start; margin-top: 2px; padding: 1px 7px; border-radius: 999px;
-  font-size: 0.6rem; font-weight: 800; letter-spacing: 0.02em;
-  color: var(--text); background: linear-gradient(180deg, var(--gold-light), var(--gold));
-  border: 1px solid var(--gold-dark);
-}
-.mine-face-hud .face-progress {
-  width: 100%; min-width: 120px; height: 4px; background: rgba(255, 255, 255, 0.15); border-radius: 2px; overflow: hidden;
-}
-.mine-face-hud .face-progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-dark)); }
 
 .mine-bottleneck-hint {
   position: absolute; right: 2%; top: -58px;
@@ -1552,13 +1535,12 @@ button.active {
 .hall-room-icon.active { filter: brightness(1.14); }
 /* Room icons are pinned to the hall artwork itself, not to `.hall-scene`.
    The lower tabs panel can change height while these coordinates stay stable. */
-.hall-room-icon--office { left: 90%; top: 70%; }
+.hall-room-icon--office { left: 29%; top: 24%; }
 .hall-room-icon--cellar { left: 13%; top: 73%; }
-.hall-room-icon--ledger { left: 25%; top: 17%; }
-.hall-room-icon--discoveries { left: 57%; top: 15%; }
-.hall-room-icon--collection { left: 87.5%; top: 31.5%; }
-.hall-room-icon--artifacts { left: 30.5%; top: 59.5%; }
-.hall-room-icon--trophies { left: 81%; top: 29.1%; }
+.hall-room-icon--discoveries { left: 48%; top: 31%; }
+.hall-room-icon--collection { left: 91.5%; top: 31%; }
+.hall-room-icon--artifacts { left: 83%; top: 31.5%; }
+.hall-room-icon--trophies { left: 74%; top: 28.6%; }
 .hall-room-icon-frame {
   position: relative; width: 112px; height: 78px; border-radius: 50%;
   display: grid; place-items: center;
@@ -1595,10 +1577,15 @@ button.active {
   transform: scale(1.05);
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 7px rgba(255, 214, 107, 0.8));
 }
+.hall-room-icon:hover:not(:disabled) .hall-room-icon-art {
+  transform: scale(1.035);
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 6px rgba(255, 214, 107, 0.55));
+}
 .hall-room-icon-art--office {
   background-image: url('./assets/icons/king-hall/hall_icons_sprite.png');
-  background-position: 10% 100%;
-  width: 140px;
+  background-position: 0 0;
+  background-size: 300% 400%;
+  width: 128px;
   height: 64px;
 }
 .hall-room-icon-art--cellar {
@@ -1606,6 +1593,13 @@ button.active {
   background-position: 93% 100%;
   width: 140px;
   height: 67px;
+  transform: translate(-29px, 15px) rotate(10deg);
+}
+.hall-room-icon.active .hall-room-icon-art--cellar {
+  transform: translate(-29px, 15px) rotate(10deg) scale(1.05);
+}
+.hall-room-icon:hover:not(:disabled) .hall-room-icon-art--cellar {
+  transform: translate(-29px, 15px) rotate(10deg) scale(1.035);
 }
 .hall-room-icon--cellar .hall-room-icon-frame::before {
   width: 50px; height: 50px;
@@ -1649,10 +1643,28 @@ button.active {
   transform: translate(-5px, 5px);
   min-width: 72px; padding: 4px 8px; border-radius: 7px;
   font-size: 0.72rem; font-weight: 900; line-height: 1; text-align: center;
-  color: #fff2c7; background: linear-gradient(180deg, rgba(82, 45, 17, 0.94), rgba(31, 17, 7, 0.94));
-  border: 1px solid rgba(243, 183, 43, 0.85);
+  color: #d7bd86; background: linear-gradient(180deg, rgba(64, 39, 16, 0.78), rgba(24, 15, 7, 0.82));
+  border: 1px solid rgba(198, 152, 95, 0.48);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
   text-shadow: 0 1px 0 #000;
+}
+.hall-room-icon:hover:not(:disabled) .hall-room-icon-label {
+  color: #fff2c7;
+  background: linear-gradient(180deg, rgba(82, 45, 17, 0.96), rgba(31, 17, 7, 0.96));
+  border-color: rgba(243, 183, 43, 0.9);
+  box-shadow: 0 0 0 1px rgba(255, 214, 107, 0.3), 0 0 12px rgba(255, 214, 107, 0.35), 0 3px 7px rgba(0, 0, 0, 0.46);
+}
+.hall-room-icon:has(.hall-room-icon-count) .hall-room-icon-frame::before {
+  width: 70px;
+  height: 70px;
+  opacity: 0.86;
+  filter: blur(5px);
+  background: radial-gradient(circle, rgba(255, 238, 167, 0.92) 0%, rgba(255, 190, 57, 0.62) 46%, rgba(255, 188, 61, 0) 76%);
+}
+.hall-room-icon:has(.hall-room-icon-count) .hall-room-icon-label {
+  color: #fff2c7;
+  border-color: rgba(243, 183, 43, 0.92);
+  box-shadow: 0 0 0 1px rgba(255, 214, 107, 0.28), 0 0 14px rgba(255, 214, 107, 0.42), 0 3px 7px rgba(0, 0, 0, 0.46);
 }
 .hall-room-icon.active .hall-room-icon-label {
   color: #22170b;
@@ -1662,13 +1674,13 @@ button.active {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.48);
 }
 .hall-room-icon--discoveries .hall-room-icon-label {
-  transform: translate(2px, 8px);
+  transform: translate(0, 7px);
 }
 .hall-room-icon--office .hall-room-icon-label {
-  transform: translate(24px, 1px);
+  transform: translate(0, 2px);
 }
 .hall-room-icon--cellar .hall-room-icon-label {
-  transform: translate(-16px, 6px);
+  transform: translate(-30px, 12px);
 }
 .hall-room-icon--ledger .hall-room-icon-label {
   transform: translate(-8px, 18px);
@@ -1677,15 +1689,15 @@ button.active {
   transform: translate(34px, 3px);
 }
 .hall-room-icon--artifacts .hall-room-icon-label {
-  transform: translate(6px, -2px);
+  transform: translate(4px, -2px);
 }
 .hall-room-icon--trophies .hall-room-icon-label {
   transform: translate(-4px, 16px);
 }
 .hall-room-icon-count {
   position: absolute;
-  top: var(--hall-count-top, -12px);
-  right: var(--hall-count-right, 2px);
+  top: var(--hall-count-top, -8px);
+  right: var(--hall-count-right, 8px);
   z-index: 2; min-width: 22px; height: 22px;
   display: grid; place-items: center; padding: 0 6px; border-radius: 999px;
   color: var(--text-on-dark); background: linear-gradient(180deg, var(--danger), var(--danger-dark));
@@ -1694,20 +1706,20 @@ button.active {
   animation: hallRoomCountPulse 1.15s ease-in-out infinite;
 }
 .hall-room-icon--office .hall-room-icon-count {
-  --hall-count-top: -32px;
-  --hall-count-right: -18px;
+  --hall-count-top: -8px;
+  --hall-count-right: -6px;
 }
 .hall-room-icon--collection .hall-room-icon-count {
-  --hall-count-top: -13px;
-  --hall-count-right: -7px;
+  --hall-count-top: -9px;
+  --hall-count-right: -9px;
 }
 .hall-room-icon--artifacts .hall-room-icon-count {
-  --hall-count-top: -15px;
+  --hall-count-top: -9px;
   --hall-count-right: 2px;
 }
 .hall-room-icon--trophies .hall-room-icon-count {
-  --hall-count-top: -18px;
-  --hall-count-right: 12px;
+  --hall-count-top: -9px;
+  --hall-count-right: 8px;
 }
 .hall-room-icon-daily {
   position: absolute;
@@ -1905,6 +1917,40 @@ button.active {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 .office-card-heading .eyebrow { margin: 0; }
+.office-documents-card {
+  background:
+    radial-gradient(circle at 14% 18%, rgba(255, 214, 107, 0.14), transparent 36%),
+    rgba(28, 16, 7, 0.62);
+  border-color: rgba(198, 152, 95, 0.62);
+}
+.office-doc-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 5px;
+}
+.office-doc-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.office-doc-badge {
+  min-width: 17px;
+  height: 17px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  color: var(--text-on-dark);
+  background: linear-gradient(180deg, var(--danger), var(--danger-dark));
+  border: 1px solid var(--gold-light);
+  font-size: 0.58rem;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 0 8px rgba(255, 214, 107, 0.64);
+}
 .office-inbox-card--new {
   position: relative;
   overflow: hidden;
@@ -2334,9 +2380,6 @@ button.active {
   .mine-dwarf:nth-child(2) { left: -48px; }
   .mine-dwarf:nth-child(3) { left: 62px; }
   .mine-dwarf:nth-child(4) { left: -84px; }
-  .mine-face-hud { padding: 3px 8px; max-width: 60%; }
-  .mine-face-hud .face-title { font-size: 0.62rem; }
-  .mine-face-hud .face-progress { min-width: 90px; }
   .surface-slot { display: none; }
   .camera-controls { right: 40px; }
   .camera-controls button { padding: 6px 10px; }
@@ -2545,3 +2588,19 @@ button.active {
 .trading-post-modal .tp-tabs button { width: auto; margin-top: 0; flex: 1 1 0; }
 .trading-post-modal .tp-head button { width: auto; margin-top: 0; padding: 4px 11px; }
 .trading-post-modal .tp-surplus-row button { width: auto; margin-top: 0; }
+
+/* Active-face readout, merged into the King's Hall block (2026-07-29). It used
+   to be a chip pinned inside the mine frame, which repeated the layer name and
+   the next-layer bar the header already had; only these two lines were unique
+   to it. */
+.depth-face-meta {
+  display: block; margin-top: 3px;
+  font-size: 0.56rem; font-weight: 700; line-height: 1;
+  color: rgba(255, 248, 232, 0.72);
+}
+.depth-face-feature {
+  display: inline-block; margin-top: 4px; padding: 1px 7px; border-radius: 999px;
+  font-size: 0.55rem; font-weight: 800; letter-spacing: 0.02em; line-height: 1.5;
+  color: var(--text); background: linear-gradient(180deg, var(--gold-light), var(--gold));
+  border: 1px solid var(--gold-dark);
+}
