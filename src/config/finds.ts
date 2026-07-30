@@ -249,11 +249,30 @@ export const FINDS: FindConfig[] = [
   },
 ];
 
+// One per layer that holds finds — the Collection screen shows a Set Bonus panel
+// for every layer, and a panel reading "no bonus" is a worse answer than a small
+// bonus.
+//
+// Sized by how much work the set actually takes. Topsoil and Stone hold ONE
+// common find each, and BALANCE.finds.firstFindBoost triples the drop chance
+// while a layer has yielded nothing — so those two sets close almost for free in
+// the opening minutes. Hence 3%, the smallest step in the game. Ancient Ruins
+// asks for a rare AND a legendary at 1000 m, so it pays the most.
+//
+// Every row pulls one of the three levers economy.ts already reads for these:
+// stat + statMult, aleStorageMult, or surveySpeedMult. Adding a fourth would
+// mean touching economy.ts — pick a different bonus instead.
 export const LAYER_SET_BONUSES: LayerSetBonusConfig[] = [
+  { layerId: 'dirt', name: 'Topsoil Cache', description: '+3% Mining', stat: 'mining', statMult: 1.03 },
+  { layerId: 'stone', name: 'Stone Cache', description: '+3% Mining', stat: 'mining', statMult: 1.03 },
+  { layerId: 'mushroom', name: 'Grotto Cache', description: '+5% Ale storage', aleStorageMult: 1.05 },
   { layerId: 'iron', name: 'Iron Cache', description: '+5% Smelting', stat: 'smelt', statMult: 1.05 },
   { layerId: 'coal', name: 'Coal Cache', description: '+5% Mining', stat: 'mining', statMult: 1.05 },
   { layerId: 'gold', name: 'Gold Cache', description: '+5% Dig speed', stat: 'dig', statMult: 1.05 },
+  { layerId: 'flooded', name: 'Flooded Cache', description: '+5% Ale thrift', stat: 'aleThrift', statMult: 1.05 },
   { layerId: 'gems', name: 'Gem Cache', description: '+10% Survey speed', surveySpeedMult: 1.1 },
+  { layerId: 'obsidian', name: 'Obsidian Cache', description: '+5% Dig speed', stat: 'dig', statMult: 1.05 },
+  { layerId: 'ruins', name: "Ancestors' Cache", description: '+8% Smelting', stat: 'smelt', statMult: 1.08 },
 ];
 
 export const FIND_MAP: Record<string, FindConfig> = Object.fromEntries(FINDS.map((f) => [f.id, f]));

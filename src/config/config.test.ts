@@ -12,6 +12,7 @@ import { OFFLINE_BONUSES } from './offlineBonuses';
 import { ORDERS, ORDER_MAP } from './orders';
 import { isScaling } from '../game/orders';
 import { BALANCE } from './balance';
+import { FINDS, LAYER_SET_BONUSES } from './finds';
 import { initialState } from '../game/store';
 
 const RESOURCE_IDS = ['stone', 'ore', 'ingot', 'gold', 'gem', 'ale'];
@@ -198,5 +199,32 @@ test('a fresh game has not been given any milestone it has not reached', () => {
     const m = MILESTONES.find((x) => x.id === id);
     expect(m).toBeDefined();
     expect(m!.depth).toBeLessThanOrEqual(BALANCE.dig.startDepthM);
+  }
+});
+
+test('every layer that holds finds has exactly one set bonus', () => {
+  const layersWithFinds = [...new Set(FINDS.map((f) => f.layerId))];
+  expect(layersWithFinds.length).toBeGreaterThan(0);
+  for (const layerId of layersWithFinds) {
+    expect(LAYER_SET_BONUSES.filter((b) => b.layerId === layerId)).toHaveLength(1);
+  }
+});
+
+test('no set bonus points at a layer with no finds to collect', () => {
+  for (const bonus of LAYER_SET_BONUSES) {
+    expect(FINDS.some((f) => f.layerId === bonus.layerId)).toBe(true);
+  }
+});
+
+test('every set bonus pulls one of the three levers economy.ts reads', () => {
+  // Widening LayerSetBonusConfig would mean touching economy.ts, which the
+  // Collection plan deliberately does not do — so a bonus that pulls nothing is
+  // a config typo that would otherwise sit there doing exactly nothing.
+  for (const bonus of LAYER_SET_BONUSES) {
+    const pulls =
+      (bonus.stat !== undefined && bonus.statMult !== undefined) ||
+      bonus.aleStorageMult !== undefined ||
+      bonus.surveySpeedMult !== undefined;
+    expect(pulls).toBe(true);
   }
 });
