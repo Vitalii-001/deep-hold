@@ -2611,6 +2611,10 @@ button.active {
    purpose — three columns of cards is the whole point of the screen. */
 .collection-modal {
   max-width: 1100px; width: min(96vw, 1100px);
+  /* 800x450 is the smallest frame CrazyGames serves, and the panel is taller
+     than that. Cap it and let the middle scroll so the header, the rail and the
+     footer stay reachable instead of being clipped off-screen. */
+  max-height: 92vh; overflow: hidden;
   display: flex; flex-direction: column; gap: 10px;
 }
 .collection-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -2622,6 +2626,7 @@ button.active {
 .collection-body {
   display: grid; grid-template-columns: 220px minmax(0, 1fr) 240px; gap: 12px;
   align-items: start;
+  flex: 1 1 auto; min-height: 0; overflow: auto;
 }
 
 /* ----- left rail ----- */
@@ -2732,13 +2737,29 @@ button.active {
 @media (max-width: 900px) {
   .collection-body { grid-template-columns: minmax(0, 1fr); }
   .collection-rail { flex-direction: row; max-height: none; overflow-x: auto; padding-bottom: 4px; }
-  .collection-rail-item { width: auto; flex: none; }
+  /* .modal button { width: 100% } out-specifies a bare class, which is right
+     for the column layout and wrong for the scroller — it stretched every entry
+     to the full rail width. Same override the Trading Post tab strip needs. */
+  .collection-modal .collection-rail-item { width: auto; flex: none; white-space: nowrap; }
   .collection-rail-item .desc { white-space: nowrap; }
-  .collection-main { max-height: 52vh; }
+  /* Stacked: the centre column no longer sits beside anything, so its own cap
+     would just add a second scrollbar inside the body scroller. The rail keeps
+     its overflow-x — that is the horizontal scroller. */
+  .collection-main { max-height: none; overflow: visible; }
   .collection-side { flex-direction: row; flex-wrap: wrap; }
   .collection-side-card { flex: 1 1 200px; }
   .collection-foot { flex-direction: column; align-items: stretch; }
 }
 @media (max-width: 480px) {
   .collection-find-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* 450 px tall is the CrazyGames floor and the chrome eats it. Trim the header
+   and drop the footer tip there — the Go To Surface button is what has to
+   survive, not the flavour line. */
+@media (max-height: 520px) {
+  .collection-modal { padding: 12px; gap: 6px; }
+  .collection-head .eyebrow { display: none; }
+  .collection-head h2 { font-size: 1rem; }
+  .collection-foot .desc { display: none; }
+  .collection-foot { padding-top: 6px; }
 }
