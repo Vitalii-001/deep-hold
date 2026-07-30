@@ -7,21 +7,17 @@
     same 512 viewBox, same #3F2818 outline at stroke-width 8, same shared
     gradient names, same ground-shadow ellipse and gold rivets.
 
-    Unlike the brewery, the chimney steam is NOT in this file. It only rises
-    while metal is actually being smelted, and a sprite mounted as <img> cannot
-    be reached by the app's CSS — so the steam is a DOM layer over the sprite
-    (.smelter-steam in styles.css), positioned on the two chimney mouths below.
-    Chimney mouth centres, as a fraction of this viewBox, for that layer:
-      left  chimney  x 30.5%  y 12.5%
-      right chimney  x 53.5%  y 19.0%
-    Move a chimney here and those two numbers move with it.
+    The chimney smoke is built into this sprite so the asset remains complete
+    when used directly as an <img>. Chimney mouth centres:
+      left  chimney  x 156  y 64
+      right chimney  x 274  y 98
+    Move a chimney here and those smoke origins move with it.
   -->
 
   <defs>
     <style>
-      /* The furnace burns whenever the smelter stands — a built forge is a lit
-         forge. Only the chimney steam is conditional, and that lives in the app
-         (see the note above), because app CSS cannot reach in here.
+      /* The furnace burns whenever the smelter stands. Grey chimney smoke is
+         also animated here so the asset reads correctly when loaded as an img.
          Two rates on purpose: the flame licks quickly, the glow it throws on
          the surrounding stone breathes slowly. One rate for both reads as a
          blinking light rather than as fire. */
@@ -45,6 +41,30 @@
         animation: deep-hold-forge-ember 2.6s ease-out infinite;
       }
       .forge-ember-2 { animation-delay: -1.3s; }
+      .smelter-smoke-puff {
+        transform-box: fill-box;
+        transform-origin: center;
+        fill: #8f8a82;
+        stroke: #5d5750;
+        stroke-width: 3;
+        opacity: 0;
+        animation: deep-hold-smelter-smoke-left 3.8s ease-out infinite;
+        will-change: transform, opacity;
+      }
+      .smelter-smoke-puff-l2 { animation-delay: -1.25s; }
+      .smelter-smoke-puff-l3 { animation-delay: -2.55s; }
+      .smelter-smoke-puff-r1 {
+        animation-name: deep-hold-smelter-smoke-right;
+        animation-delay: -0.55s;
+      }
+      .smelter-smoke-puff-r2 {
+        animation-name: deep-hold-smelter-smoke-right;
+        animation-delay: -1.85s;
+      }
+      .smelter-smoke-puff-r3 {
+        animation-name: deep-hold-smelter-smoke-right;
+        animation-delay: -3.05s;
+      }
 
       @keyframes deep-hold-forge-flame {
         0%   { transform: scaleY(0.86) scaleX(1.04) translateY(3px); opacity: 0.86; }
@@ -59,10 +79,23 @@
         20%  { opacity: 0.9; }
         100% { transform: translate(6px, -46px) scale(0.3); opacity: 0; }
       }
+      @keyframes deep-hold-smelter-smoke-left {
+        0%   { transform: translate(0, 8px) scale(0.42); opacity: 0; }
+        16%  { opacity: 0.64; }
+        58%  { opacity: 0.38; }
+        100% { transform: translate(-24px, -68px) scale(1.55); opacity: 0; }
+      }
+      @keyframes deep-hold-smelter-smoke-right {
+        0%   { transform: translate(0, 8px) scale(0.42); opacity: 0; }
+        16%  { opacity: 0.58; }
+        58%  { opacity: 0.34; }
+        100% { transform: translate(20px, -62px) scale(1.45); opacity: 0; }
+      }
 
       @media (prefers-reduced-motion: reduce) {
-        .forge-flame, .forge-glow, .forge-ember { animation: none; }
+        .forge-flame, .forge-glow, .forge-ember, .smelter-smoke-puff { animation: none; }
         .forge-ember { opacity: 0; }
+        .smelter-smoke-puff { opacity: 0.28; transform: translate(0, -18px) scale(1.1); }
       }
     </style>
 
@@ -112,6 +145,16 @@
 
   <!-- warm glow thrown on the ground by the open furnace -->
   <ellipse cx="212" cy="440" rx="118" ry="26" fill="#FFAE33" opacity="0.2"/>
+
+  <!-- sooty grey smoke from the two chimney mouths -->
+  <g class="smelter-smoke" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse class="smelter-smoke-puff smelter-smoke-puff-l1" cx="156" cy="64" rx="14" ry="10"/>
+    <ellipse class="smelter-smoke-puff smelter-smoke-puff-l2" cx="160" cy="62" rx="12" ry="9"/>
+    <ellipse class="smelter-smoke-puff smelter-smoke-puff-l3" cx="153" cy="66" rx="10" ry="8"/>
+    <ellipse class="smelter-smoke-puff smelter-smoke-puff-r1" cx="274" cy="98" rx="13" ry="9"/>
+    <ellipse class="smelter-smoke-puff smelter-smoke-puff-r2" cx="278" cy="96" rx="11" ry="8"/>
+    <ellipse class="smelter-smoke-puff smelter-smoke-puff-r3" cx="271" cy="100" rx="9" ry="7"/>
+  </g>
 
   <g stroke="#3F2818" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
 
